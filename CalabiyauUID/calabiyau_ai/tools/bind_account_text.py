@@ -9,7 +9,7 @@ from ...calabiyau_bind.bind_services import bind_account
 
 
 @ai_tools(
-    category="common",
+    category="default",
     capability_domain="卡拉彼丘账号",
     context_tags=["卡拉彼丘", "游戏"],
     covers=["卡拉彼丘国服账号绑定、UID/昵称解析及首次战绩快照拉取"],

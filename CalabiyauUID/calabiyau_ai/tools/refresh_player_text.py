@@ -12,7 +12,7 @@ from ...utils.helper.player_resolve import resolve_player_input
 
 
 @ai_tools(
-    category="common",
+    category="default",
     capability_domain="卡拉彼丘战绩",
     context_tags=["卡拉彼丘", "游戏"],
     covers=["卡拉彼丘玩家战绩强制刷新与本地快照更新时间"],

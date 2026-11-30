@@ -15,12 +15,16 @@
 
 <div align="center">
   <a href="https://docs.sayu-bot.com/" target="_blank">安装文档</a> &nbsp; · &nbsp;
-  <a href="https://github.com/Genshin-bots/gsuid_core" target="_blank">gsuid_core</a>
+  <a href="https://github.com/Genshin-bots/gsuid_core" target="_blank">gsuid_core</a> &nbsp; · &nbsp;
+  <a href="https://qm.qq.com/q/EKpIUx5Or6" target="_blank">Dakanu 官方QQ群</a> &nbsp; · &nbsp;
+  <a href="https://qm.qq.com/cgi-bin/qm/qr?k=d1oNQ1wePPbCkhPbP3vZN-DsXDD0hG61&authKey=0PdxKz%2BMbWgy7kwcF9OB%2B%2BrgOWKuREFG6tgJuWpr%2BzN8gtBTlGR6wDbk6N0W3bL1&noverify=0&group_code=929275476" target="_blank">插件问题反馈群</a>
 </div>
 
 ## 丨安装提醒
 
 > **注意：该插件为 [早柚核心(gsuid_core)](https://github.com/Genshin-bots/gsuid_core) 的扩展，具体安装方式可参考上方安装文档**
+>
+> 插件现已上架 GsCore 官方商店，可通过命令 `core安装插件CalabiyauUID` 安装本插件
 >
 > 🚧 项目快速迭代中，有漏洞可提issue或pr 🚧
 
@@ -75,7 +79,7 @@
 | 命令 | 说明 |
 |------|:------:|
 | `kq排位排行 (s13)` | 查看当前或指定赛季排位段位排行榜 |
-| `kq团竞排行 (s13)` | 查看当前或指定赛季团队乱斗排行榜 |
+| `kq团队排行 (s13)` | 查看当前或指定赛季团队乱斗排行榜 |
 | `kq推进排行 (s13)` | 查看当前或指定赛季极限推进排行榜 |
 | `kq挑战排行 (s13)` | 查看当前或指定赛季挑战排行榜 |
 | `kq感染排行 (s13)` | 查看当前或指定赛季晶源感染排行榜 |
@@ -113,7 +117,12 @@
 
 - 本项目仅供学习使用，请勿用于商业用途
 - [GPL-3.0 License](LICENSE)
-- 若 issue 回复不及时，请进群 [929275476](https://qm.qq.com/cgi-bin/qm/qr?k=d1oNQ1wePPbCkhPbP3vZN-DsXDD0hG61&authKey=0PdxKz%2BMbWgy7kwcF9OB%2B%2BrgOWKuREFG6tgJuWpr%2BzN8gtBTlGR6wDbk6N0W3bL1&noverify=0&group_code=929275476) @我
+
+## 问题反馈
+| 插件问题 | 接口问题 |
+|:--------:|:--------:|
+|请进群 [Mihomo Group](https://qm.qq.com/cgi-bin/qm/qr?k=d1oNQ1wePPbCkhPbP3vZN-DsXDD0hG61&authKey=0PdxKz%2BMbWgy7kwcF9OB%2B%2BrgOWKuREFG6tgJuWpr%2BzN8gtBTlGR6wDbk6N0W3bL1&noverify=0&group_code=929275476) @我|[点击进入](https://qm.qq.com/q/EKpIUx5Or6) Dakanu 官方交流群：欢迎进来聊天喵~ 接口出现问题在本群中 @ 群主解决！|
+
 
 ## 致谢
 | 贡献者 | 引用 |
