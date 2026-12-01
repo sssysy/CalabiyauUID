@@ -1198,7 +1198,7 @@ def _build_summary_context(profile: DakanuProfile, assets: SummaryAssets) -> Sum
     top_label, top_color, _ = _tier(rank.historicalSegment)
     privacy_status = player.privacyStatus
     privacy_label = _PRIVACY_LABELS[privacy_status] if privacy_status in _PRIVACY_LABELS else "隐私未知"
-    verify_label = "已认证" if player.accountVerified else "历史未校验"
+    verify_label = "历史未校验" if privacy_status == "open" and not player.accountVerified else ""
     previous = "、".join(player.previousNames[:2]) or "无"
     rank_pos = f"#{rank.rankPos}" if rank.rankPos is not None else "未上榜"
     historical_pos = str(rank.historicalSegmentPos) if rank.historicalSegmentPos is not None else "—"
