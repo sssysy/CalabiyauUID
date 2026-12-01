@@ -61,7 +61,9 @@ async def _snapshot_from_profile(player_id: str, profile: DakanuProfile) -> Play
 
 async def _refresh_uncached(player_id: str) -> RefreshResult:
     try:
-        profile = await refresh_profile(player_id)
+        baseline = await load_player_snapshot(player_id)
+        baseline_fetched_at = baseline.profile.meta.fetchedAt if baseline is not None else None
+        profile = await refresh_profile(player_id, baseline_fetched_at=baseline_fetched_at)
         snapshot = await _snapshot_from_profile(player_id, profile)
     except (httpx.HTTPError, OSError) as exc:
         raise RuntimeError("连接战绩站失败，请稍后重试。") from exc

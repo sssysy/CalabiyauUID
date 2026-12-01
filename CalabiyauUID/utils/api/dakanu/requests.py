@@ -89,6 +89,28 @@ async def fetch_profile(player_id: str) -> DakanuProfile:
     return parse_model(DakanuProfile, data.get("profile"), log_tag="[卡拉彼丘·战绩总览]", label="战绩")
 
 
+async def fetch_profile_refreshed(player_id: str) -> DakanuProfile:
+    """通过完整档案接口强制刷新；用于 /refresh 任务完成但缓存未推进时的兜底。"""
+    payload = await request_json(
+        "GET",
+        f"/api/summoner/{quote(player_id, safe='')}",
+        params={"refresh": "1"},
+        headers={"X-Karabi-Region": "cn"},
+        timeout=60.0,
+        log_tag="[卡拉彼丘·刷新数据]",
+        label="战绩",
+        status_messages={
+            204: "没有找到这个玩家的战绩数据。",
+            404: "没有找到这个玩家的战绩数据。",
+        },
+        upstream_error_msg="战绩站暂时无法刷新数据，请稍后再试。",
+        fallback_error_msg="刷新战绩失败，请稍后再试。",
+        invalid_json_msg="战绩数据格式异常，请稍后再试。",
+    )
+    data = _require_ok_dict(payload, log_tag="[卡拉彼丘·刷新数据]", label="战绩")
+    return parse_model(DakanuProfile, data.get("profile"), log_tag="[卡拉彼丘·刷新数据]", label="战绩")
+
+
 async def fetch_match_detail(player_id: str | None, room_id: str) -> DakanuMatchDetail | None:
     """读取单场对局详情；无详情或非致命异常时返回 None。"""
     params: dict[str, str] = {"player": player_id} if player_id else {}
@@ -235,8 +257,8 @@ async def fetch_refresh_status(player_id: str) -> DakanuRefreshJob:
     return parse_model(DakanuRefreshJob, data.get("job"), log_tag="[卡拉彼丘·刷新数据]", label="战绩")
 
 
-async def refresh_profile(player_id: str) -> DakanuProfile:
-    """启动刷新并轮询至缓存可读；超时或失败时抛出 DakanuError。"""
+async def refresh_profile(player_id: str, *, baseline_fetched_at: int | None = None) -> DakanuProfile:
+    """刷新玩家档案并确认 fetchedAt 推进；无法推进时报错，避免旧档案覆盖快照。"""
     restarted = False
     try:
         job = await start_profile_refresh(player_id)
@@ -262,14 +284,26 @@ async def refresh_profile(player_id: str) -> DakanuProfile:
         message = job.error.message.strip() if job.error is not None else ""
         raise DakanuError(message or "战绩刷新失败，请稍后再试。")
 
+    profile: DakanuProfile | None = None
     for _ in range(5):
         try:
-            return await fetch_profile(player_id)
+            profile = await fetch_profile(player_id)
         except DakanuError as exc:
             if str(exc) != "没有找到这个玩家的战绩缓存。":
                 raise
+        else:
+            if baseline_fetched_at is None or profile.meta.fetchedAt > baseline_fetched_at:
+                return profile
         await asyncio.sleep(_REFRESH_POLL_INTERVAL)
-    raise DakanuError("刷新已完成，但暂时没有读到玩家缓存。")
+
+    if profile is None:
+        raise DakanuError("刷新已完成，但暂时没有读到玩家缓存。")
+
+    refreshed = await fetch_profile_refreshed(player_id)
+    if baseline_fetched_at is None or refreshed.meta.fetchedAt > baseline_fetched_at:
+        return refreshed
+
+    raise DakanuError("刷新任务已完成，但战绩站暂未更新档案，请稍后再试。")
 
 
 async def fetch_clan(clan_id: str) -> DakanuClan | None:
