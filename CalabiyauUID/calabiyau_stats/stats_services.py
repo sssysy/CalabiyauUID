@@ -275,6 +275,6 @@ async def render_summary_card_from_snapshot(
 
 
 async def build_summary_card(player_id: str, *, season: ResolvedSeason | None = None) -> bytes:
-    """读取本地快照渲染；无快照或超过 1 天时静默拉取最新快照。"""
+    """读取本地快照渲染；无快照或超过 5 小时时静默拉取最新快照。"""
     snapshot = await ensure_player_snapshot(player_id)
     return await render_summary_card_from_snapshot(snapshot, season=season)

@@ -53,7 +53,7 @@ def format_player_snapshot_summary(
     else:
         lines = [
             f"【卡拉彼丘战绩总览：{player.nickname}（UID：{player.id}，赛季：{season_label}）】",
-            f"等级：Lv.{player.level} | 战队：{clan_name} | 在线状态：{presence.state} | 隐私：{player.privacyStatus}",
+            f"等级：Lv.{player.level} | 战队：{clan_name} | 在线状态：{presence.state if presence is not None else '未知'} | 隐私：{player.privacyStatus}",
             f"排位段位：{tier_label}（{rank.divisionScore} 分，历史最高：{top_tier_label}，排名：{rank_pos}）",
         ]
     if challenge_label:

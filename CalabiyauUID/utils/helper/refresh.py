@@ -17,7 +17,7 @@ from ..api.dakanu.client import DakanuError
 from ..api.dakanu.requests import fetch_clan, fetch_leisure, refresh_profile
 from ..api.dakanu.models.player import DakanuProfile
 
-_SNAPSHOT_TTL_SECONDS = 86400
+_SNAPSHOT_TTL_SECONDS = 5 * 3600
 _AUTO_REFRESH_WAIT_SECONDS = 10.0
 BUSY_FALLBACK_NOTICE = "拉取最新数据繁忙，将显示缓存数据。最新数据待拉取成功后展示"
 
@@ -36,7 +36,7 @@ class SnapshotFetchResult:
 
 
 def is_snapshot_expired(snapshot: PlayerSnapshot) -> bool:
-    """判断本地快照是否已满或超过 1 天。"""
+    """判断本地快照是否已满或超过 5 小时。"""
     return int(time.time()) - snapshot.saved_at >= _SNAPSHOT_TTL_SECONDS
 
 
@@ -115,7 +115,7 @@ async def _get_or_start_refresh_task(
 
 
 async def refresh_player_data(player_id: str, *, force: bool = False) -> RefreshResult:
-    """读取或刷新玩家数据；force=False 时优先使用 1 天内的本地快照。"""
+    """读取或刷新玩家数据；force=False 时优先使用 5 小时内的本地快照。"""
     cached, task = await _get_or_start_refresh_task(player_id, force=force)
     if task is None and cached is not None:
         return RefreshResult(player_id=player_id, snapshot=cached, from_cache=True)
@@ -125,7 +125,7 @@ async def refresh_player_data(player_id: str, *, force: bool = False) -> Refresh
 
 
 async def ensure_player_snapshot(player_id: str, *, force: bool = False) -> PlayerSnapshot:
-    """获取 1 天内有效的玩家快照；本地无快照或已超期时静默拉取。"""
+    """获取 5 小时内有效的玩家快照；本地无快照或已超期时静默拉取。"""
     try:
         result = await refresh_player_data(player_id, force=force)
     except RuntimeError as exc:

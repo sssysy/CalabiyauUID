@@ -190,7 +190,7 @@ class DakanuRival(DakanuModel):
 
 class DakanuProfile(DakanuModel):
     player: DakanuPlayer
-    presence: DakanuPresence
+    presence: DakanuPresence | None = None
     rank: DakanuRank
     summary: DakanuSummary
     modes: list[DakanuMode] = Field(default_factory=list)

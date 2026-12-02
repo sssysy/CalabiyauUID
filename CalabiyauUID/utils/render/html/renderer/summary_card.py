@@ -804,7 +804,7 @@ def _build_mode_item(mode: DakanuMode) -> ModeItem:
     )
 
 
-def _build_challenge_block(assets: SummaryAssets, presence: DakanuPresence) -> ChallengeBlock | None:
+def _build_challenge_block(assets: SummaryAssets, presence: DakanuPresence | None) -> ChallengeBlock | None:
     leisure = assets.leisure
     score = 0
     segment = 0
@@ -824,7 +824,7 @@ def _build_challenge_block(assets: SummaryAssets, presence: DakanuPresence) -> C
         if leisure.winRate is not None:
             win_rate = float(leisure.winRate)
         has_detail = leisure.battles is not None
-    elif assets.is_season_view:
+    elif assets.is_season_view or presence is None:
         return None
     else:
         if presence.leisureScore is not None:
@@ -1177,7 +1177,9 @@ def _build_rivals(profile: DakanuProfile, avatar_images: Mapping[int, str]) -> t
     return tuple(items)
 
 
-def _build_presence_line(presence: DakanuPresence) -> tuple[str, bool]:
+def _build_presence_line(presence: DakanuPresence | None) -> tuple[str, bool]:
+    if presence is None:
+        return "未知", False
     state = presence.state
     is_online = state in {"online", "busy", "invisible"}
     label = _PRESENCE_LABELS[state] if state in _PRESENCE_LABELS else state or "未知"
@@ -1203,7 +1205,7 @@ def _build_summary_context(profile: DakanuProfile, assets: SummaryAssets) -> Sum
     rank_pos = f"#{rank.rankPos}" if rank.rankPos is not None else "未上榜"
     historical_pos = str(rank.historicalSegmentPos) if rank.historicalSegmentPos is not None else "—"
     bar_width = max(0.0, min(100.0, summary.winRate * 100))
-    region_label = presence.regionLabel if presence.regionLabel else ""
+    region_label = presence.regionLabel if presence is not None and presence.regionLabel else ""
     presence_text, presence_online = _build_presence_line(presence)
 
     grade_score = rank.gradeScore
