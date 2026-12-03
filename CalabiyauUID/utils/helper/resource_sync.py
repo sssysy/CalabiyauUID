@@ -32,9 +32,10 @@ _update_lock = asyncio.Lock()
 
 
 @dataclass(frozen=True)
-class _SyncOutcome:
+class ResourceSyncResult:
     success: bool
     changed: bool
+    message: str
 
 
 def _parse_default_branch(stdout: str) -> str | None:
@@ -76,7 +77,7 @@ async def _resolve_default_branch() -> str | None:
     return branch
 
 
-async def _clone_from(branch: str) -> _SyncOutcome:
+async def _clone_from(branch: str) -> ResourceSyncResult:
     # 目录已有旧素材但不是 git 仓库时，git clone 会拒绝写入非空目录
     await asyncio.to_thread(_drop_dir, _STAGING_DIR)
     success, message = await git_clone(
@@ -89,12 +90,12 @@ async def _clone_from(branch: str) -> _SyncOutcome:
     if not success:
         logger.warning(f"{_RESOURCE_TAG} 克隆失败：{message}")
         await asyncio.to_thread(_drop_dir, _STAGING_DIR)
-        return _SyncOutcome(success=False, changed=False)
+        return ResourceSyncResult(success=False, changed=False, message="资源下载失败，请稍后再试")
 
     await asyncio.to_thread(_drop_dir, RESOURCE_DIR)
     await asyncio.to_thread(_STAGING_DIR.rename, RESOURCE_DIR)
     logger.success(f"{_RESOURCE_TAG} 首次克隆完成")
-    return _SyncOutcome(success=True, changed=True)
+    return ResourceSyncResult(success=True, changed=True, message="资源下载完成")
 
 
 async def _collect_garbage() -> None:
@@ -103,7 +104,7 @@ async def _collect_garbage() -> None:
         logger.warning(f"{_RESOURCE_TAG} 清理旧对象失败：{stderr}")
 
 
-async def _update_from(branch: str) -> _SyncOutcome:
+async def _update_from(branch: str) -> ResourceSyncResult:
     current_remote = await git_get_remote_url(RESOURCE_DIR)
     if current_remote != RESOURCE_REPO_URL:
         success, message = await git_set_remote_url(RESOURCE_DIR, RESOURCE_REPO_URL)
@@ -111,6 +112,15 @@ async def _update_from(branch: str) -> _SyncOutcome:
             logger.warning(f"{_RESOURCE_TAG} 切换 origin 失败：{message}")
 
     old_head = await git_get_current_commit(RESOURCE_DIR)
+    status_code, status_out, status_err = await run_git(
+        RESOURCE_DIR,
+        "status",
+        "--porcelain",
+        "--untracked-files=no",
+    )
+    local_changes = status_code == 0 and bool(status_out.strip())
+    if status_code != 0:
+        logger.warning(f"{_RESOURCE_TAG} 读取本地改动状态失败：{status_err or 'timeout'}")
     retcode, stdout, stderr = await run_git(
         RESOURCE_DIR,
         "fetch",
@@ -123,46 +133,46 @@ async def _update_from(branch: str) -> _SyncOutcome:
     )
     if retcode != 0:
         logger.warning(f"{_RESOURCE_TAG} 拉取失败：{stderr or stdout}")
-        return _SyncOutcome(success=False, changed=False)
+        return ResourceSyncResult(success=False, changed=False, message="拉取资源失败，请稍后再试")
 
     success, message = await git_reset_hard(RESOURCE_DIR, "FETCH_HEAD")
     if not success:
         logger.warning(f"{_RESOURCE_TAG} 更新失败：{message}")
-        return _SyncOutcome(success=False, changed=False)
+        return ResourceSyncResult(success=False, changed=False, message="覆盖本地资源失败，请稍后再试")
 
     new_head = await git_get_current_commit(RESOURCE_DIR)
     if not new_head:
         logger.warning(f"{_RESOURCE_TAG} 无法读取资源仓库版本")
-        return _SyncOutcome(success=False, changed=False)
-    changed = old_head != new_head
+        return ResourceSyncResult(success=False, changed=False, message="无法读取资源版本")
+    changed = old_head != new_head or local_changes
     if not changed:
         logger.info(f"{_RESOURCE_TAG} 资源已是最新")
     else:
         logger.success(f"{_RESOURCE_TAG} 资源更新完成")
     await _collect_garbage()
-    return _SyncOutcome(success=True, changed=changed)
+    message = "资源更新完成" if changed else "资源已是最新"
+    return ResourceSyncResult(success=True, changed=changed, message=message)
 
 
-async def _sync_branch(branch: str) -> _SyncOutcome:
+async def _sync_branch(branch: str) -> ResourceSyncResult:
     if not _is_git_repo() or await asyncio.to_thread(_STAGING_DIR.exists):
         return await _clone_from(branch)
     return await _update_from(branch)
 
 
-async def update_resources() -> bool:
-    synced_changed = False
+async def update_resources() -> ResourceSyncResult:
+    result = ResourceSyncResult(success=False, changed=False, message="资源更新失败")
     async with _update_lock:
         await asyncio.to_thread(RESOURCE_DIR.mkdir, parents=True, exist_ok=True)
         branch = await _resolve_default_branch()
         if branch is None:
-            return False
+            return ResourceSyncResult(success=False, changed=False, message="无法获取资源仓库默认分支")
 
-        outcome = await _sync_branch(branch)
-        if not outcome.success:
-            return False
-        synced_changed = outcome.changed
+        result = await _sync_branch(branch)
+        if not result.success:
+            return result
 
-    if synced_changed:
+    if result.changed:
         reload_maps_data()
         # 延迟导入以避免插件顶层初始化阶段抢跑加载 calabiyau_ai
         from ...calabiyau_ai.knowledge.aliases import register_calabiyau_aliases
@@ -170,16 +180,16 @@ async def update_resources() -> bool:
 
         register_calabiyau_aliases()
         await sync_calabiyau_knowledge()
-    return True
+    return result
 
 
 @on_core_start(priority=100)
 async def sync_resources_on_start() -> None:
     """启动后同步资源；网络或 git 异常不阻断 Core。"""
     try:
-        success = await update_resources()
+        result = await update_resources()
     except OSError as exc:
         logger.warning(f"{_RESOURCE_TAG} git 不可用：{exc}")
         return
-    if not success:
+    if not result.success:
         logger.warning(f"{_RESOURCE_TAG} 启动同步失败，将继续使用本地已有资源")

@@ -359,6 +359,15 @@
                 "need_ck": false,
                 "need_sk": false,
                 "need_admin": false
+            },
+            {
+                "name": "下载全部资源",
+                "desc": "强制覆盖本地 resources 为资源仓库最新版本",
+                "eg": "下载全部资源",
+                "highlight": 0,
+                "need_ck": false,
+                "need_sk": false,
+                "need_admin": true
             }
         ]
     }
