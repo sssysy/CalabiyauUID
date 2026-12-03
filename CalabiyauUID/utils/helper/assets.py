@@ -60,12 +60,12 @@ def local_frame_image(border_id: int) -> Path | None:
 
 def local_role_image(role_id: int) -> Path | None:
     """角色立绘使用接口里的 roleId。"""
-    return _local_id_image("roles", role_id, "by-id")
+    return _local_id_image("roles", role_id)
 
 
 def local_map_image(map_id: int) -> Path | None:
     """地图使用接口里的 mapId。"""
-    return _local_id_image("maps", map_id, "by-id")
+    return _local_id_image("maps", map_id)
 
 
 def local_map_slug_image(slug: str) -> Path | None:

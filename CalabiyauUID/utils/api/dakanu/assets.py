@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from .client import BASE_URL
 
-_ROLE_SLUGS: dict[int, str] = {
+ROLE_IMAGE_SLUGS: dict[int, str] = {
     101: "michele",
     105: "audrey",
     107: "maddelena",
@@ -34,7 +34,11 @@ _ROLE_SLUGS: dict[int, str] = {
 
 def role_image_url(role_id: int) -> str:
     """按角色 ID 返回站点角色立绘地址；未知角色返回空串。"""
-    slug = _ROLE_SLUGS.get(role_id)
+    from ...helper.assets import local_role_image
+
+    if local_role_image(role_id) is not None:
+        return ""
+    slug = ROLE_IMAGE_SLUGS.get(role_id)
     return f"{BASE_URL}/roles/{slug}.webp" if slug else ""
 
 
@@ -60,5 +64,5 @@ def chat_emote_image_url(emote_id: str) -> str:
 
 
 def medal_image_url(medal_id: int) -> str:
-    """按勋章 ID 返回站点勋章地址；非法 ID 返回空串。"""
-    return f"{BASE_URL}/medals/{medal_id}.webp" if medal_id > 0 else ""
+    """按勋章 ID 返回站点高清勋章地址；非法 ID 返回空串。"""
+    return f"{BASE_URL}/medals-hd/{medal_id}.webp" if medal_id > 0 else ""

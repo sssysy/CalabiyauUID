@@ -10,6 +10,7 @@ from ..utils.helper.assets import (
     local_role_image,
     local_tier_image,
     local_frame_image,
+    local_medal_image,
     local_avatar_image,
     read_image_data_uri,
     local_map_slug_image,
@@ -25,7 +26,7 @@ from ..utils.helper.season import (
 )
 from ..utils.helper.refresh import ensure_player_snapshot as _ensure_fresh_snapshot
 from ..utils.helper.ai_bridge import emit_ai_text, format_player_snapshot_summary
-from ..utils.api.dakanu.assets import role_image_url, avatar_image_url
+from ..utils.api.dakanu.assets import role_image_url, medal_image_url, avatar_image_url
 from ..utils.api.dakanu.client import DakanuError
 from ..utils.helper.player_data import PlayerSnapshot
 from ..utils.api.dakanu.requests import fetch_player_season
@@ -37,6 +38,7 @@ from ..utils.render.html.renderer.summary_card import (
     SummaryAssets,
     tier_index,
     tier_display,
+    extract_medal_ids,
     render_summary_card,
     challenge_tier_display,
     resolve_challenge_tier,
@@ -185,6 +187,14 @@ async def render_snapshot_card(
             uri = await read_image_data_uri(path)
         return role_id, uri
 
+    async def _load_medal(medal_id: int) -> tuple[int, str]:
+        local_path = local_medal_image(medal_id)
+        uri = await read_image_data_uri(local_path)
+        if not uri:
+            path = await resolve_image(medal_image_url(medal_id), local_path)
+            uri = await read_image_data_uri(path)
+        return medal_id, uri
+
     rel_avatar_ids: list[int] = []
     if not is_season_view:
         for team_up in profile.teamUps[:5]:
@@ -219,9 +229,12 @@ async def render_snapshot_card(
         asyncio.gather(*(_load_avatar(rel_avatar_id) for rel_avatar_id in rel_avatar_ids)),
         asyncio.gather(*(_load_map(slug) for slug in map_slugs)),
     )
+    medal_ids = extract_medal_ids(profile.player)
+    medal_pairs = await asyncio.gather(*(_load_medal(medal_id) for medal_id in medal_ids))
     role_images: dict[int, str] = {role_id: uri for role_id, uri in role_pairs if uri}
     avatar_images: dict[int, str] = {rel_avatar_id: uri for rel_avatar_id, uri in avatar_pairs if uri}
     map_images: dict[str, str] = {slug: uri for slug, uri in map_pairs if uri}
+    medal_images: dict[int, str] = {medal_id: uri for medal_id, uri in medal_pairs if uri}
 
     (
         avatar_uri,
@@ -254,6 +267,7 @@ async def render_snapshot_card(
         leisure=leisure,
         avatar_images=avatar_images,
         map_images=map_images,
+        medal_images=medal_images,
         recent_match_views=tuple(recent_match_views),
         is_season_view=is_season_view,
     )
