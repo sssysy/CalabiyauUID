@@ -1,6 +1,7 @@
 """战绩总览静态卡片。"""
 
 import math
+import asyncio
 from datetime import datetime
 from dataclasses import field, dataclass
 from collections.abc import Mapping
@@ -8,6 +9,7 @@ from collections.abc import Mapping
 from ..render import CARD_WIDTH, CardTemplateContext, render_card, render_template
 from .matches_card import MatchCardItem, MatchCardAssets, build_match_card_item
 from ....helper.maps import ROLE_POSITIONS, resolve_role_meta, get_role_display_names
+from ....helper.assets import read_svg_path_data, local_position_icon, read_ui_texture_data_uri
 from ....helper.recent_matches import MatchView
 from ....api.dakanu.models.match import DakanuMatch
 from ....api.dakanu.models.player import (
@@ -22,6 +24,8 @@ from ....api.dakanu.models.player import (
     DakanuSummary,
     DakanuPresence,
 )
+
+SUMMARY_CARD_WIDTH = 1200
 
 _TREND_POINTS = 20
 _RECENT_FORM_LIMIT = 20
@@ -38,11 +42,6 @@ _TREND_PLOT_WIDTH = _TREND_WIDTH - _TREND_PAD_LEFT - _TREND_PAD_RIGHT
 _TREND_PLOT_HEIGHT = _TREND_HEIGHT - _TREND_PAD_TOP - _TREND_PAD_BOTTOM
 _TREND_AXIS_Y = _TREND_PAD_TOP + _TREND_PLOT_HEIGHT
 
-_PRIVACY_LABELS: dict[str, str] = {
-    "open": "生涯公开",
-    "hidden": "生涯隐藏",
-    "unavailable": "不可查询",
-}
 _PRESENCE_LABELS: dict[str, str] = {
     "online": "在线",
     "away": "离开",
@@ -62,6 +61,44 @@ _TIERS = (
     ("无限超弦", 29, 29, (), "#d94a44", 8),
     ("奇点", 30, 30, (), "#d84a4a", 9),
 )
+
+_DARK_TIER_COLORS: dict[int, str] = {
+    1: "#b4bcc8",
+    2: "#e09a72",
+    3: "#bcc8d6",
+    4: "#f0c659",
+    5: "#4dd8c8",
+    6: "#6cb4f5",
+    7: "#c084fc",
+    8: "#ff7b7b",
+    9: "#ff7b7b",
+}
+
+_DARK_CHALLENGE_COLORS: dict[int, str] = {
+    1: "#d49472",
+    2: "#cbd2dc",
+    3: "#f0c659",
+    4: "#e8e4de",
+    5: "#68cc7c",
+    6: "#72c4ec",
+    7: "#c084fc",
+    8: "#ff7b7b",
+    9: "#f0c63d",
+}
+
+_FACTION_STYLE_CLASSES: dict[int, str] = {
+    1: "is-pus",
+    2: "is-scissors",
+    4: "is-urbino",
+}
+
+_CAMP_TEXTURE_FILES: tuple[tuple[int, str], ...] = (
+    (1, "camp_1.png"),
+    (2, "camp_2.png"),
+    (4, "camp_4.png"),
+)
+
+_POSITION_CODES: tuple[int, ...] = (1, 2, 3, 4, 6)
 
 _CHALLENGE_TABLE: tuple[tuple[int, str, str, int, int, tuple[tuple[str, int, int, int], ...]], ...] = (
     (
@@ -175,6 +212,69 @@ _CHALLENGE_TABLE: tuple[tuple[int, str, str, int, int, tuple[tuple[str, int, int
 
 
 @dataclass(frozen=True)
+class SummaryUiTextures:
+    combat_center: str = ""
+    combat_winrate: str = ""
+    combat_kills: str = ""
+    combat_damage: str = ""
+    combat_kd: str = ""
+    combat_headshot: str = ""
+    combat_avg_kill: str = ""
+    icon_like: str = ""
+    camp_logos: Mapping[int, str] = field(default_factory=dict)
+    position_paths: Mapping[int, str] = field(default_factory=dict)
+
+
+_CACHED_UI_TEXTURES: SummaryUiTextures | None = None
+
+
+async def load_summary_ui_textures() -> SummaryUiTextures:
+    """异步加载并缓存 resources/assets/ui/ 与 factions/ 下的静态 UI 纹理。"""
+    global _CACHED_UI_TEXTURES
+    if _CACHED_UI_TEXTURES is not None:
+        return _CACHED_UI_TEXTURES
+
+    (
+        combat_center,
+        combat_winrate,
+        combat_kills,
+        combat_damage,
+        combat_kd,
+        combat_headshot,
+        combat_avg_kill,
+        icon_like,
+    ) = await asyncio.gather(
+        read_ui_texture_data_uri("combat_center.png"),
+        read_ui_texture_data_uri("combat_winrate.png"),
+        read_ui_texture_data_uri("combat_kills.png"),
+        read_ui_texture_data_uri("combat_damage.png"),
+        read_ui_texture_data_uri("combat_kd.png"),
+        read_ui_texture_data_uri("combat_headshot.png"),
+        read_ui_texture_data_uri("combat_avg_kill.png"),
+        read_ui_texture_data_uri("icon_like.png"),
+    )
+    camp_values = await asyncio.gather(*(read_ui_texture_data_uri(name) for _, name in _CAMP_TEXTURE_FILES))
+    pos_values = await asyncio.gather(*(read_svg_path_data(local_position_icon(code)) for code in _POSITION_CODES))
+    camp_logos = {code: uri for (code, _), uri in zip(_CAMP_TEXTURE_FILES, camp_values) if uri}
+    position_paths = {code: path_d for code, path_d in zip(_POSITION_CODES, pos_values) if path_d}
+    loaded = SummaryUiTextures(
+        combat_center=combat_center,
+        combat_winrate=combat_winrate,
+        combat_kills=combat_kills,
+        combat_damage=combat_damage,
+        combat_kd=combat_kd,
+        combat_headshot=combat_headshot,
+        combat_avg_kill=combat_avg_kill,
+        icon_like=icon_like,
+        camp_logos=camp_logos,
+        position_paths=position_paths,
+    )
+    if combat_center and camp_logos and position_paths:
+        _CACHED_UI_TEXTURES = loaded
+    return loaded
+
+
+@dataclass(frozen=True)
 class SummaryAssets:
     avatar: str
     tier_icon: str
@@ -186,11 +286,13 @@ class SummaryAssets:
     clan_name: str
     leisure: DakanuLeisure | None
     avatar_frame: str = ""
+    tier_icons: Mapping[int, str] = field(default_factory=dict)
     medal_images: Mapping[int, str] = field(default_factory=dict)
     avatar_images: Mapping[int, str] = field(default_factory=dict)
     map_images: Mapping[str, str] = field(default_factory=dict)
     recent_match_views: tuple[MatchView, ...] = ()
     is_season_view: bool = False
+    ui_textures: SummaryUiTextures | None = None
 
 
 @dataclass(frozen=True)
@@ -298,6 +400,7 @@ class TrendGridLine:
     y: str
     label_y: str
     label: str
+    show_label: bool = True
 
 
 @dataclass(frozen=True)
@@ -315,10 +418,9 @@ class TrendExtrema:
     line_y: str
     cx: str
     cy: str
-    badge_left_pct: str
-    badge_top_pct: str
-    badge_tx: str
-    badge_text: str
+    label_y: str
+    val_text: str
+    show_label: bool = True
 
 
 @dataclass(frozen=True)
@@ -338,11 +440,16 @@ class TrendBlock:
     max_extrema: TrendExtrema | None
     min_extrema: TrendExtrema | None
     match_count: int
-    tier_label: str
+    tier_icon: str
+    tier_display: str
     tier_color: str
-    score_text: str
-    range_tier_label: str
-    range_score_text: str
+    range_low_icon: str
+    range_low_label: str
+    range_low_color: str
+    range_high_icon: str
+    range_high_label: str
+    range_high_color: str
+    range_same: bool
     net_class: str
     net_text: str
     wins: int
@@ -355,14 +462,15 @@ class RoleItem:
     image: str
     name: str
     faction_name: str
-    faction_color: str
+    faction_cls: str
+    faction_logo: str
     position_name: str
+    position_svg_path: str
     win_rate: str
     count: int
     kd: str
     avg_damage: str
     max_kill: int
-    bar_pct: str
 
 
 @dataclass(frozen=True)
@@ -389,25 +497,22 @@ class SummaryTemplateContext(CardTemplateContext):
     region_label: str = ""
     presence_text: str = ""
     presence_online: bool = False
-    privacy_label: str = ""
-    verify_label: str = ""
     clan_name: str = ""
     level: int = 0
     laud: int = 0
     previous_names: str = "无"
     like_count: int = 0
     tier_icon: str = ""
-    tier_label: str = ""
-    tier_color: str = ""
-    score_sub_text: str = ""
-    rank_pos: str = ""
-    season_top_label: str = ""
+    cur_tier_display: str = ""
+    cur_tier_color: str = ""
+    cur_rank_pos_tag: str = ""
+    season_top_icon: str = ""
+    season_top_display: str = ""
+    season_top_color: str = ""
     historical_season: int = 0
     top_tier_icon: str = ""
-    top_label: str = ""
-    top_color: str = ""
-    top_score_sub_text: str = ""
-    historical_pos: str = "—"
+    hist_top_display: str = ""
+    hist_top_color: str = ""
     challenge: ChallengeBlock | None = None
     baseplate: str = ""
     frame: str = ""
@@ -416,7 +521,6 @@ class SummaryTemplateContext(CardTemplateContext):
     wins: int = 0
     losses: int = 0
     win_rate_text: str = ""
-    bar_width_pct: str = "0.0"
     kills: int = 0
     deaths: int = 0
     assists: int = 0
@@ -440,15 +544,23 @@ class SummaryTemplateContext(CardTemplateContext):
     recent_matches: tuple[MatchCardItem, ...] = ()
     team_ups: tuple[RelationshipItem, ...] = ()
     rivals: tuple[RelationshipItem, ...] = ()
+    ui_combat_center: str = ""
+    ui_combat_winrate: str = ""
+    ui_combat_kills: str = ""
+    ui_combat_damage: str = ""
+    ui_combat_kd: str = ""
+    ui_combat_headshot: str = ""
+    ui_combat_avg_kill: str = ""
+    ui_icon_like: str = ""
 
 
 def _tier(segment: int) -> tuple[str, str, str]:
-    for name, start, end, divisions, color, tier_index in _TIERS:
+    for name, start, end, divisions, color, tier_idx in _TIERS:
         if start <= segment <= end:
             division = divisions[segment - start] if divisions else ""
             label = f"{name} {division}" if division else name
-            return label, color, str(tier_index)
-    return "未定级", "#8d99ad", ""
+            return label, color, str(tier_idx)
+    return "未定级", "#94a3b8", ""
 
 
 def tier_display(segment: int) -> tuple[str, str, int]:
@@ -459,8 +571,24 @@ def tier_display(segment: int) -> tuple[str, str, int]:
 
 def tier_index(segment: int) -> int:
     """按段位返回素材目录里的段位图标编号；未定级返回 0。"""
-    _, _, tier_index = _tier(segment)
-    return int(tier_index) if tier_index else 0
+    _, _, idx_text = _tier(segment)
+    return int(idx_text) if idx_text else 0
+
+
+def _dark_tier_color(tier_idx: int, fallback: str) -> str:
+    return _DARK_TIER_COLORS[tier_idx] if tier_idx in _DARK_TIER_COLORS else fallback
+
+
+def _format_rank_title(segment: int, score: int, pos: int | None = None) -> tuple[str, str]:
+    """29 段以上把段位分或排名直接拼在段位名后，其余保留罗马数字小段位。"""
+    label, color, idx = tier_display(segment)
+    bright_color = _dark_tier_color(idx, color)
+    if segment >= 29:
+        if score > 0:
+            return f"{label} {score}", bright_color
+        if pos is not None and pos > 0:
+            return f"{label} #{pos}", bright_color
+    return label, bright_color
 
 
 def challenge_tier_index(segment: int) -> int:
@@ -468,11 +596,6 @@ def challenge_tier_index(segment: int) -> int:
     if segment < 1 or segment > 41:
         return 0
     return min(9, ((segment - 1) // 5) + 1)
-
-
-def _challenge_label(segment: int) -> tuple[str, str]:
-    label, color, _ = challenge_tier_display(segment)
-    return label, color
 
 
 def challenge_tier_display(segment: int) -> tuple[str, str, int]:
@@ -579,23 +702,36 @@ def _trend_matches(profile: DakanuProfile) -> list[DakanuMatch]:
     return list(reversed(history))
 
 
-def _trend_badge_position(x: float, y: float, *, prefer_above: bool) -> tuple[str, str, str]:
-    left_pct = f"{x / _TREND_WIDTH * 100.0:.2f}"
-    if x < _TREND_PAD_LEFT + 110.0:
-        tx = "0%"
-    elif x > _TREND_WIDTH - _TREND_PAD_RIGHT - 110.0:
-        tx = "-100%"
-    else:
-        tx = "-50%"
-    if prefer_above:
-        top_px = max(8.0, y - 28.0)
-    else:
-        top_px = y + 8.0 if _TREND_AXIS_Y - y >= 30.0 else y - 28.0
-    top_pct = f"{top_px / _TREND_HEIGHT * 100.0:.2f}"
-    return left_pct, top_pct, tx
+def collect_summary_tier_indices(profile: DakanuProfile, *, is_season_view: bool = False) -> list[int]:
+    """收集战绩总览卡片需要加载的全部段位图标编号（去重保序）。"""
+    indices: list[int] = []
+
+    def _add(segment: int) -> None:
+        idx = tier_index(segment)
+        if idx > 0 and idx not in indices:
+            indices.append(idx)
+
+    _add(profile.rank.segment)
+    _add(max(profile.rank.topSegment, profile.rank.segment))
+    _add(profile.rank.historicalSegment)
+    if not is_season_view:
+        matches = _trend_matches(profile)
+        scores = [match.divisionScore for match in matches if match.divisionScore is not None]
+        if len(scores) >= 2:
+            _add(_score_to_segment(min(scores)))
+            _add(_score_to_segment(max(scores)))
+    return indices
 
 
-def _build_trend(profile: DakanuProfile) -> TrendBlock:
+def _resolve_tier_icon(tier_idx: int, assets: SummaryAssets) -> str:
+    if tier_idx <= 0:
+        return ""
+    if tier_idx in assets.tier_icons and assets.tier_icons[tier_idx]:
+        return assets.tier_icons[tier_idx]
+    return ""
+
+
+def _build_trend(profile: DakanuProfile, assets: SummaryAssets) -> TrendBlock:
     matches = _trend_matches(profile)
     rank = profile.rank
     scores = [match.divisionScore for match in matches if match.divisionScore is not None]
@@ -603,12 +739,9 @@ def _build_trend(profile: DakanuProfile) -> TrendBlock:
     wins = sum(1 for match in matches if match.result == "win")
     losses = sum(1 for match in matches if match.result == "lose")
     draws = sum(1 for match in matches if match.result == "draw")
-    tier_label, tier_color, _ = _tier(rank.segment)
+    cur_tier_display, cur_tier_color = _format_rank_title(rank.segment, rank.divisionScore)
     net_class = "is-up" if net >= 0 else "is-down"
     net_text = f"+{net}" if net >= 0 else str(net)
-    grade_score = rank.gradeScore
-    display_score = rank.divisionScore if rank.divisionScore > 0 else grade_score
-    score_text = f"当前段位分 {display_score}" if rank.divisionScore > 0 else f"当前积分 {display_score}"
 
     has_chart = len(matches) >= 2 and len(scores) >= 2
     if not has_chart:
@@ -628,11 +761,16 @@ def _build_trend(profile: DakanuProfile) -> TrendBlock:
             max_extrema=None,
             min_extrema=None,
             match_count=len(matches),
-            tier_label=tier_label,
-            tier_color=tier_color,
-            score_text=score_text,
-            range_tier_label="—",
-            range_score_text="—",
+            tier_icon=assets.tier_icon,
+            tier_display=cur_tier_display,
+            tier_color=cur_tier_color,
+            range_low_icon="",
+            range_low_label="—",
+            range_low_color="#ffffff",
+            range_high_icon="",
+            range_high_label="—",
+            range_high_color="#ffffff",
+            range_same=True,
             net_class=net_class,
             net_text=net_text,
             wins=wins,
@@ -660,16 +798,23 @@ def _build_trend(profile: DakanuProfile) -> TrendBlock:
         y_pos = _TREND_PAD_TOP + _TREND_PLOT_HEIGHT * (1.0 - (float(score) - y_min) / y_span)
         coords.append((match.playedAt, score, x_pos, y_pos))
 
+    _, max_val, max_x, max_y = max(coords, key=lambda item: item[1])
+    _, min_val, min_x, min_y = min(coords, key=lambda item: item[1])
+    min_show_label = abs(min_y - max_y) >= 12.0
+
+    # 隐藏距最高/最低水平线过近的灰色刻度，避免左侧数字重叠
     grid_lines: list[TrendGridLine] = []
     for idx in range(5):
         frac = idx / 4.0
         val = y_min + y_span * frac
         yy = _TREND_PAD_TOP + _TREND_PLOT_HEIGHT * (1.0 - frac)
+        too_close = abs(yy - max_y) < 13.0 or (min_show_label and abs(yy - min_y) < 13.0)
         grid_lines.append(
             TrendGridLine(
                 y=f"{yy:.1f}",
                 label_y=f"{yy + 4.0:.1f}",
                 label=f"{val:.0f}",
+                show_label=not too_close,
             )
         )
 
@@ -699,15 +844,10 @@ def _build_trend(profile: DakanuProfile) -> TrendBlock:
     area_points = f"{coords[0][2]:.1f},{_TREND_AXIS_Y:.1f} " + line_points + f" {coords[-1][2]:.1f},{_TREND_AXIS_Y:.1f}"
     dots = tuple(TrendDot(x=f"{x:.1f}", y=f"{y:.1f}") for _, _, x, y in coords)
 
-    max_at, max_val, max_x, max_y = max(coords, key=lambda item: item[1])
-    min_at, min_val, min_x, min_y = min(coords, key=lambda item: item[1])
-    max_left, max_top, max_tx = _trend_badge_position(max_x, max_y, prefer_above=True)
-    min_left, min_top, min_tx = _trend_badge_position(min_x, min_y, prefer_above=False)
-
-    low_tier, _, _ = _tier(_score_to_segment(int(raw_min)))
-    high_tier, _, _ = _tier(_score_to_segment(int(raw_max)))
-    range_tier_label = low_tier if low_tier == high_tier else f"{low_tier} – {high_tier}"
-    range_score_text = f"{int(raw_min)} ~ {int(raw_max)} 分"
+    low_lbl, low_col, low_idx = tier_display(_score_to_segment(int(raw_min)))
+    high_lbl, high_col, high_idx = tier_display(_score_to_segment(int(raw_max)))
+    range_low_icon = _resolve_tier_icon(low_idx, assets)
+    range_high_icon = _resolve_tier_icon(high_idx, assets)
 
     return TrendBlock(
         has_chart=True,
@@ -726,26 +866,29 @@ def _build_trend(profile: DakanuProfile) -> TrendBlock:
             line_y=f"{max_y:.1f}",
             cx=f"{max_x:.1f}",
             cy=f"{max_y:.1f}",
-            badge_left_pct=max_left,
-            badge_top_pct=max_top,
-            badge_tx=max_tx,
-            badge_text=f"↑ 最高 {max_val} · {datetime.fromtimestamp(max_at).strftime('%m-%d %H:%M')}",
+            label_y=f"{max_y + 4.0:.1f}",
+            val_text=str(max_val),
+            show_label=True,
         ),
         min_extrema=TrendExtrema(
             line_y=f"{min_y:.1f}",
             cx=f"{min_x:.1f}",
             cy=f"{min_y:.1f}",
-            badge_left_pct=min_left,
-            badge_top_pct=min_top,
-            badge_tx=min_tx,
-            badge_text=f"↓ 最低 {min_val} · {datetime.fromtimestamp(min_at).strftime('%m-%d %H:%M')}",
+            label_y=f"{min_y + 4.0:.1f}",
+            val_text=str(min_val),
+            show_label=min_show_label,
         ),
         match_count=len(coords),
-        tier_label=tier_label,
-        tier_color=tier_color,
-        score_text=score_text,
-        range_tier_label=range_tier_label,
-        range_score_text=range_score_text,
+        tier_icon=assets.tier_icon,
+        tier_display=cur_tier_display,
+        tier_color=cur_tier_color,
+        range_low_icon=range_low_icon,
+        range_low_label=low_lbl,
+        range_low_color=_dark_tier_color(low_idx, low_col),
+        range_high_icon=range_high_icon,
+        range_high_label=high_lbl,
+        range_high_color=_dark_tier_color(high_idx, high_col),
+        range_same=low_lbl == high_lbl,
         net_class=net_class,
         net_text=net_text,
         wins=wins,
@@ -772,21 +915,26 @@ async def render_empty_summary_card(message: str) -> bytes:
     )
 
 
-def _build_role_item(role: DakanuRole, image: str, max_count: int) -> RoleItem:
+def _build_role_item(role: DakanuRole, image: str, ui: SummaryUiTextures) -> RoleItem:
     meta = resolve_role_meta(role.roleId)
-    bar_pct = max(4, round(role.count / max(1, max_count) * 100))
+    faction_code = meta.faction_code if meta is not None else 0
+    pos_code = meta.position_code if meta is not None else 0
+    faction_cls = _FACTION_STYLE_CLASSES[faction_code] if faction_code in _FACTION_STYLE_CLASSES else ""
+    faction_logo = ui.camp_logos[faction_code] if faction_code in ui.camp_logos else ""
+    pos_path = ui.position_paths[pos_code] if pos_code in ui.position_paths else ""
     return RoleItem(
         image=image,
         name=role.name,
         faction_name=meta.faction_name if meta is not None else "",
-        faction_color=meta.faction_text_color if meta is not None else "",
+        faction_cls=faction_cls,
+        faction_logo=faction_logo,
         position_name=meta.position_name if meta is not None else "",
+        position_svg_path=pos_path,
         win_rate=_pct(role.winRate),
         count=role.count,
         kd=f"{role.kd:.2f}",
         avg_damage=_num(role.avgDamage),
         max_kill=role.maxKill,
-        bar_pct=str(bar_pct),
     )
 
 
@@ -842,6 +990,7 @@ def _build_challenge_block(assets: SummaryAssets, presence: DakanuPresence | Non
     challenge_name, challenge_color, tier_idx = challenge_tier_display(segment)
     if not challenge_name:
         return None
+    bright_color = _DARK_CHALLENGE_COLORS[tier_idx] if tier_idx in _DARK_CHALLENGE_COLORS else challenge_color
     tier_entry = _CHALLENGE_TABLE[tier_idx - 1]
     divisions = tier_entry[5]
     if not divisions:
@@ -861,7 +1010,7 @@ def _build_challenge_block(assets: SummaryAssets, presence: DakanuPresence | Non
     return ChallengeBlock(
         icon=assets.challenge_icon,
         name=challenge_name,
-        color=challenge_color,
+        color=bright_color,
         score=score,
         win_rate=_pct(win_rate),
         star=star,
@@ -931,10 +1080,7 @@ def _build_ranked_strip(modes: list[DakanuMode]) -> RankedStripBlock | None:
             target = max(bomb_modes, key=lambda item: item.rounds)
     if target is None:
         return None
-    if target.kda is not None:
-        kda_val = float(target.kda)
-    else:
-        kda_val = target.kd
+    kda_val = float(target.kda) if target.kda is not None else target.kd
     return RankedStripBlock(
         rounds=target.rounds,
         wins=target.wins,
@@ -1125,9 +1271,7 @@ def select_current_season_matches(
     return candidates[:limit]
 
 
-def _build_recent_matches(
-    assets: SummaryAssets,
-) -> tuple[MatchCardItem, ...]:
+def _build_recent_matches(assets: SummaryAssets) -> tuple[MatchCardItem, ...]:
     if not assets.recent_match_views:
         return ()
     match_assets = MatchCardAssets(
@@ -1195,44 +1339,28 @@ def _build_summary_context(profile: DakanuProfile, assets: SummaryAssets) -> Sum
     presence = profile.presence
     rank = profile.rank
     summary: DakanuSummary = profile.summary
-    tier_label, tier_color, _ = _tier(rank.segment)
+    ui = assets.ui_textures if assets.ui_textures is not None else SummaryUiTextures()
+
+    cur_tier_display, cur_tier_color = _format_rank_title(rank.segment, rank.divisionScore)
+    cur_rank_pos_tag = f"荣耀榜 #{rank.rankPos}" if rank.rankPos is not None else ""
     season_top_seg = max(rank.topSegment, rank.segment)
-    season_top_label, _, _ = _tier(season_top_seg)
-    top_label, top_color, _ = _tier(rank.historicalSegment)
-    privacy_status = player.privacyStatus
-    privacy_label = _PRIVACY_LABELS[privacy_status] if privacy_status in _PRIVACY_LABELS else "隐私未知"
-    verify_label = "历史未校验" if privacy_status == "open" and not player.accountVerified else ""
+    season_top_display, season_top_color = _format_rank_title(season_top_seg, rank.topDivisionScore)
+    season_top_icon = _resolve_tier_icon(tier_index(season_top_seg), assets)
+    if not season_top_icon and season_top_seg == rank.segment:
+        season_top_icon = assets.tier_icon
+    hist_top_display, hist_top_color = _format_rank_title(rank.historicalSegment, 0, rank.historicalSegmentPos)
+
     previous = "、".join(player.previousNames[:2]) or "无"
-    rank_pos = f"#{rank.rankPos}" if rank.rankPos is not None else "未上榜"
-    historical_pos = str(rank.historicalSegmentPos) if rank.historicalSegmentPos is not None else "—"
-    bar_width = max(0.0, min(100.0, summary.winRate * 100))
     region_label = presence.regionLabel if presence is not None and presence.regionLabel else ""
     presence_text, presence_online = _build_presence_line(presence)
 
-    grade_score = rank.gradeScore
-    top_grade_score = rank.topGradeScore
-    if rank.divisionScore > 0:
-        score_sub_text = f"{rank.divisionScore} 段位分"
-    elif grade_score > 0:
-        score_sub_text = f"段位分 0 · 积分 {grade_score}"
-    else:
-        score_sub_text = "0 段位分"
-    if rank.topDivisionScore > 0:
-        top_score_sub_text = f"{rank.topDivisionScore} 历史段位分"
-    elif top_grade_score > 0:
-        top_score_sub_text = f"最高积分 {top_grade_score}"
-    else:
-        top_score_sub_text = "0 历史段位分"
-
-    top_roles_raw = profile.roles[:5]
-    max_role_count = max((role.count for role in top_roles_raw), default=1)
     roles = tuple(
         _build_role_item(
             role,
             assets.role_images[role.roleId] if role.roleId in assets.role_images else "",
-            max_role_count,
+            ui,
         )
-        for role in top_roles_raw
+        for role in profile.roles[:5]
     )
     modes = tuple(_build_mode_item(mode) for mode in profile.modes[:3])
     total_damage = _num(summary.damage)
@@ -1247,25 +1375,22 @@ def _build_summary_context(profile: DakanuProfile, assets: SummaryAssets) -> Sum
         region_label=region_label,
         presence_text=presence_text,
         presence_online=presence_online,
-        privacy_label=privacy_label,
-        verify_label=verify_label,
         clan_name=assets.clan_name,
         level=player.level,
         laud=player.laud,
         previous_names=previous,
         like_count=rank.likeCount,
         tier_icon=assets.tier_icon,
-        tier_label=tier_label,
-        tier_color=tier_color,
-        score_sub_text=score_sub_text,
-        rank_pos=rank_pos,
-        season_top_label=season_top_label,
+        cur_tier_display=cur_tier_display,
+        cur_tier_color=cur_tier_color,
+        cur_rank_pos_tag=cur_rank_pos_tag,
+        season_top_icon=season_top_icon,
+        season_top_display=season_top_display,
+        season_top_color=season_top_color,
         historical_season=rank.historicalSegmentSeason,
         top_tier_icon=assets.top_tier_icon,
-        top_label=top_label,
-        top_color=top_color,
-        top_score_sub_text=top_score_sub_text,
-        historical_pos=historical_pos,
+        hist_top_display=hist_top_display,
+        hist_top_color=hist_top_color,
         challenge=_build_challenge_block(assets, presence),
         baseplate=assets.baseplate,
         frame=assets.frame,
@@ -1274,7 +1399,6 @@ def _build_summary_context(profile: DakanuProfile, assets: SummaryAssets) -> Sum
         wins=summary.wins,
         losses=summary.losses,
         win_rate_text=_pct(summary.winRate),
-        bar_width_pct=f"{bar_width:.1f}",
         kills=summary.kills,
         deaths=summary.deaths,
         assists=summary.assists,
@@ -1291,13 +1415,21 @@ def _build_summary_context(profile: DakanuProfile, assets: SummaryAssets) -> Sum
         mvp_count=summary.mvpCount,
         ranked_strip=_build_ranked_strip(profile.modes),
         recent_form=None if assets.is_season_view else _build_recent_form(profile, assets.role_images),
-        trend=None if assets.is_season_view else _build_trend(profile),
+        trend=None if assets.is_season_view else _build_trend(profile, assets),
         activity_hours=None if assets.is_season_view else _build_activity_hours(profile.matches),
         roles=roles,
         modes=modes,
         recent_matches=() if assets.is_season_view else _build_recent_matches(assets),
         team_ups=() if assets.is_season_view else _build_team_ups(profile, assets.avatar_images),
         rivals=() if assets.is_season_view else _build_rivals(profile, assets.avatar_images),
+        ui_combat_center=ui.combat_center,
+        ui_combat_winrate=ui.combat_winrate,
+        ui_combat_kills=ui.combat_kills,
+        ui_combat_damage=ui.combat_damage,
+        ui_combat_kd=ui.combat_kd,
+        ui_combat_headshot=ui.combat_headshot,
+        ui_combat_avg_kill=ui.combat_avg_kill,
+        ui_icon_like=ui.icon_like,
     )
 
 
@@ -1307,10 +1439,32 @@ def render_summary_html(profile: DakanuProfile, assets: SummaryAssets) -> str:
 
 
 async def render_summary_card(profile: DakanuProfile, assets: SummaryAssets) -> bytes:
-    """把总览数据渲染成 PNG 卡片。"""
+    """把总览数据渲染成 1200px 官方高仿 PNG 卡片。"""
+    resolved_assets = assets
+    if resolved_assets.ui_textures is None:
+        ui_textures = await load_summary_ui_textures()
+        resolved_assets = SummaryAssets(
+            avatar=assets.avatar,
+            tier_icon=assets.tier_icon,
+            top_tier_icon=assets.top_tier_icon,
+            challenge_icon=assets.challenge_icon,
+            baseplate=assets.baseplate,
+            frame=assets.frame,
+            role_images=assets.role_images,
+            clan_name=assets.clan_name,
+            leisure=assets.leisure,
+            avatar_frame=assets.avatar_frame,
+            tier_icons=assets.tier_icons,
+            medal_images=assets.medal_images,
+            avatar_images=assets.avatar_images,
+            map_images=assets.map_images,
+            recent_match_views=assets.recent_match_views,
+            is_season_view=assets.is_season_view,
+            ui_textures=ui_textures,
+        )
     return await render_card(
         "summary_card.html",
-        _build_summary_context(profile, assets),
-        width=CARD_WIDTH,
-        default_font_size=15,
+        _build_summary_context(profile, resolved_assets),
+        width=SUMMARY_CARD_WIDTH,
+        default_font_size=14,
     )

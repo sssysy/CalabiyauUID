@@ -1,5 +1,6 @@
 """资源仓库中的本地素材路径。"""
 
+import re
 import base64
 from pathlib import Path
 
@@ -10,6 +11,7 @@ from ...calabiyau_config import CalabiyauConfig
 
 _IMAGE_SUFFIXES = (".webp", ".png", ".jpg", ".jpeg", ".gif")
 _BUNDLED_BANNER_BG = Path(__file__).resolve().parents[2] / "calabiyau_help" / "texture2d" / "banner_bg.jpg"
+_SVG_PATH_RE = re.compile(r'<path[^>]*\bd="([^"]+)"')
 
 
 def _existing_image(path: Path) -> Path | None:
@@ -169,6 +171,30 @@ def _read_image_data_uri_sync(path: Path) -> str:
     if not path.is_file() or path.stat().st_size <= 0:
         return ""
     return image_data_uri(path.read_bytes(), path.suffix)
+
+
+def local_ui_texture(filename: str) -> Path | None:
+    """按文件名查找资源仓库中的静态 UI 纹理（resources/assets/ui/）。"""
+    return _existing_image(ASSET_DIR / "ui" / filename)
+
+
+async def read_ui_texture_data_uri(filename: str) -> str:
+    """异步读取 resources/assets/ui/ 下的 UI 纹理并编码为 data URI。"""
+    return await read_image_data_uri(local_ui_texture(filename))
+
+
+def _read_svg_path_data_sync(path: Path) -> str:
+    if not path.is_file() or path.stat().st_size <= 0:
+        return ""
+    matched = _SVG_PATH_RE.search(path.read_text(encoding="utf-8"))
+    return matched.group(1) if matched is not None else ""
+
+
+async def read_svg_path_data(path: Path | None) -> str:
+    """异步提取单路径 SVG 文件中的 d 属性字符串。"""
+    if path is None:
+        return ""
+    return await to_thread(_read_svg_path_data_sync)(path)
 
 
 async def read_image_data_uri(path: Path | None) -> str:

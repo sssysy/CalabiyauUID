@@ -42,6 +42,7 @@ from ..utils.render.html.renderer.summary_card import (
     render_summary_card,
     challenge_tier_display,
     resolve_challenge_tier,
+    collect_summary_tier_indices,
     select_current_season_matches,
 )
 
@@ -236,6 +237,11 @@ async def render_snapshot_card(
     map_images: dict[str, str] = {slug: uri for slug, uri in map_pairs if uri}
     medal_images: dict[int, str] = {medal_id: uri for medal_id, uri in medal_pairs if uri}
 
+    tier_indices = collect_summary_tier_indices(profile, is_season_view=is_season_view)
+
+    async def _load_tier(idx: int) -> tuple[int, str]:
+        return idx, await read_image_data_uri(local_tier_image(idx))
+
     (
         avatar_uri,
         avatar_frame_uri,
@@ -244,6 +250,7 @@ async def render_snapshot_card(
         challenge_uri,
         baseplate_uri,
         frame_uri,
+        tier_pairs,
     ) = await asyncio.gather(
         read_image_data_uri(avatar_path),
         read_image_data_uri(avatar_frame_path),
@@ -252,7 +259,9 @@ async def render_snapshot_card(
         read_image_data_uri(challenge_path),
         read_image_data_uri(baseplate_path),
         read_image_data_uri(frame_path),
+        asyncio.gather(*(_load_tier(idx) for idx in tier_indices)),
     )
+    tier_icons: dict[int, str] = {idx: uri for idx, uri in tier_pairs if uri}
 
     assets = SummaryAssets(
         avatar=avatar_uri,
@@ -265,6 +274,7 @@ async def render_snapshot_card(
         role_images=role_images,
         clan_name=snapshot.clan.name if snapshot.clan is not None else "",
         leisure=leisure,
+        tier_icons=tier_icons,
         avatar_images=avatar_images,
         map_images=map_images,
         medal_images=medal_images,
