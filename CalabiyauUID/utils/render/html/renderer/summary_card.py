@@ -899,21 +899,22 @@ def _build_medals(player: DakanuPlayer, medal_images: Mapping[int, str]) -> tupl
         mid, axis, zoom, rot, flip = entry
         width_pct = 64.0 * zoom * 100.0 / 504.0
         if axis is not None:
-            left_pct = 50.0 + 100.0 * float(axis[0]) / 504.0
-            top_pct = 50.0 + 100.0 * float(axis[1]) / 1224.0
+            left_pct = 50.0 + 100.0 * float(axis[0]) / 200.0
+            top_pct = 50.0 + 100.0 * float(axis[1]) / 500.0
         else:
             idx = unplaced.index(entry)
             step = 26.0 if len(unplaced) > 1 else 0.0
             left_pct = 50.0 + (idx - (len(unplaced) - 1) / 2.0) * step
             top_pct = 84.0
         sx = -1 if flip else 1
+        scale = f" scaleX({sx})" if flip else ""
         result.append(
             MedalItem(
                 image=medal_images[mid],
                 left_pct=f"{left_pct:.2f}%",
                 top_pct=f"{top_pct:.2f}%",
                 width_pct=f"{width_pct:.2f}%",
-                transform=f"translate(-50%, -50%) rotate({rot:.1f}deg) scale({sx}, 1)",
+                transform=f"translate(-50%, -50%) rotate({rot:.1f}deg){scale}",
             )
         )
     return tuple(result)

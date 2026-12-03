@@ -713,6 +713,14 @@ body {
   height: 100%;
   object-fit: fill;
 }
+.baseplate-medal {
+  position: absolute;
+  height: auto;
+  object-fit: contain;
+  pointer-events: none;
+  z-index: 2;
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, .45));
+}
 .stat-value.is-blue {
   color: #3778e8;
 }
@@ -1398,6 +1406,9 @@ body {
               {% if data.baseplate %}
               <div class="baseplate-card">
                 <div class="baseplate-art"><img src="{{ data.baseplate }}" alt=""></div>
+                {% for medal in data.medals %}
+                <img class="baseplate-medal" src="{{ medal.image }}" alt="" style="left:{{ medal.left_pct }};top:{{ medal.top_pct }};width:{{ medal.width_pct }};transform:{{ medal.transform }};">
+                {% endfor %}
                 {% if data.frame %}<div class="baseplate-frame"><img src="{{ data.frame }}" alt=""></div>{% endif %}
               </div>
               {% else %}
