@@ -6,7 +6,7 @@ from dataclasses import dataclass
 from ..render import CardTemplateContext, render_card, render_template
 from ....api.dakanu.models.community import DakanuGameActivity
 
-_CHART_WIDTH = 920.0
+_CHART_WIDTH = 1100.0
 _CHART_HEIGHT = 336.0
 _PAD_LEFT = 66.0
 _PAD_RIGHT = 24.0
@@ -65,11 +65,11 @@ class ActivityTemplateContext(CardTemplateContext):
     daily_text: str = "—"
     active30_text: str = "—"
     has_points: bool = False
-    chart_width: str = "920"
+    chart_width: str = "1100"
     chart_height: str = "336"
     pad_left: str = "66.0"
     pad_top: str = "44.0"
-    plot_right: str = "896.0"
+    plot_right: str = "1076.0"
     axis_y: str = "280.0"
     grid_lines: tuple[GridLineItem, ...] = ()
     x_ticks: tuple[XTickItem, ...] = ()

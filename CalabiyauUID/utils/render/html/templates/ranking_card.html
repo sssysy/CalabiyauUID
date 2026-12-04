@@ -1,93 +1,41 @@
-<!DOCTYPE html>
-<html lang="zh-CN">
-<head>
-<meta charset="utf-8">
-<title>{{ data.title }}</title>
-<style>
-* { box-sizing: border-box; margin: 0; padding: 0; }
-body {
-  width: 100%;
-  min-height: 1px;
-  background: #1e293b;
-  color: #0f172a;
-  font-family: "MiSans", "Microsoft YaHei", sans-serif;
-  font-size: 14px;
-}
-.wrap {
-  width: 100%;
-  padding: 20px;
-  background-color: #1e293b;
-  {% if data.bg_uri %}
-  background-image: url("{{ data.bg_uri }}");
-  background-size: cover;
-  background-position: center;
-  background-repeat: no-repeat;
+{% extends "_base_game_ui.html" %}
+{% block title %}{{ data.title }}{% endblock %}
+{% block topbar_brand %}{{ data.title }}{% endblock %}
+{% block topbar_tab %}排行榜{% endblock %}
+{% block topbar_right %}
+<div class="topbar-right">
+  {% if data.floor is not none %}
+  <div class="topbar-chip">
+    <span>{% if data.is_historical_season %}赛季奇点底分{% else %}当前奇点底分{% endif %}</span>
+    <strong class="is-gold">{{ data.floor.score }}</strong>
+    {% if data.floor.delta_text %}
+    <span class="pill-delta {{ data.floor.delta_class }}">{{ data.floor.delta_text }}</span>
+    {% endif %}
+  </div>
   {% endif %}
-}
-.card {
-  width: 100%;
-  background: rgba(255, 255, 255, .52);
-  backdrop-filter: blur(18px);
-  border-radius: 12px;
-  overflow: hidden;
-}
-.card-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 16px 20px;
-  background: transparent;
-}
-.card-title {
-  font-size: 20px;
-  font-weight: 700;
-  color: #0f172a;
-}
-.head-actions {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-.head-pill {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  padding: 6px 12px;
-  border-radius: 8px;
-  background: rgba(255, 255, 255, .36);
-  font-size: 12px;
-  color: #1e293b;
-}
-.head-pill strong {
-  font-size: 14px;
-  font-weight: 700;
-  color: #0f172a;
-  font-family: "Mono", Consolas, monospace;
-}
-.head-pill .season-val {
-  color: #d96b27;
-}
+  {% if data.season_label %}
+  <div class="topbar-chip">
+    <span>{% if data.is_historical_season %}赛季{% else %}当前赛季{% endif %}</span>
+    <strong class="is-gold">{{ data.season_label }}</strong>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
+{% block extra_css %}
 .pill-delta {
   font-size: 12px;
   font-weight: 700;
   font-family: "Mono", Consolas, monospace;
 }
-.pill-delta--up {
-  color: #17a34a;
-}
-.pill-delta--down {
-  color: #e2453c;
-}
-.pill-delta--flat {
-  color: #1e293b;
-}
+.pill-delta--up { color: #4ade80; }
+.pill-delta--down { color: #f87171; }
+.pill-delta--flat { color: #94a3b8; }
 .podium {
   display: flex;
   align-items: flex-end;
   justify-content: center;
   gap: 16px;
-  padding: 24px 24px 20px;
-  background: transparent;
+  padding: 20px 22px 18px;
 }
 .podium-card {
   position: relative;
@@ -96,63 +44,59 @@ body {
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 20px 14px 14px;
-  border-radius: 10px;
-  background: rgba(255, 255, 255, .32);
+  padding: 18px 16px 16px;
+  background: rgba(24, 28, 36, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-top: 3px solid rgba(255, 255, 255, 0.30);
   text-align: center;
 }
 .podium-card.is-first {
-  padding: 24px 16px 18px;
-  background: rgba(255, 250, 240, .45);
+  padding: 22px 18px 20px;
+  background: linear-gradient(180deg, rgba(66, 54, 26, 0.68) 0%, rgba(24, 28, 36, 0.84) 100%);
+  border-color: rgba(240, 198, 61, 0.42);
+  border-top: 3px solid #f0c63d;
+}
+.podium-pos-2 {
+  border-top-color: #cbd5e1;
+}
+.podium-pos-3 {
+  border-top-color: #d49472;
 }
 .podium-badge {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 24px;
-  height: 24px;
-  margin-bottom: -10px;
-  z-index: 2;
-  border-radius: 50%;
+  min-width: 34px;
+  height: 22px;
+  padding: 0 8px;
+  margin-bottom: 10px;
+  transform: skewX(-12deg);
   font-size: 12px;
   font-weight: 700;
-  color: #fff;
+  color: #171a20;
   font-family: "Mono", Consolas, monospace;
 }
-.podium-pos-1 .podium-badge {
-  background: #d4a024;
-}
-.podium-pos-2 .podium-badge {
-  background: #8c9ab0;
-}
-.podium-pos-3 .podium-badge {
-  background: #c07a52;
-}
-.podium-pos-other .podium-badge {
-  background: #6c7178;
-}
+.podium-pos-1 .podium-badge { background: #f0c63d; }
+.podium-pos-2 .podium-badge { background: #cbd5e1; }
+.podium-pos-3 .podium-badge { background: #d49472; }
+.podium-pos-other .podium-badge { background: #94a3b8; }
 .podium-avatar {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 62px;
-  height: 62px;
-  border-radius: 50%;
+  width: 68px;
+  height: 68px;
   overflow: hidden;
-  border: 2.5px solid #cbd5e1;
-  background: #e5e7eb;
+  border: 2px solid rgba(255, 255, 255, 0.38);
+  background: #1f242c;
 }
 .podium-card.is-first .podium-avatar {
-  width: 72px;
-  height: 72px;
-  border-color: #d4a024;
+  width: 78px;
+  height: 78px;
+  border-color: #f0c63d;
 }
-.podium-pos-2 .podium-avatar {
-  border-color: #94a3b8;
-}
-.podium-pos-3 .podium-avatar {
-  border-color: #c07a52;
-}
+.podium-pos-2 .podium-avatar { border-color: #cbd5e1; }
+.podium-pos-3 .podium-avatar { border-color: #d49472; }
 .podium-avatar img {
   display: block;
   width: 100%;
@@ -160,84 +104,77 @@ body {
   object-fit: cover;
 }
 .podium-avatar-fallback {
-  font-size: 22px;
+  font-size: 24px;
   font-weight: 700;
-  color: #5b6c84;
+  color: #cbd5e1;
 }
 .podium-name {
   width: 100%;
   margin-top: 10px;
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 700;
-  color: #0f172a;
+  color: #ffffff;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 .podium-card.is-first .podium-name {
-  font-size: 16px;
+  font-size: 17.5px;
 }
 .podium-tier {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 5px;
+  gap: 6px;
   margin-top: 5px;
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 700;
 }
 .podium-tier-icon {
-  width: 20px;
-  height: 20px;
+  width: 22px;
+  height: 22px;
   object-fit: contain;
 }
 .podium-meta {
   width: 100%;
   margin-top: 4px;
-  font-size: 11.5px;
-  color: #1e293b;
+  font-size: 12px;
+  color: #b5c0cf;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 .podium-score {
   margin-top: 10px;
-  font-size: 26px;
+  font-size: 28px;
   font-weight: 700;
   line-height: 1.1;
-  color: #c96d28;
+  color: #f0c63d;
   font-family: "Mono", Consolas, monospace;
 }
-.podium-card.is-first .podium-score {
-  font-size: 30px;
-}
-.podium-score.is-long {
-  font-size: 20px;
-}
-.podium-card.is-first .podium-score.is-long {
-  font-size: 22px;
-}
+.podium-card.is-first .podium-score { font-size: 32px; }
+.podium-score.is-long { font-size: 22px; }
+.podium-card.is-first .podium-score.is-long { font-size: 24px; }
 .podium-score-label {
-  margin-top: 2px;
-  font-size: 11px;
-  color: #1e293b;
+  margin-top: 3px;
+  font-size: 11.5px;
+  color: #a8b4c4;
 }
 .podium-roles {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
-  margin-top: 10px;
+  margin-top: 11px;
 }
 .role-chip {
   display: flex;
-  width: 26px;
-  height: 26px;
+  width: 28px;
+  height: 28px;
   flex: none;
-  border-radius: 50%;
   overflow: hidden;
-  border: 1px solid rgba(22, 26, 33, .12);
-  background: #eef2f7;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: #1f242c;
 }
 .role-chip img {
   display: block;
@@ -250,53 +187,54 @@ body {
   display: flex;
   flex-direction: column;
   width: 100%;
+  padding: 10px 14px 14px;
 }
 .tr {
   display: flex;
   align-items: center;
   width: 100%;
-  padding: 8px 16px;
-  gap: 10px;
-  font-size: 13px;
+  padding: 9px 12px;
+  gap: 12px;
+  font-size: 13.5px;
+  color: #f1f5f9;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
 }
 .tr.head {
-  background: rgba(255, 255, 255, .26);
-  color: #1e293b;
-  font-size: 11.5px;
+  border-top: 0;
+  background: rgba(20, 24, 30, 0.68);
+  color: #b4c0d0;
+  font-size: 12px;
   font-weight: 600;
-  padding: 9px 16px;
+  padding: 8px 12px;
 }
-.tr:last-child {
-  border-bottom: none;
+.tr.is-alt {
+  background: rgba(24, 28, 35, 0.38);
 }
-.td {
-  min-width: 0;
-}
+.td { min-width: 0; }
 .col-pos {
-  width: 40px;
+  width: 44px;
   flex: none;
   text-align: right;
   font-weight: 700;
-  color: #1e293b;
+  color: #cbd5e1;
   font-family: "Mono", Consolas, monospace;
 }
 .col-player {
   flex: 1.5;
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 11px;
 }
 .row-avatar {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 38px;
-  height: 38px;
+  width: 40px;
+  height: 40px;
   flex: none;
-  border-radius: 50%;
   overflow: hidden;
-  border: 1px solid rgba(22, 26, 33, .12);
-  background: #e5e7eb;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: #1f242c;
 }
 .row-avatar img {
   display: block;
@@ -305,64 +243,68 @@ body {
   object-fit: cover;
 }
 .row-avatar-fallback {
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 700;
-  color: #5b6c84;
+  color: #cbd5e1;
 }
 .player-text {
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 1px;
+  gap: 2px;
 }
 .player-nick {
-  font-size: 13.5px;
-  font-weight: 650;
-  color: #0f172a;
+  font-size: 14px;
+  font-weight: 700;
+  color: #ffffff;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 .player-uid {
-  font-size: 11px;
-  color: #1e293b;
+  font-size: 11.5px;
+  color: #9fb0c5;
   font-family: "Mono", Consolas, monospace;
 }
 .col-region {
-  width: 98px;
+  width: 116px;
   flex: none;
-  font-size: 12px;
-  color: #1e293b;
+  font-size: 12.5px;
+  color: #cbd5e1;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 .col-tier {
-  width: 94px;
+  width: 114px;
   flex: none;
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 12.5px;
-  font-weight: 600;
+  font-size: 13px;
+  font-weight: 700;
 }
 .row-tier-icon {
-  width: 22px;
-  height: 22px;
+  width: 24px;
+  height: 24px;
   flex: none;
   object-fit: contain;
 }
 .col-score {
-  width: 112px;
+  width: 122px;
   flex: none;
   text-align: right;
   font-weight: 700;
-  color: #0f172a;
+  color: #f0c63d;
   font-family: "Mono", Consolas, monospace;
   white-space: nowrap;
 }
+.tr.head .col-score {
+  color: #b4c0d0;
+  font-family: "MiSans", "Microsoft YaHei", sans-serif;
+}
 .col-delta {
-  width: 96px;
+  width: 102px;
   flex: none;
   text-align: right;
   font-weight: 700;
@@ -370,62 +312,49 @@ body {
   white-space: nowrap;
 }
 .delta {
-  font-size: 12px;
+  font-size: 12.5px;
   font-weight: 700;
 }
-.delta--up {
-  color: #17a34a;
-}
-.delta--down {
-  color: #e2453c;
-}
-.delta--flat {
-  color: #1e293b;
-  font-weight: 500;
-}
+.delta--up { color: #4ade80; }
+.delta--down { color: #f87171; }
+.delta--flat { color: #94a3b8; font-weight: 500; }
 .col-roles {
-  width: 96px;
+  width: 108px;
   flex: none;
   display: flex;
   align-items: center;
-  gap: 5px;
+  gap: 6px;
 }
 .col-record {
-  width: 190px;
+  width: 214px;
   flex: none;
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: 8px;
+  gap: 10px;
 }
-.col-record.is-compact {
-  width: 92px;
-}
-.col-record-head {
-  justify-content: flex-start;
-}
-.col-record-head.is-compact {
-  justify-content: flex-end;
-}
+.col-record.is-compact { width: 104px; }
+.col-record-head { justify-content: flex-start; }
+.col-record-head.is-compact { justify-content: flex-end; }
 .record-wins-only {
-  font-size: 12.5px;
-  font-weight: 650;
-  color: #0f172a;
+  font-size: 13px;
+  font-weight: 700;
+  color: #ffffff;
   font-family: "Mono", Consolas, monospace;
   white-space: nowrap;
 }
 .record-bar {
-  width: 136px;
+  width: 150px;
   height: 22px;
   flex: none;
   display: flex;
-  border-radius: 4px;
   overflow: hidden;
-  background: rgba(255, 255, 255, .36);
+  background: rgba(15, 23, 42, 0.56);
+  border: 1px solid rgba(255, 255, 255, 0.12);
 }
 .record-win {
-  background: #4b8ef0;
-  color: #fff;
+  background: #3b82f6;
+  color: #ffffff;
   font-size: 11.5px;
   font-weight: 700;
   display: flex;
@@ -435,8 +364,8 @@ body {
   overflow: hidden;
 }
 .record-loss {
-  background: #e2453c;
-  color: #fff;
+  background: #dc2626;
+  color: #ffffff;
   font-size: 11.5px;
   font-weight: 700;
   display: flex;
@@ -451,160 +380,149 @@ body {
   align-items: center;
   justify-content: center;
   font-size: 11px;
-  color: #1e293b;
+  color: #94a3b8;
 }
 .record-rate {
-  width: 42px;
+  width: 44px;
   flex: none;
   text-align: right;
-  font-weight: 650;
-  color: #0f172a;
+  font-weight: 700;
+  color: #ffffff;
   font-family: "Mono", Consolas, monospace;
 }
-.empty-board {
-  padding: 48px 20px;
-  text-align: center;
-  color: #1e293b;
-  font-size: 14px;
-}
-.footer {
-  text-align: center;
-  padding-top: 12px;
-  font-size: 11px;
-  color: rgba(241, 245, 249, .92);
-  text-shadow: 0 1px 4px rgba(0, 0, 0, .68);
-}
-</style>
-</head>
-<body>
-<div class="wrap">
-  <div class="card">
-    <div class="card-head">
-      <div class="card-title">{{ data.title }}</div>
-      <div class="head-actions">
-        {% if data.floor is not none %}
-        <div class="head-pill">
-          <span>{% if data.is_historical_season %}赛季奇点底分{% else %}当前奇点底分{% endif %}</span>
-          <strong>{{ data.floor.score }}</strong>
-          {% if data.floor.delta_text %}
-          <span class="pill-delta {{ data.floor.delta_class }}">{{ data.floor.delta_text }}</span>
-          {% endif %}
-        </div>
-        {% endif %}
-        {% if data.season_label %}
-        <div class="head-pill">
-          <span>{% if data.is_historical_season %}赛季{% else %}当前赛季{% endif %}</span>
-          <strong class="season-val">{{ data.season_label }}</strong>
-        </div>
+{% endblock %}
+{% block content %}
+{% if data.has_entries %}
+<div class="panel">
+  <div class="panel-head">
+    <div class="panel-head-left">
+      <span class="panel-accent"></span>
+      <span class="panel-title">榜首荣誉</span>
+    </div>
+    <span class="panel-note">TOP 3 · {{ data.metric_label }}</span>
+  </div>
+  <div class="podium">
+    {% for entry in data.podium %}
+    <div class="podium-card {{ entry.rank_class }}{% if entry.is_first %} is-first{% endif %}">
+      <div class="podium-badge">#{{ entry.position }}</div>
+      <div class="podium-avatar">
+        {% if entry.avatar %}
+        <img src="{{ entry.avatar }}" alt="">
+        {% else %}
+        <span class="podium-avatar-fallback">{{ entry.initial }}</span>
         {% endif %}
       </div>
+      <div class="podium-name">{{ entry.nickname }}</div>
+      {% if entry.tier_label %}
+      <div class="podium-tier" style="color: {{ entry.tier_color }}">
+        {% if entry.tier_uri %}<img class="podium-tier-icon" src="{{ entry.tier_uri }}" alt="">{% endif %}
+        <span>{{ entry.tier_label }}</span>
+      </div>
+      {% endif %}
+      <div class="podium-meta">{{ entry.meta_text }}</div>
+      <div class="podium-score{% if entry.is_long_score %} is-long{% endif %}">{{ entry.score }}</div>
+      <div class="podium-score-label">{{ data.metric_label }}</div>
+      {% if entry.roles %}
+      <div class="podium-roles">
+        {% for role_uri in entry.roles %}
+        <span class="role-chip"><img src="{{ role_uri }}" alt=""></span>
+        {% endfor %}
+      </div>
+      {% endif %}
     </div>
-    {% if data.has_entries %}
-    <div class="podium">
-      {% for entry in data.podium %}
-      <div class="podium-card {{ entry.rank_class }}{% if entry.is_first %} is-first{% endif %}">
-        <div class="podium-badge">{{ entry.position }}</div>
-        <div class="podium-avatar">
-          {% if entry.avatar %}
-          <img src="{{ entry.avatar }}" alt="">
+    {% endfor %}
+  </div>
+</div>
+
+{% if data.rows %}
+<div class="panel">
+  <div class="panel-head">
+    <div class="panel-head-left">
+      <span class="panel-accent"></span>
+      <span class="panel-title">完整排行</span>
+    </div>
+    <span class="panel-note">{{ data.title }}</span>
+  </div>
+  <div class="table">
+    <div class="tr head">
+      <div class="td col-pos">排名</div>
+      <div class="td col-player">玩家</div>
+      <div class="td col-region">地区</div>
+      {% if data.show_tier %}
+      <div class="td col-tier">段位</div>
+      {% endif %}
+      <div class="td col-score">{{ data.metric_label }}</div>
+      <div class="td col-delta">较昨日</div>
+      <div class="td col-roles">常用角色</div>
+      <div class="td col-record col-record-head{% if data.compact_record %} is-compact{% endif %}">{{ data.record_header }}</div>
+    </div>
+    {% for row in data.rows %}
+    <div class="tr{% if loop.index is even %} is-alt{% endif %}">
+      <div class="td col-pos">{{ row.position }}</div>
+      <div class="td col-player">
+        <div class="row-avatar">
+          {% if row.avatar %}
+          <img src="{{ row.avatar }}" alt="">
           {% else %}
-          <span class="podium-avatar-fallback">{{ entry.initial }}</span>
+          <span class="row-avatar-fallback">{{ row.initial }}</span>
           {% endif %}
         </div>
-        <div class="podium-name">{{ entry.nickname }}</div>
-        {% if entry.tier_label %}
-        <div class="podium-tier" style="color: {{ entry.tier_color }}">
-          {% if entry.tier_uri %}<img class="podium-tier-icon" src="{{ entry.tier_uri }}" alt="">{% endif %}
-          <span>{{ entry.tier_label }}</span>
+        <div class="player-text">
+          <div class="player-nick">{{ row.nickname }}</div>
+          <div class="player-uid">#{{ row.player_id }}</div>
         </div>
-        {% endif %}
-        <div class="podium-meta">{{ entry.meta_text }}</div>
-        <div class="podium-score{% if entry.is_long_score %} is-long{% endif %}">{{ entry.score }}</div>
-        <div class="podium-score-label">{{ data.metric_label }}</div>
-        {% if entry.roles %}
-        <div class="podium-roles">
-          {% for role_uri in entry.roles %}
+      </div>
+      <div class="td col-region">{{ row.region_text }}</div>
+      {% if data.show_tier %}
+      <div class="td col-tier" style="color: {{ row.tier_color }}">
+        {% if row.tier_uri %}<img class="row-tier-icon" src="{{ row.tier_uri }}" alt="">{% endif %}
+        <span>{{ row.tier_label }}</span>
+      </div>
+      {% endif %}
+      <div class="td col-score">{{ row.score }}</div>
+      <div class="td col-delta"><span class="delta {{ row.delta_class }}">{{ row.delta_text }}</span></div>
+      <div class="td col-roles">
+        {% if row.roles %}
+          {% for role_uri in row.roles %}
           <span class="role-chip"><img src="{{ role_uri }}" alt=""></span>
           {% endfor %}
-        </div>
+        {% else %}
+        <span class="delta--flat">—</span>
         {% endif %}
       </div>
-      {% endfor %}
-    </div>
-    <div class="table">
-      <div class="tr head">
-        <div class="td col-pos">排名</div>
-        <div class="td col-player">玩家</div>
-        <div class="td col-region">地区</div>
-        {% if data.show_tier %}
-        <div class="td col-tier">段位</div>
-        {% endif %}
-        <div class="td col-score">{{ data.metric_label }}</div>
-        <div class="td col-delta">较昨日</div>
-        <div class="td col-roles">常用角色</div>
-        <div class="td col-record col-record-head{% if data.compact_record %} is-compact{% endif %}">{{ data.record_header }}</div>
-      </div>
-      {% for row in data.rows %}
-      <div class="tr">
-        <div class="td col-pos">{{ row.position }}</div>
-        <div class="td col-player">
-          <div class="row-avatar">
-            {% if row.avatar %}
-            <img src="{{ row.avatar }}" alt="">
-            {% else %}
-            <span class="row-avatar-fallback">{{ row.initial }}</span>
+      <div class="td col-record{% if data.compact_record %} is-compact{% endif %}">
+        {% if row.has_record_bar %}
+        <div class="record-bar">
+          {% if row.has_games %}
+            {% if row.win_width_pct is not none %}
+            <div class="record-win" style="width: {{ row.win_width_pct }}%">{{ row.wins }}胜</div>
             {% endif %}
-          </div>
-          <div class="player-text">
-            <div class="player-nick">{{ row.nickname }}</div>
-            <div class="player-uid">#{{ row.player_id }}</div>
-          </div>
-        </div>
-        <div class="td col-region">{{ row.region_text }}</div>
-        {% if data.show_tier %}
-        <div class="td col-tier" style="color: {{ row.tier_color }}">
-          {% if row.tier_uri %}<img class="row-tier-icon" src="{{ row.tier_uri }}" alt="">{% endif %}
-          <span>{{ row.tier_label }}</span>
-        </div>
-        {% endif %}
-        <div class="td col-score">{{ row.score }}</div>
-        <div class="td col-delta"><span class="delta {{ row.delta_class }}">{{ row.delta_text }}</span></div>
-        <div class="td col-roles">
-          {% if row.roles %}
-            {% for role_uri in row.roles %}
-            <span class="role-chip"><img src="{{ role_uri }}" alt=""></span>
-            {% endfor %}
+            {% if row.loss_width_pct is not none %}
+            <div class="record-loss" style="width: {{ row.loss_width_pct }}%">{{ row.losses }}负</div>
+            {% endif %}
           {% else %}
-          <span class="delta--flat">—</span>
+          <div class="record-empty">暂无对局</div>
           {% endif %}
         </div>
-        <div class="td col-record{% if data.compact_record %} is-compact{% endif %}">
-          {% if row.has_record_bar %}
-          <div class="record-bar">
-            {% if row.has_games %}
-              {% if row.win_width_pct is not none %}
-              <div class="record-win" style="width: {{ row.win_width_pct }}%">{{ row.wins }}胜</div>
-              {% endif %}
-              {% if row.loss_width_pct is not none %}
-              <div class="record-loss" style="width: {{ row.loss_width_pct }}%">{{ row.losses }}负</div>
-              {% endif %}
-            {% else %}
-            <div class="record-empty">暂无对局</div>
-            {% endif %}
-          </div>
-          <div class="record-rate">{{ row.win_rate_text }}</div>
-          {% else %}
-          <div class="record-wins-only">{{ row.wins_only_text }}</div>
-          {% endif %}
-        </div>
+        <div class="record-rate">{{ row.win_rate_text }}</div>
+        {% else %}
+        <div class="record-wins-only">{{ row.wins_only_text }}</div>
+        {% endif %}
       </div>
-      {% endfor %}
     </div>
-    {% else %}
-    <div class="empty-board">暂无榜单数据</div>
-    {% endif %}
+    {% endfor %}
   </div>
-  <div class="footer">{{ data.footer_text }}</div>
 </div>
-</body>
-</html>
+{% endif %}
+{% else %}
+<div class="panel">
+  <div class="panel-head">
+    <div class="panel-head-left">
+      <span class="panel-accent"></span>
+      <span class="panel-title">{{ data.title }}</span>
+    </div>
+  </div>
+  <div class="empty-box">暂无榜单数据</div>
+</div>
+{% endif %}
+{% endblock %}

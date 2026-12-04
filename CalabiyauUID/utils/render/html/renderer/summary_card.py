@@ -28,7 +28,7 @@ from ....api.dakanu.models.player import (
 )
 from ....api.dakanu.models.baseline import DakanuBaseline, DakanuBaselineBucket, DakanuBaselineMetric
 
-SUMMARY_CARD_WIDTH = 1200
+SUMMARY_CARD_WIDTH = CARD_WIDTH
 
 _TREND_POINTS = 20
 _RECENT_FORM_LIMIT = 20
@@ -753,9 +753,10 @@ def _tier(segment: int) -> tuple[str, str, str]:
 
 
 def tier_display(segment: int) -> tuple[str, str, int]:
-    """返回段位展示名、主题色与图标编号；未定级时图标编号为 0。"""
+    """返回段位展示名、暗底主题色与图标编号；未定级时图标编号为 0。"""
     label, color, index_text = _tier(segment)
-    return label, color, int(index_text) if index_text else 0
+    tier_idx = int(index_text) if index_text else 0
+    return label, _dark_tier_color(tier_idx, color), tier_idx
 
 
 def tier_index(segment: int) -> int:
@@ -788,17 +789,17 @@ def challenge_tier_index(segment: int) -> int:
 
 
 def challenge_tier_display(segment: int) -> tuple[str, str, int]:
-    """返回挑战赛段位名、主题色与图标编号；范围外返回空串与 0。"""
+    """返回挑战赛段位名、暗底主题色与图标编号；范围外返回空串与 0。"""
     tiers = (
-        ("青铜", "#b97859", ("V", "IV", "III", "II", "I")),
-        ("白银", "#b8bcc4", ("V", "IV", "III", "II", "I")),
-        ("黄金", "#d5ab50", ("V", "IV", "III", "II", "I")),
-        ("铂金", "#e2ddd7", ("V", "IV", "III", "II", "I")),
-        ("翡翠", "#59a968", ("V", "IV", "III", "II", "I")),
-        ("钻石", "#68b5dc", ("V", "IV", "III", "II", "I")),
-        ("大师", "#a35ed3", ("V", "IV", "III", "II", "I")),
-        ("传奇", "#d65358", ("V", "IV", "III", "II", "I")),
-        ("王者", "#d7b15c", ()),
+        ("青铜", "#d49472", ("V", "IV", "III", "II", "I")),
+        ("白银", "#cbd2dc", ("V", "IV", "III", "II", "I")),
+        ("黄金", "#f0c659", ("V", "IV", "III", "II", "I")),
+        ("铂金", "#e8e4de", ("V", "IV", "III", "II", "I")),
+        ("翡翠", "#68cc7c", ("V", "IV", "III", "II", "I")),
+        ("钻石", "#72c4ec", ("V", "IV", "III", "II", "I")),
+        ("大师", "#c084fc", ("V", "IV", "III", "II", "I")),
+        ("传奇", "#ff7b7b", ("V", "IV", "III", "II", "I")),
+        ("王者", "#f0c63d", ()),
     )
     if segment < 1 or segment > 41:
         return "", "", 0

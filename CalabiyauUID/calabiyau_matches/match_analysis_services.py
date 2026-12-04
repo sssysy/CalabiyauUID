@@ -38,11 +38,11 @@ from ..utils.render.html.renderer.match_analysis_card import (
 )
 
 _OBSERVER_TEAM_IDS = {"254", "RoomCamp_CAMP_OB"}
-_BLUE_COLOR = "#2563eb"
-_RED_COLOR = "#dc2626"
-_BLUE_RGB = (37, 99, 235)
-_RED_RGB = (220, 38, 38)
-_FACTION_WATERMARK_ALPHA = 68
+_BLUE_COLOR = "#7cc0ff"
+_RED_COLOR = "#f87171"
+_BLUE_RGB = (124, 192, 255)
+_RED_RGB = (248, 113, 113)
+_FACTION_WATERMARK_ALPHA = 54
 
 _PHASE_LABELS: dict[str, str] = {
     "first_half": "上半场",

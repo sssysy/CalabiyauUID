@@ -1,124 +1,111 @@
-<!DOCTYPE html>
-<html lang="zh-CN">
-<head>
-<meta charset="utf-8">
-<title>战队信息 · {{ data.clan_name }}</title>
-<style>
-* { box-sizing: border-box; margin: 0; padding: 0; }
-body {
-  width: 100%;
-  min-height: 1px;
-  background: #1e293b;
-  color: #0f172a;
-  font-family: "MiSans", "Microsoft YaHei", sans-serif;
-  font-size: 14px;
-}
-.wrap {
-  width: 100%;
-  padding: 20px;
-  background-color: #1e293b;
-  {% if data.bg_uri %}
-  background-image: url("{{ data.bg_uri }}");
-  background-size: cover;
-  background-position: center;
-  background-repeat: no-repeat;
+{% extends "_base_game_ui.html" %}
+{% block title %}战队信息 · {{ data.clan_name }}{% endblock %}
+{% block topbar_brand %}战队信息{% endblock %}
+{% block topbar_tab %}战队资料{% endblock %}
+{% block topbar_right %}
+<div class="topbar-right">
+  <div class="topbar-chip"><span>战队 ID</span><strong>{{ data.clan_id }}</strong></div>
+  {% if data.clan_level_text %}
+  <div class="topbar-chip"><span>等级</span><strong class="is-gold">{{ data.clan_level_text }}</strong></div>
   {% endif %}
-}
-.card {
-  width: 100%;
-  background: rgba(255, 255, 255, .52);
-  backdrop-filter: blur(18px);
-  border-radius: 14px;
-  overflow: hidden;
-}
-.hero {
+</div>
+{% endblock %}
+{% block extra_css %}
+.clan-bar {
+  background: rgba(58, 65, 76, 0.84);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-top: 2px solid rgba(255, 255, 255, 0.28);
+  padding: 16px 20px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 20px;
-  padding: 22px 24px 18px;
-  background: transparent;
 }
-.hero-left {
+.clan-left {
   flex: 1;
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 7px;
 }
 .title-row {
   display: flex;
   align-items: baseline;
-  gap: 10px;
+  gap: 12px;
 }
 .clan-name {
   font-size: 26px;
   font-weight: 700;
-  color: #0f172a;
+  color: #ffffff;
   line-height: 1.2;
 }
 .clan-level {
   font-size: 16px;
   font-weight: 700;
-  color: #1e293b;
+  color: #f0c63d;
   font-family: "Mono", Consolas, monospace;
 }
 .meta-row {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   min-width: 0;
 }
 .clan-id {
   flex: none;
   font-size: 13px;
   font-weight: 600;
-  color: #1e293b;
+  color: #cbd5e1;
   font-family: "Mono", Consolas, monospace;
 }
 .meta-sep {
   flex: none;
-  color: #1e293b;
+  color: rgba(255, 255, 255, 0.30);
   font-size: 13px;
 }
 .clan-intro {
   flex: 1;
   min-width: 0;
-  font-size: 14px;
-  color: #1e293b;
+  font-size: 13.5px;
+  color: #dbe3ee;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.hero-right {
+.clan-right {
   flex: none;
   display: flex;
   align-items: center;
-  gap: 18px;
+  gap: 20px;
+  padding-left: 20px;
+  border-left: 1px solid rgba(255, 255, 255, 0.16);
 }
 .level-metric {
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  gap: 2px;
+  gap: 3px;
 }
 .metric-label {
   font-size: 12px;
-  color: #1e293b;
+  color: #b5c0cf;
 }
 .metric-val {
-  font-size: 16px;
+  font-size: 19px;
   font-weight: 700;
-  color: #0f172a;
+  color: #ffffff;
   font-family: "Mono", Consolas, monospace;
+}
+.metric-val.is-gold {
+  color: #f0c63d;
 }
 .metric-divider {
   width: 1px;
-  height: 30px;
-  background: rgba(22, 26, 33, .10);
+  height: 32px;
+  background: rgba(255, 255, 255, 0.14);
 }
-.roster-section {
-  padding: 18px 24px 22px;
+.roster-body {
+  padding: 14px 16px 16px;
 }
 .member-grid {
   display: flex;
@@ -129,24 +116,31 @@ body {
   display: flex;
   gap: 12px;
   align-items: stretch;
+  width: 100%;
 }
 .member-item {
-  flex: 0 0 449px;
-  width: 449px;
+  flex: 1;
   min-width: 0;
   display: flex;
   align-items: center;
   gap: 12px;
   padding: 10px 14px;
-  border-radius: 10px;
-  background: rgba(255, 255, 255, .30);
+  background: rgba(24, 28, 35, 0.62);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+}
+.member-item.is-leader-card {
+  border-left: 3px solid #f0c63d;
+  background: rgba(44, 42, 34, 0.66);
+}
+.member-item.is-spacer {
+  visibility: hidden;
 }
 .member-rank {
-  width: 24px;
+  width: 28px;
   flex: none;
   font-size: 13px;
   font-weight: 700;
-  color: #1e293b;
+  color: #9fb0c5;
   font-family: "Mono", Consolas, monospace;
   text-align: center;
 }
@@ -154,11 +148,9 @@ body {
   width: 44px;
   height: 44px;
   flex: none;
-  border-radius: 50%;
   overflow: hidden;
-  background: #e2e8f0;
-  border: 1.5px solid #ffffff;
-  box-shadow: 0 0 0 1px rgba(22, 26, 33, .10);
+  background: #1f242c;
+  border: 1.5px solid rgba(255, 255, 255, 0.32);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -172,7 +164,7 @@ body {
 .avatar-fallback {
   font-size: 17px;
   font-weight: 700;
-  color: #475569;
+  color: #cbd5e1;
 }
 .member-main {
   flex: 1;
@@ -188,8 +180,8 @@ body {
 }
 .member-name {
   font-size: 15px;
-  font-weight: 600;
-  color: #0f172a;
+  font-weight: 700;
+  color: #ffffff;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -197,127 +189,120 @@ body {
 .role-leader {
   flex: none;
   padding: 1px 7px;
-  border-radius: 4px;
-  background: #fff7ed;
-  color: #c2410c;
+  background: #f0c63d;
+  color: #171a20;
   font-size: 11px;
   font-weight: 700;
 }
 .role-pos {
   flex: none;
-  font-size: 12px;
+  padding: 1px 6px;
+  background: rgba(59, 130, 246, 0.24);
+  color: #93c5fd;
+  font-size: 11px;
   font-weight: 600;
-  color: #0369a1;
 }
 .member-sub {
-  font-size: 12.5px;
-  color: #1e293b;
+  font-size: 12px;
+  color: #b5c0cf;
   font-family: "Mono", Consolas, monospace;
 }
-.empty-roster {
-  padding: 36px 20px;
-  text-align: center;
-  font-size: 14px;
-  color: #1e293b;
-}
-.footer {
-  text-align: center;
-  font-size: 12px;
-  color: rgba(241, 245, 249, .92);
-  text-shadow: 0 1px 4px rgba(0, 0, 0, .68);
-  padding: 14px 10px 0;
-}
-</style>
-</head>
-<body>
-<div class="wrap">
-  <div class="card">
-    <div class="hero">
-      <div class="hero-left">
-        <div class="title-row">
-          <span class="clan-name">{{ data.clan_name }}</span>
-          {% if data.clan_level_text %}
-          <span class="clan-level">{{ data.clan_level_text }}</span>
-          {% endif %}
-        </div>
-        <div class="meta-row">
-          <span class="clan-id">{{ data.clan_id }}</span>
-          {% if data.intro %}
-          <span class="meta-sep">·</span>
-          <span class="clan-intro">{{ data.intro }}</span>
-          {% endif %}
-        </div>
-      </div>
-      <div class="hero-right">
-        <div class="level-metric">
-          <span class="metric-label">平均等级</span>
-          <span class="metric-val">{{ data.avg_level_text }}</span>
-        </div>
-        <div class="metric-divider"></div>
-        <div class="level-metric">
-          <span class="metric-label">最高等级</span>
-          <span class="metric-val">{{ data.max_level_text }}</span>
-        </div>
-      </div>
+{% endblock %}
+{% block content %}
+<div class="clan-bar">
+  <div class="clan-left">
+    <div class="title-row">
+      <span class="clan-name">{{ data.clan_name }}</span>
+      {% if data.clan_level_text %}
+      <span class="clan-level">{{ data.clan_level_text }}</span>
+      {% endif %}
     </div>
-    <div class="roster-section">
-      {% if data.rows %}
-      <div class="member-grid">
-        {% for row in data.rows %}
-        <div class="member-row">
-          <div class="member-item">
-            <div class="member-rank">{{ row.left.rank_text }}</div>
-            <div class="member-avatar">
-              {% if row.left.avatar %}
-              <img src="{{ row.left.avatar }}" alt="">
-              {% else %}
-              <span class="avatar-fallback">{{ row.left.initial }}</span>
-              {% endif %}
-            </div>
-            <div class="member-main">
-              <div class="member-top">
-                <span class="member-name">{{ row.left.nickname }}</span>
-                {% if row.left.is_leader %}
-                <span class="role-leader">队长</span>
-                {% elif row.left.position_text %}
-                <span class="role-pos">{{ row.left.position_text }}</span>
-                {% endif %}
-              </div>
-              <div class="member-sub">{{ row.left.sub_text }}</div>
-            </div>
-          </div>
-          {% if row.right %}
-          <div class="member-item">
-            <div class="member-rank">{{ row.right.rank_text }}</div>
-            <div class="member-avatar">
-              {% if row.right.avatar %}
-              <img src="{{ row.right.avatar }}" alt="">
-              {% else %}
-              <span class="avatar-fallback">{{ row.right.initial }}</span>
-              {% endif %}
-            </div>
-            <div class="member-main">
-              <div class="member-top">
-                <span class="member-name">{{ row.right.nickname }}</span>
-                {% if row.right.is_leader %}
-                <span class="role-leader">队长</span>
-                {% elif row.right.position_text %}
-                <span class="role-pos">{{ row.right.position_text }}</span>
-                {% endif %}
-              </div>
-              <div class="member-sub">{{ row.right.sub_text }}</div>
-            </div>
-          </div>
-          {% endif %}
-        </div>
-        {% endfor %}
-      </div>
-      {% else %}
-      <div class="empty-roster">暂无战队成员数据</div>
+    <div class="meta-row">
+      <span class="clan-id">ID: {{ data.clan_id }}</span>
+      {% if data.intro %}
+      <span class="meta-sep">·</span>
+      <span class="clan-intro">{{ data.intro }}</span>
       {% endif %}
     </div>
   </div>
-  <div class="footer">{{ data.footer_text }}</div>
+  <div class="clan-right">
+    <div class="level-metric">
+      <span class="metric-label">平均等级</span>
+      <span class="metric-val is-gold">{{ data.avg_level_text }}</span>
+    </div>
+    <div class="metric-divider"></div>
+    <div class="level-metric">
+      <span class="metric-label">最高等级</span>
+      <span class="metric-val">{{ data.max_level_text }}</span>
+    </div>
+  </div>
 </div>
-</body>
-</html>
+
+<div class="panel">
+  <div class="panel-head">
+    <div class="panel-head-left">
+      <span class="panel-accent"></span>
+      <span class="panel-title">成员名单</span>
+    </div>
+    <span class="panel-note">{{ data.clan_name }}</span>
+  </div>
+  <div class="roster-body">
+    {% if data.rows %}
+    <div class="member-grid">
+      {% for row in data.rows %}
+      <div class="member-row">
+        <div class="member-item{% if row.left.is_leader %} is-leader-card{% endif %}">
+          <div class="member-rank">{{ row.left.rank_text }}</div>
+          <div class="member-avatar">
+            {% if row.left.avatar %}
+            <img src="{{ row.left.avatar }}" alt="">
+            {% else %}
+            <span class="avatar-fallback">{{ row.left.initial }}</span>
+            {% endif %}
+          </div>
+          <div class="member-main">
+            <div class="member-top">
+              <span class="member-name">{{ row.left.nickname }}</span>
+              {% if row.left.is_leader %}
+              <span class="role-leader">队长</span>
+              {% elif row.left.position_text %}
+              <span class="role-pos">{{ row.left.position_text }}</span>
+              {% endif %}
+            </div>
+            <div class="member-sub">{{ row.left.sub_text }}</div>
+          </div>
+        </div>
+        {% if row.right %}
+        <div class="member-item{% if row.right.is_leader %} is-leader-card{% endif %}">
+          <div class="member-rank">{{ row.right.rank_text }}</div>
+          <div class="member-avatar">
+            {% if row.right.avatar %}
+            <img src="{{ row.right.avatar }}" alt="">
+            {% else %}
+            <span class="avatar-fallback">{{ row.right.initial }}</span>
+            {% endif %}
+          </div>
+          <div class="member-main">
+            <div class="member-top">
+              <span class="member-name">{{ row.right.nickname }}</span>
+              {% if row.right.is_leader %}
+              <span class="role-leader">队长</span>
+              {% elif row.right.position_text %}
+              <span class="role-pos">{{ row.right.position_text }}</span>
+              {% endif %}
+            </div>
+            <div class="member-sub">{{ row.right.sub_text }}</div>
+          </div>
+        </div>
+        {% else %}
+        <div class="member-item is-spacer"></div>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-box">暂无战队成员数据</div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

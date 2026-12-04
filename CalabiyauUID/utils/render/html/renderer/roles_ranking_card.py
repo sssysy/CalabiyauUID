@@ -71,15 +71,25 @@ def _sort_entries(
     return sorted(entries, key=lambda item: (item.appearanceRate, item.games), reverse=True)
 
 
+_DARK_FACTION_COLORS: dict[int, tuple[str, str]] = {
+    1: ("#7cb4ff", "#7cb4ff"),
+    2: ("#ff7a80", "#ff7a80"),
+    4: ("#ffd24d", "#ffd24d"),
+}
+
+
 def _resolve_role_meta(role_id: int) -> tuple[str, str, str, str, bool]:
     meta = resolve_role_meta(role_id)
     if meta is None:
         return "", "", "", "", False
     has_meta_tag = bool(meta.faction_name or meta.position_name)
+    dot_color, text_color = (
+        _DARK_FACTION_COLORS[meta.faction_code] if meta.faction_code in _DARK_FACTION_COLORS else ("#94a3b8", "#e2e8f0")
+    )
     return (
         meta.faction_name,
-        meta.faction_dot_color,
-        meta.faction_text_color,
+        dot_color,
+        text_color,
         meta.position_name,
         has_meta_tag,
     )

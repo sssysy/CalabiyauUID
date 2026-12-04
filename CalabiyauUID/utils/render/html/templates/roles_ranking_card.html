@@ -1,113 +1,70 @@
-<!DOCTYPE html>
-<html lang="zh-CN">
-<head>
-<meta charset="utf-8">
-<title>{{ data.title }}</title>
-<style>
-* { box-sizing: border-box; margin: 0; padding: 0; }
-body {
-  width: 100%;
-  min-height: 1px;
-  background: #1e293b;
-  color: #0f172a;
-  font-family: "MiSans", "Microsoft YaHei", sans-serif;
-  font-size: 14px;
-}
-.wrap {
-  width: 100%;
-  padding: 20px;
-  background-color: #1e293b;
-  {% if data.bg_uri %}
-  background-image: url("{{ data.bg_uri }}");
-  background-size: cover;
-  background-position: center;
-  background-repeat: no-repeat;
+{% extends "_base_game_ui.html" %}
+{% block title %}{{ data.title }}{% endblock %}
+{% block topbar_brand %}{{ data.title }}{% endblock %}
+{% block topbar_tab %}超弦体榜{% endblock %}
+{% block topbar_right %}
+<div class="topbar-right">
+  <div class="topbar-chip">
+    <span>统计范围</span>
+    <strong class="{{ data.scope_class }}">{{ data.scope_label }}</strong>
+  </div>
+  <div class="topbar-chip">
+    <span>统计对局</span>
+    <strong>{{ data.covered_matches_text }}</strong>
+  </div>
+  {% if data.day_text %}
+  <div class="topbar-chip">
+    <span>更新日期</span>
+    <strong>{{ data.day_text }}</strong>
+  </div>
   {% endif %}
-}
-.card {
-  width: 100%;
-  background: rgba(255, 255, 255, .52);
-  backdrop-filter: blur(18px);
-  border-radius: 12px;
-  overflow: hidden;
-}
-.card-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 16px 20px;
-  background: transparent;
-}
-.card-title {
-  font-size: 20px;
-  font-weight: 700;
-  color: #0f172a;
-}
-.head-actions {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-.head-pill {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  padding: 6px 12px;
-  border-radius: 8px;
-  background: rgba(255, 255, 255, .36);
-  font-size: 12px;
-  color: #1e293b;
-}
-.head-pill strong {
-  font-size: 14px;
-  font-weight: 700;
-  color: #0f172a;
-  font-family: "Mono", Consolas, monospace;
-}
-.head-pill .scope-ranked {
-  color: #d96b27;
-}
-.head-pill .scope-all {
-  color: #2563eb;
-}
+</div>
+{% endblock %}
+{% block extra_css %}
+.topbar-chip strong.scope-ranked { color: #f0c63d; }
+.topbar-chip strong.scope-all { color: #7cc0ff; }
 .table {
   display: flex;
   flex-direction: column;
   width: 100%;
+  padding: 10px 14px 14px;
 }
 .tr {
   display: flex;
   align-items: center;
   width: 100%;
-  padding: 9px 18px;
-  gap: 12px;
-  font-size: 13px;
-  background: transparent;
+  padding: 9px 14px;
+  gap: 14px;
+  font-size: 13.5px;
+  color: #f1f5f9;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
 }
 .tr.head {
-  background: rgba(255, 255, 255, .26);
-  color: #1e293b;
+  border-top: 0;
+  background: rgba(20, 24, 30, 0.68);
+  color: #b4c0d0;
   font-size: 12px;
   font-weight: 600;
-  padding: 9px 18px;
+  padding: 8px 14px;
 }
-.tr:last-child {
-  border-bottom: none;
+.tr.is-alt {
+  background: rgba(24, 28, 35, 0.38);
 }
 .tr.is-top1 {
-  background: linear-gradient(90deg, rgba(212, 160, 36, .22) 0%, rgba(255, 253, 248, .22) 55%, rgba(255, 255, 255, 0) 100%);
+  background: linear-gradient(90deg, rgba(240, 198, 61, 0.20) 0%, rgba(44, 48, 56, 0.42) 55%, rgba(24, 28, 35, 0.20) 100%);
+  border-left: 3px solid #f0c63d;
 }
 .tr.is-top2 {
-  background: linear-gradient(90deg, rgba(140, 154, 176, .20) 0%, rgba(250, 251, 252, .22) 55%, rgba(255, 255, 255, 0) 100%);
+  background: linear-gradient(90deg, rgba(203, 213, 225, 0.16) 0%, rgba(44, 48, 56, 0.36) 55%, rgba(24, 28, 35, 0.20) 100%);
+  border-left: 3px solid #cbd5e1;
 }
 .tr.is-top3 {
-  background: linear-gradient(90deg, rgba(192, 122, 82, .18) 0%, rgba(253, 250, 248, .22) 55%, rgba(255, 255, 255, 0) 100%);
+  background: linear-gradient(90deg, rgba(212, 148, 114, 0.18) 0%, rgba(44, 48, 56, 0.36) 55%, rgba(24, 28, 35, 0.20) 100%);
+  border-left: 3px solid #d49472;
 }
-.td {
-  min-width: 0;
-}
+.td { min-width: 0; }
 .col-pos {
-  width: 52px;
+  width: 56px;
   flex: none;
   display: flex;
   align-items: center;
@@ -115,48 +72,41 @@ body {
   font-family: "Mono", Consolas, monospace;
 }
 .rank-num {
-  font-size: 13px;
+  font-size: 13.5px;
   font-weight: 700;
-  color: #1e293b;
+  color: #cbd5e1;
 }
 .rank-badge {
   display: flex;
   align-items: center;
   justify-content: center;
-  min-width: 34px;
+  min-width: 36px;
   height: 24px;
   padding: 0 7px;
-  border-radius: 6px;
+  transform: skewX(-10deg);
   font-size: 12.5px;
   font-weight: 700;
-  color: #fff;
+  color: #171a20;
 }
-.tr.is-top1 .rank-badge {
-  background: #d4a024;
-}
-.tr.is-top2 .rank-badge {
-  background: #8c9ab0;
-}
-.tr.is-top3 .rank-badge {
-  background: #c07a52;
-}
+.tr.is-top1 .rank-badge { background: #f0c63d; }
+.tr.is-top2 .rank-badge { background: #cbd5e1; }
+.tr.is-top3 .rank-badge { background: #d49472; }
 .col-role {
   flex: 1;
   display: flex;
   align-items: center;
-  gap: 11px;
+  gap: 12px;
 }
 .role-avatar {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   flex: none;
-  border-radius: 10px;
   overflow: hidden;
-  border: 1px solid rgba(22, 26, 33, .12);
-  background: #eef2f7;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: #1f242c;
 }
 .role-avatar img {
   display: block;
@@ -168,7 +118,7 @@ body {
 .role-avatar-fallback {
   font-size: 16px;
   font-weight: 700;
-  color: #5b6c84;
+  color: #cbd5e1;
 }
 .role-info {
   min-width: 0;
@@ -177,9 +127,9 @@ body {
   gap: 2px;
 }
 .role-name {
-  font-size: 14px;
-  font-weight: 650;
-  color: #0f172a;
+  font-size: 14.5px;
+  font-weight: 700;
+  color: #ffffff;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -187,9 +137,9 @@ body {
 .role-tag {
   display: flex;
   align-items: center;
-  gap: 5px;
-  font-size: 11.5px;
-  color: #1e293b;
+  gap: 6px;
+  font-size: 12px;
+  color: #cbd5e1;
   white-space: nowrap;
 }
 .faction-dot {
@@ -198,169 +148,133 @@ body {
   border-radius: 50%;
   flex: none;
 }
-.faction-name {
-  font-weight: 600;
-}
+.faction-name { font-weight: 600; }
 .col-rate {
-  width: 150px;
+  width: 176px;
   flex: none;
   display: flex;
   align-items: baseline;
   justify-content: flex-end;
-  gap: 7px;
+  gap: 8px;
   white-space: nowrap;
 }
 .col-rate-head {
   justify-content: flex-end;
-  padding-right: 65px;
+  padding-right: 72px;
 }
 .is-active-col {
-  color: #c96d28;
+  color: #f0c63d;
   font-weight: 700;
 }
 .rate-val {
-  font-size: 13.5px;
+  font-size: 14px;
   font-weight: 650;
-  color: #0f172a;
+  color: #f8fafc;
   font-family: "Mono", Consolas, monospace;
 }
 .rate-val.is-active {
-  font-size: 14.5px;
+  font-size: 15.5px;
   font-weight: 700;
-  color: #c96d28;
+  color: #f0c63d;
 }
 .rate-delta {
-  width: 58px;
+  width: 64px;
   flex: none;
   text-align: left;
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 700;
   font-family: "Mono", Consolas, monospace;
 }
-.delta--up {
-  color: #17a34a;
-}
-.delta--down {
-  color: #e2453c;
-}
+.delta--up { color: #4ade80; }
+.delta--down { color: #f87171; }
 .col-num {
-  width: 88px;
+  width: 108px;
   flex: none;
   text-align: right;
   font-family: "Mono", Consolas, monospace;
-  font-size: 13px;
-  font-weight: 550;
-  color: #0f172a;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #e2e8f0;
   white-space: nowrap;
 }
 .tr.head .col-num {
   font-family: "MiSans", "Microsoft YaHei", sans-serif;
   font-size: 12px;
   font-weight: 600;
-  color: #1e293b;
+  color: #b4c0d0;
 }
-.empty-board {
-  padding: 48px 20px;
-  text-align: center;
-  color: #1e293b;
-  font-size: 14px;
-}
-.footer {
-  text-align: center;
-  padding-top: 12px;
-  font-size: 11px;
-  color: rgba(241, 245, 249, .92);
-  text-shadow: 0 1px 4px rgba(0, 0, 0, .68);
-}
-</style>
-</head>
-<body>
-<div class="wrap">
-  <div class="card">
-    <div class="card-head">
-      <div class="card-title">{{ data.title }}</div>
-      <div class="head-actions">
-        <div class="head-pill">
-          <span>统计范围</span>
-          <strong class="{{ data.scope_class }}">{{ data.scope_label }}</strong>
-        </div>
-        <div class="head-pill">
-          <span>统计对局</span>
-          <strong>{{ data.covered_matches_text }}</strong>
-        </div>
-        {% if data.day_text %}
-        <div class="head-pill">
-          <span>更新日期</span>
-          <strong>{{ data.day_text }}</strong>
-        </div>
+{% endblock %}
+{% block content %}
+<div class="panel">
+  <div class="panel-head">
+    <div class="panel-head-left">
+      <span class="panel-accent"></span>
+      <span class="panel-title">{{ data.title }}</span>
+    </div>
+    <span class="panel-note">{{ data.scope_label }} · 覆盖 <b>{{ data.covered_matches_text }}</b></span>
+  </div>
+  {% if data.has_entries %}
+  <div class="table">
+    <div class="tr head">
+      <div class="td col-pos">#</div>
+      <div class="td col-role">超弦体</div>
+      <div class="td col-rate col-rate-head{% if data.sort_by == 'appearanceRate' %} is-active-col{% endif %}">登场率</div>
+      <div class="td col-rate col-rate-head{% if data.sort_by == 'winRate' %} is-active-col{% endif %}">胜率</div>
+      <div class="td col-num">场次</div>
+      <div class="td col-num">胜场</div>
+      <div class="td col-num">统计玩家</div>
+    </div>
+    {% for row in data.rows %}
+    <div class="tr{% if row.rank_class %} {{ row.rank_class }}{% elif loop.index is even %} is-alt{% endif %}">
+      <div class="td col-pos">
+        {% if row.rank_class %}
+        <span class="rank-badge">#{{ row.position }}</span>
+        {% else %}
+        <span class="rank-num">#{{ row.position }}</span>
         {% endif %}
       </div>
-    </div>
-    {% if data.has_entries %}
-    <div class="table">
-      <div class="tr head">
-        <div class="td col-pos">#</div>
-        <div class="td col-role">超弦体</div>
-        <div class="td col-rate col-rate-head{% if data.sort_by == 'appearanceRate' %} is-active-col{% endif %}">登场率</div>
-        <div class="td col-rate col-rate-head{% if data.sort_by == 'winRate' %} is-active-col{% endif %}">胜率</div>
-        <div class="td col-num">场次</div>
-        <div class="td col-num">胜场</div>
-        <div class="td col-num">统计玩家</div>
-      </div>
-      {% for row in data.rows %}
-      <div class="tr{% if row.rank_class %} {{ row.rank_class }}{% endif %}">
-        <div class="td col-pos">
-          {% if row.rank_class %}
-          <span class="rank-badge">#{{ row.position }}</span>
+      <div class="td col-role">
+        <div class="role-avatar">
+          {% if row.portrait %}
+          <img src="{{ row.portrait }}" alt="">
           {% else %}
-          <span class="rank-num">#{{ row.position }}</span>
+          <span class="role-avatar-fallback">{{ row.initial }}</span>
           {% endif %}
         </div>
-        <div class="td col-role">
-          <div class="role-avatar">
-            {% if row.portrait %}
-            <img src="{{ row.portrait }}" alt="">
-            {% else %}
-            <span class="role-avatar-fallback">{{ row.initial }}</span>
+        <div class="role-info">
+          <div class="role-name">{{ row.name }}</div>
+          {% if row.has_meta_tag %}
+          <div class="role-tag">
+            {% if row.faction_name %}
+            <span class="faction-dot" style="background: {{ row.faction_dot_color }}"></span>
+            <span class="faction-name" style="color: {{ row.faction_text_color }}">{{ row.faction_name }}</span>
+            {% endif %}
+            {% if row.faction_name and row.position_name %}
+            <span>·</span>
+            {% endif %}
+            {% if row.position_name %}
+            <span>{{ row.position_name }}</span>
             {% endif %}
           </div>
-          <div class="role-info">
-            <div class="role-name">{{ row.name }}</div>
-            {% if row.has_meta_tag %}
-            <div class="role-tag">
-              {% if row.faction_name %}
-              <span class="faction-dot" style="background: {{ row.faction_dot_color }}"></span>
-              <span class="faction-name" style="color: {{ row.faction_text_color }}">{{ row.faction_name }}</span>
-              {% endif %}
-              {% if row.faction_name and row.position_name %}
-              <span>·</span>
-              {% endif %}
-              {% if row.position_name %}
-              <span>{{ row.position_name }}</span>
-              {% endif %}
-            </div>
-            {% endif %}
-          </div>
+          {% endif %}
         </div>
-        <div class="td col-rate">
-          <span class="rate-val{% if data.sort_by == 'appearanceRate' %} is-active{% endif %}">{{ row.appearance_rate_text }}</span>
-          <span class="rate-delta{% if row.appearance_delta_class %} {{ row.appearance_delta_class }}{% endif %}">{{ row.appearance_delta_text }}</span>
-        </div>
-        <div class="td col-rate">
-          <span class="rate-val{% if data.sort_by == 'winRate' %} is-active{% endif %}">{{ row.win_rate_text }}</span>
-          <span class="rate-delta{% if row.win_delta_class %} {{ row.win_delta_class }}{% endif %}">{{ row.win_delta_text }}</span>
-        </div>
-        <div class="td col-num">{{ row.games_text }}</div>
-        <div class="td col-num">{{ row.wins_text }}</div>
-        <div class="td col-num">{{ row.players_text }}</div>
       </div>
-      {% endfor %}
+      <div class="td col-rate">
+        <span class="rate-val{% if data.sort_by == 'appearanceRate' %} is-active{% endif %}">{{ row.appearance_rate_text }}</span>
+        <span class="rate-delta{% if row.appearance_delta_class %} {{ row.appearance_delta_class }}{% endif %}">{{ row.appearance_delta_text }}</span>
+      </div>
+      <div class="td col-rate">
+        <span class="rate-val{% if data.sort_by == 'winRate' %} is-active{% endif %}">{{ row.win_rate_text }}</span>
+        <span class="rate-delta{% if row.win_delta_class %} {{ row.win_delta_class }}{% endif %}">{{ row.win_delta_text }}</span>
+      </div>
+      <div class="td col-num">{{ row.games_text }}</div>
+      <div class="td col-num">{{ row.wins_text }}</div>
+      <div class="td col-num">{{ row.players_text }}</div>
     </div>
-    {% else %}
-    <div class="empty-board">暂无超弦体排行数据</div>
-    {% endif %}
+    {% endfor %}
   </div>
-  <div class="footer">{{ data.footer_text }}</div>
+  {% else %}
+  <div class="empty-box">暂无超弦体排行数据</div>
+  {% endif %}
 </div>
-</body>
-</html>
+{% endblock %}

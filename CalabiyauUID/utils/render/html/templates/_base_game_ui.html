@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>{% block title %}卡拉彼丘{% endblock %}</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  width: 100%;
+  min-height: 1px;
+  background: #2b3038;
+  color: #f1f5f9;
+  font-family: "MiSans", "Microsoft YaHei", sans-serif;
+  font-size: 14px;
+}
+.num {
+  font-family: "Mono", Consolas, monospace;
+}
+.canvas {
+  width: 100%;
+  position: relative;
+  background-color: #2b3038;
+  {% if data.bg_uri %}
+  background-image: url("{{ data.bg_uri }}");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  {% endif %}
+}
+.canvas-veil {
+  width: 100%;
+  background: linear-gradient(180deg, rgba(24, 28, 35, 0.30) 0%, rgba(28, 33, 42, 0.40) 100%);
+  padding-bottom: 14px;
+}
+.topbar {
+  width: 100%;
+  height: 46px;
+  background: rgba(28, 31, 36, 0.94);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
+  padding: 0 22px;
+}
+.topbar-left {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+.topbar-brand {
+  font-size: 16px;
+  font-weight: 700;
+  color: #f8fafc;
+  letter-spacing: 1px;
+  padding-right: 16px;
+  white-space: nowrap;
+}
+.topbar-sep {
+  width: 1px;
+  height: 16px;
+  background: rgba(255, 255, 255, 0.25);
+  margin-right: 12px;
+  flex: none;
+}
+.topbar-tab-wrap {
+  position: relative;
+  height: 46px;
+  width: 144px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+.topbar-tab-bg {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 144px;
+  height: 46px;
+}
+.topbar-tab-bg svg {
+  display: block;
+  width: 144px;
+  height: 46px;
+}
+.topbar-tab-text {
+  position: relative;
+  font-size: 14px;
+  font-weight: 700;
+  color: #ffffff;
+  letter-spacing: 0.8px;
+  white-space: nowrap;
+}
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: none;
+}
+.topbar-chip {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 28px;
+  padding: 0 11px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  font-size: 12px;
+  color: #cbd5e1;
+  white-space: nowrap;
+}
+.topbar-chip strong {
+  color: #f8fafc;
+  font-weight: 700;
+  font-family: "Mono", Consolas, monospace;
+}
+.topbar-chip strong.is-gold {
+  color: #f0c63d;
+}
+.topbar-chip strong.is-blue {
+  color: #7cc0ff;
+}
+.body-wrap {
+  width: 100%;
+  padding: 16px 20px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.panel {
+  background: rgba(58, 65, 76, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  display: flex;
+  flex-direction: column;
+}
+.panel-head {
+  height: 36px;
+  background: rgba(34, 38, 45, 0.94);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.10);
+  padding: 0 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.panel-head-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.panel-accent {
+  width: 3px;
+  height: 14px;
+  background: #be2e3b;
+  flex: none;
+}
+.panel-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: #f8fafc;
+  letter-spacing: 0.4px;
+  white-space: nowrap;
+}
+.panel-note {
+  font-size: 12px;
+  color: #cbd5e1;
+  white-space: nowrap;
+}
+.panel-note b {
+  color: #f0c63d;
+  font-weight: 700;
+}
+.empty-box {
+  padding: 32px 16px;
+  text-align: center;
+  font-size: 13px;
+  color: #cbd5e1;
+}
+.footer {
+  text-align: center;
+  padding: 12px 10px 2px;
+  font-size: 11.5px;
+  color: rgba(241, 245, 249, 0.90);
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.72);
+}
+{% block extra_css %}{% endblock %}
+</style>
+</head>
+<body>
+<div class="canvas">
+  <div class="canvas-veil">
+    <div class="topbar">
+      <div class="topbar-left">
+        <div class="topbar-brand">{% block topbar_brand %}卡拉彼丘{% endblock %}</div>
+        <div class="topbar-sep"></div>
+        <div class="topbar-tab-wrap">
+          <div class="topbar-tab-bg">
+            <svg viewBox="0 0 144 46" width="144" height="46">
+              <polygon points="0,0 124,0 144,46 20,46" fill="#be2e3b" />
+            </svg>
+          </div>
+          <div class="topbar-tab-text">{% block topbar_tab %}总览{% endblock %}</div>
+        </div>
+      </div>
+      {% block topbar_right %}{% endblock %}
+    </div>
+
+    <div class="body-wrap">
+      {% block content %}{% endblock %}
+    </div>
+
+    <div class="footer">{{ data.footer_text }}</div>
+  </div>
+</div>
+</body>
+</html>

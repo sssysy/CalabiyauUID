@@ -1,232 +1,181 @@
-<!DOCTYPE html>
-<html lang="zh-CN">
-<head>
-<meta charset="utf-8">
-<title>卡拉彼丘 · 玩家活跃趋势</title>
-<style>
-* { box-sizing: border-box; margin: 0; padding: 0; }
-body {
-  width: 100%;
-  min-height: 1px;
-  background: #1e293b;
-  color: #0f172a;
-  font-family: "MiSans", "Microsoft YaHei", sans-serif;
-  font-size: 14px;
-}
-.wrap {
-  width: 100%;
-  padding: 16px;
-  background-color: #1e293b;
-  {% if data.bg_uri %}
-  background-image: url("{{ data.bg_uri }}");
-  background-size: cover;
-  background-position: center;
-  background-repeat: no-repeat;
-  {% endif %}
-}
-.card {
-  width: 100%;
-  background: rgba(255, 255, 255, .52);
-  backdrop-filter: blur(18px);
-  border-radius: 14px;
-  overflow: hidden;
-}
-.card-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 14px 20px;
-}
-.head-left {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-.live-dot {
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: #17a34a;
-  box-shadow: 0 0 0 4px rgba(23, 163, 74, .16);
-}
-.card-title {
-  font-size: 20px;
-  font-weight: 700;
-  color: #0f172a;
-}
-.head-meta {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.meta-pill {
-  padding: 5px 10px;
-  border-radius: 8px;
-  background: rgba(255, 255, 255, .36);
-  font-size: 12px;
-  color: #1e293b;
-}
-.meta-pill strong {
-  color: #0f172a;
-  font-family: "Mono", Consolas, monospace;
-}
+{% extends "_base_game_ui.html" %}
+{% block title %}卡拉彼丘 · 玩家活跃趋势{% endblock %}
+{% block topbar_brand %}玩家活跃{% endblock %}
+{% block topbar_tab %}活跃趋势{% endblock %}
+{% block topbar_right %}
+<div class="topbar-right">
+  <div class="topbar-chip"><span>范围</span><strong class="is-gold">{{ data.range_label }}</strong></div>
+  <div class="topbar-chip"><span>区服</span><strong class="is-blue">{{ data.region_label }}</strong></div>
+</div>
+{% endblock %}
+{% block extra_css %}
 .kpi-row {
   display: flex;
-  gap: 12px;
-  padding: 12px 20px;
-  background: transparent;
+  gap: 14px;
+  padding: 14px 16px;
 }
 .kpi-box {
   flex: 1;
   min-width: 0;
-  padding: 11px 16px;
-  border-radius: 12px;
-  background: rgba(255, 255, 255, .30);
+  padding: 14px 18px;
+  background: rgba(24, 28, 35, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-left: 3px solid #f0c63d;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.kpi-box.is-green {
+  border-left-color: #4ade80;
 }
 .kpi-label {
-  font-size: 12px;
+  font-size: 12.5px;
   font-weight: 600;
-  color: #1e293b;
+  color: #cbd5e1;
 }
 .kpi-value {
-  margin-top: 4px;
-  font-size: 30px;
+  font-size: 32px;
   font-weight: 700;
   line-height: 1.1;
-  color: #dc2626;
+  color: #f0c63d;
   font-family: "Mono", Consolas, monospace;
 }
 .kpi-box.is-green .kpi-value {
-  color: #16a34a;
+  color: #4ade80;
 }
 .chart-section {
-  padding: 14px 20px 16px;
+  padding: 14px 16px 16px;
 }
 .chart-box {
   width: 100%;
-  padding: 10px 10px 6px;
-  border-radius: 12px;
-  background: rgba(255, 255, 255, .30);
+  padding: 12px 12px 8px;
+  background: rgba(20, 24, 30, 0.66);
+  border: 1px solid rgba(255, 255, 255, 0.10);
 }
 .chart-canvas {
   position: relative;
   width: 100%;
 }
+.chart-canvas svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
 .x-tick-lbl {
   position: absolute;
-  width: 72px;
+  width: 78px;
   height: 14px;
-  margin-left: -36px;
+  margin-left: -39px;
   margin-top: -7px;
   font-size: 10.5px;
   line-height: 14px;
   text-align: right;
-  color: #1e293b;
+  color: #cbd5e1;
   white-space: nowrap;
   transform: rotate(-45deg);
+  font-family: "Mono", Consolas, monospace;
 }
 .callout-badge {
   position: absolute;
-  padding: 3px 8px;
-  border-radius: 6px;
+  padding: 3px 9px;
   font-size: 11.5px;
   font-weight: 700;
-  line-height: 1.2;
+  line-height: 1.25;
   white-space: nowrap;
-  box-shadow: 0 2px 6px rgba(15, 23, 42, .08);
+  font-family: "Mono", Consolas, monospace;
 }
 .callout-badge.is-max {
-  background: #fef2f2;
-  color: #dc2626;
+  background: rgba(127, 29, 29, 0.92);
+  border: 1px solid rgba(248, 113, 113, 0.65);
+  color: #fecaca;
 }
 .callout-badge.is-min {
-  background: #f0fdf4;
-  color: #16a34a;
+  background: rgba(20, 83, 45, 0.92);
+  border: 1px solid rgba(74, 222, 128, 0.65);
+  color: #bbf7d0;
 }
-.empty-box {
-  padding: 48px 20px;
-  text-align: center;
-  color: #1e293b;
-  font-size: 14px;
+.live-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #22c55e;
+  box-shadow: 0 0 6px rgba(34, 197, 94, 0.72);
+  flex: none;
 }
-.footer {
-  margin-top: 12px;
-  text-align: center;
-  font-size: 12px;
-  color: rgba(241, 245, 249, .92);
-  text-shadow: 0 1px 4px rgba(0, 0, 0, .68);
-}
-</style>
-</head>
-<body>
-<div class="wrap">
-  <div class="card">
-    <div class="card-head">
-      <div class="head-left">
-        <div class="live-dot"></div>
-        <div class="card-title">卡拉彼丘 · 玩家活跃趋势</div>
-      </div>
-      <div class="head-meta">
-        <div class="meta-pill">范围 <strong>{{ data.range_label }}</strong></div>
-        <div class="meta-pill">区服 <strong>{{ data.region_label }}</strong></div>
-      </div>
+{% endblock %}
+{% block content %}
+<div class="panel">
+  <div class="panel-head">
+    <div class="panel-head-left">
+      <span class="panel-accent"></span>
+      <span class="live-dot"></span>
+      <span class="panel-title">活跃指标概览</span>
     </div>
-    <div class="kpi-row">
-      <div class="kpi-box">
-        <div class="kpi-label">当前活跃</div>
-        <div class="kpi-value">{{ data.daily_text }}</div>
-      </div>
-      <div class="kpi-box is-green">
-        <div class="kpi-label">近期活跃</div>
-        <div class="kpi-value">{{ data.active30_text }}</div>
-      </div>
+    <span class="panel-note">{{ data.region_label }} · <b>{{ data.range_label }}</b></span>
+  </div>
+  <div class="kpi-row">
+    <div class="kpi-box">
+      <div class="kpi-label">当前活跃</div>
+      <div class="kpi-value">{{ data.daily_text }}</div>
     </div>
-    <div class="chart-section">
-      <div class="chart-box">
-        {% if data.has_points %}
-        <div class="chart-canvas">
-          <svg viewBox="0 0 {{ data.chart_width }} {{ data.chart_height }}" width="{{ data.chart_width }}" height="{{ data.chart_height }}">
-            <line x1="{{ data.pad_left }}" y1="{{ data.pad_top }}" x2="{{ data.pad_left }}" y2="{{ data.axis_y }}" stroke="#cbd5e1" stroke-width="1.2" />
-            <line x1="{{ data.pad_left }}" y1="{{ data.axis_y }}" x2="{{ data.plot_right }}" y2="{{ data.axis_y }}" stroke="#cbd5e1" stroke-width="1.2" />
-            {% for line in data.grid_lines %}
-            <line x1="{{ data.pad_left }}" y1="{{ line.y }}" x2="{{ data.plot_right }}" y2="{{ line.y }}" stroke="#e6ebf2" stroke-width="1" />
-            <text x="56.0" y="{{ line.label_y }}" text-anchor="end" font-size="12" fill="#1e293b">{{ line.label }}</text>
-            {% endfor %}
-            {% for tick in data.x_ticks %}
-            <line x1="{{ tick.x }}" y1="{{ tick.y1 }}" x2="{{ tick.x }}" y2="{{ tick.y2 }}" stroke="#cbd5e1" stroke-width="1" />
-            {% endfor %}
-            <text x="{{ data.pad_left }}" y="18" text-anchor="start" font-size="11.5" fill="#1e293b">活跃指数 (0-100)</text>
-            <polygon points="{{ data.area_points }}" fill="rgba(224, 90, 43, 0.12)" />
-            <polyline points="{{ data.line_points }}" fill="none" stroke="#e05a2b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
-            {% for dot in data.dots %}
-            <circle cx="{{ dot.cx }}" cy="{{ dot.cy }}" r="3.5" fill="#ffffff" stroke="#e05a2b" stroke-width="2" />
-            {% endfor %}
-            {% if data.max_extrema %}
-            <line x1="{{ data.pad_left }}" y1="{{ data.max_extrema.line_y }}" x2="{{ data.plot_right }}" y2="{{ data.max_extrema.line_y }}" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="6 4" />
-            <circle cx="{{ data.max_extrema.cx }}" cy="{{ data.max_extrema.cy }}" r="5.5" fill="#dc2626" stroke="#ffffff" stroke-width="2" />
-            {% endif %}
-            {% if data.min_extrema %}
-            <line x1="{{ data.pad_left }}" y1="{{ data.min_extrema.line_y }}" x2="{{ data.plot_right }}" y2="{{ data.min_extrema.line_y }}" stroke="#16a34a" stroke-width="1.5" stroke-dasharray="6 4" />
-            <circle cx="{{ data.min_extrema.cx }}" cy="{{ data.min_extrema.cy }}" r="5.5" fill="#16a34a" stroke="#ffffff" stroke-width="2" />
-            {% endif %}
-          </svg>
-          {% for tick in data.x_ticks %}
-          <div class="x-tick-lbl" style="left:{{ tick.left_pct }}%;top:{{ tick.top_pct }}%;">{{ tick.label }}</div>
-          {% endfor %}
-          {% if data.max_extrema %}
-          <div class="callout-badge is-max" style="left:{{ data.max_extrema.badge_left_pct }}%;top:{{ data.max_extrema.badge_top_pct }}%;transform:translate({{ data.max_extrema.badge_tx }},0);">{{ data.max_extrema.badge_text }}</div>
-          {% endif %}
-          {% if data.min_extrema %}
-          <div class="callout-badge is-min" style="left:{{ data.min_extrema.badge_left_pct }}%;top:{{ data.min_extrema.badge_top_pct }}%;transform:translate({{ data.min_extrema.badge_tx }},0);">{{ data.min_extrema.badge_text }}</div>
-          {% endif %}
-        </div>
-        {% else %}
-        <div class="empty-box">暂无活跃趋势数据</div>
-        {% endif %}
-      </div>
+    <div class="kpi-box is-green">
+      <div class="kpi-label">近期活跃</div>
+      <div class="kpi-value">{{ data.active30_text }}</div>
     </div>
   </div>
-  <div class="footer">{{ data.footer_text }}</div>
 </div>
-</body>
-</html>
+
+<div class="panel">
+  <div class="panel-head">
+    <div class="panel-head-left">
+      <span class="panel-accent"></span>
+      <span class="panel-title">活跃指数趋势</span>
+    </div>
+    <span class="panel-note">活跃指数 (0-100)</span>
+  </div>
+  <div class="chart-section">
+    <div class="chart-box">
+      {% if data.has_points %}
+      <div class="chart-canvas">
+        <svg viewBox="0 0 {{ data.chart_width }} {{ data.chart_height }}" width="{{ data.chart_width }}" height="{{ data.chart_height }}">
+          <line x1="{{ data.pad_left }}" y1="{{ data.pad_top }}" x2="{{ data.pad_left }}" y2="{{ data.axis_y }}" stroke="rgba(255,255,255,0.28)" stroke-width="1.2" />
+          <line x1="{{ data.pad_left }}" y1="{{ data.axis_y }}" x2="{{ data.plot_right }}" y2="{{ data.axis_y }}" stroke="rgba(255,255,255,0.28)" stroke-width="1.2" />
+          {% for line in data.grid_lines %}
+          <line x1="{{ data.pad_left }}" y1="{{ line.y }}" x2="{{ data.plot_right }}" y2="{{ line.y }}" stroke="rgba(255,255,255,0.10)" stroke-width="1" />
+          <text x="56.0" y="{{ line.label_y }}" text-anchor="end" font-size="12" fill="#94a3b8">{{ line.label }}</text>
+          {% endfor %}
+          {% for tick in data.x_ticks %}
+          <line x1="{{ tick.x }}" y1="{{ tick.y1 }}" x2="{{ tick.x }}" y2="{{ tick.y2 }}" stroke="rgba(255,255,255,0.28)" stroke-width="1" />
+          {% endfor %}
+          <text x="{{ data.pad_left }}" y="20" text-anchor="start" font-size="11.5" fill="#cbd5e1">活跃指数 (0-100)</text>
+          <polygon points="{{ data.area_points }}" fill="rgba(240, 198, 61, 0.16)" />
+          <polyline points="{{ data.line_points }}" fill="none" stroke="#f0c63d" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" />
+          {% for dot in data.dots %}
+          <circle cx="{{ dot.cx }}" cy="{{ dot.cy }}" r="3.4" fill="#1e242d" stroke="#f0c63d" stroke-width="1.8" />
+          {% endfor %}
+          {% if data.max_extrema %}
+          <line x1="{{ data.pad_left }}" y1="{{ data.max_extrema.line_y }}" x2="{{ data.plot_right }}" y2="{{ data.max_extrema.line_y }}" stroke="#f87171" stroke-width="1.4" stroke-dasharray="6 4" />
+          <circle cx="{{ data.max_extrema.cx }}" cy="{{ data.max_extrema.cy }}" r="5.2" fill="#f87171" stroke="#ffffff" stroke-width="1.8" />
+          {% endif %}
+          {% if data.min_extrema %}
+          <line x1="{{ data.pad_left }}" y1="{{ data.min_extrema.line_y }}" x2="{{ data.plot_right }}" y2="{{ data.min_extrema.line_y }}" stroke="#4ade80" stroke-width="1.4" stroke-dasharray="6 4" />
+          <circle cx="{{ data.min_extrema.cx }}" cy="{{ data.min_extrema.cy }}" r="5.2" fill="#4ade80" stroke="#ffffff" stroke-width="1.8" />
+          {% endif %}
+        </svg>
+        {% for tick in data.x_ticks %}
+        <div class="x-tick-lbl" style="left:{{ tick.left_pct }}%;top:{{ tick.top_pct }}%;">{{ tick.label }}</div>
+        {% endfor %}
+        {% if data.max_extrema %}
+        <div class="callout-badge is-max" style="left:{{ data.max_extrema.badge_left_pct }}%;top:{{ data.max_extrema.badge_top_pct }}%;transform:translate({{ data.max_extrema.badge_tx }},0);">{{ data.max_extrema.badge_text }}</div>
+        {% endif %}
+        {% if data.min_extrema %}
+        <div class="callout-badge is-min" style="left:{{ data.min_extrema.badge_left_pct }}%;top:{{ data.min_extrema.badge_top_pct }}%;transform:translate({{ data.min_extrema.badge_tx }},0);">{{ data.min_extrema.badge_text }}</div>
+        {% endif %}
+      </div>
+      {% else %}
+      <div class="empty-box">暂无活跃趋势数据</div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

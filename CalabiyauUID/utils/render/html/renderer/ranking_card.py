@@ -124,13 +124,13 @@ def _podium_order(top_entries: list[DakanuRankingEntry]) -> list[DakanuRankingEn
 
 def _resolve_tier(segment: int | None, tier_mode: str, assets: RankingCardAssets) -> tuple[str, str, str]:
     if segment is None or tier_mode == "none":
-        return "", "rgba(0, 0, 0, .42)", ""
+        return "", "#94a3b8", ""
     if tier_mode == "challenge":
         tier_label, tier_color, tier_idx = challenge_tier_display(segment)
     else:
         tier_label, tier_color, tier_idx = tier_display(segment)
     if not tier_label:
-        return "", "rgba(0, 0, 0, .42)", ""
+        return "", "#94a3b8", ""
     tier_uri = _lookup_image(assets.tier_images, tier_idx) if tier_idx > 0 else ""
     return tier_label, tier_color, tier_uri
 

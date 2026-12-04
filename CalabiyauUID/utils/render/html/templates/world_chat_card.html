@@ -1,94 +1,47 @@
-<!DOCTYPE html>
-<html lang="zh-CN">
-<head>
-<meta charset="utf-8">
-<title>卡拉彼丘 · 世界频道动态</title>
-<style>
-* { box-sizing: border-box; margin: 0; padding: 0; }
-body {
-  width: 100%;
-  min-height: 1px;
-  background: #1e293b;
-  color: #0f172a;
-  font-family: "MiSans", "Microsoft YaHei", sans-serif;
-  font-size: 14px;
-}
-.wrap {
-  width: 100%;
-  padding: 20px;
-  background-color: #1e293b;
-  {% if data.bg_uri %}
-  background-image: url("{{ data.bg_uri }}");
-  background-size: cover;
-  background-position: center;
-  background-repeat: no-repeat;
-  {% endif %}
-}
-.card {
-  width: 100%;
-  background: rgba(255, 255, 255, .52);
-  backdrop-filter: blur(18px);
-  border-radius: 14px;
-  overflow: hidden;
-}
-.card-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 18px 22px;
-}
-.head-left {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
+{% extends "_base_game_ui.html" %}
+{% block title %}卡拉彼丘 · 世界频道动态{% endblock %}
+{% block topbar_brand %}世界频道{% endblock %}
+{% block topbar_tab %}实时动态{% endblock %}
+{% block topbar_right %}
+<div class="topbar-right">
+  <div class="topbar-chip">
+    <span class="live-dot"></span>
+    <span>频道人数</span>
+    <strong class="is-gold">{{ data.population_text }}</strong>
+    <span>人</span>
+  </div>
+</div>
+{% endblock %}
+{% block extra_css %}
 .live-dot {
-  width: 9px;
-  height: 9px;
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
-  background: #e05a2b;
-  box-shadow: 0 0 0 4px rgba(224, 90, 43, .16);
-}
-.card-title {
-  font-size: 20px;
-  font-weight: 700;
-  color: #0f172a;
-}
-.head-meta {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.meta-pill {
-  padding: 5px 10px;
-  border-radius: 8px;
-  background: rgba(255, 255, 255, .36);
-  font-size: 12px;
-  color: #1e293b;
-}
-.meta-pill strong {
-  color: #0f172a;
-  font-family: "Mono", Consolas, monospace;
+  background: #f0c63d;
+  box-shadow: 0 0 6px rgba(240, 198, 61, 0.72);
+  flex: none;
 }
 .feed {
-  padding: 8px 22px 14px;
+  padding: 6px 18px 14px;
+  display: flex;
+  flex-direction: column;
 }
 .msg-row {
   display: flex;
-  gap: 12px;
+  gap: 13px;
   padding: 12px 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
 }
-.msg-row:last-child {
-  border-bottom: none;
+.msg-row:first-child {
+  border-top: 0;
 }
 .avatar {
-  width: 40px;
-  height: 40px;
+  width: 42px;
+  height: 42px;
   flex: none;
-  border-radius: 50%;
   overflow: hidden;
-  background: #e2e8f0;
-  border: 1px solid rgba(22, 26, 33, .08);
+  background: #1f242c;
+  border: 1.5px solid rgba(255, 255, 255, 0.30);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -100,9 +53,9 @@ body {
   object-fit: cover;
 }
 .avatar-fb {
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 700;
-  color: #475569;
+  color: #cbd5e1;
 }
 .msg-main {
   flex: 1;
@@ -117,37 +70,37 @@ body {
   gap: 8px;
 }
 .msg-nick {
-  font-size: 14px;
+  font-size: 14.5px;
   font-weight: 700;
-  color: #1e293b;
+  color: #ffffff;
 }
 .msg-lvl {
   padding: 1px 6px;
-  border-radius: 5px;
-  background: #eff6ff;
-  color: #2563eb;
+  background: rgba(59, 130, 246, 0.24);
+  border: 1px solid rgba(124, 192, 255, 0.30);
+  color: #93c5fd;
   font-size: 11px;
   font-weight: 700;
   font-family: "Mono", Consolas, monospace;
 }
 .msg-uid {
-  font-size: 11.5px;
-  color: #1e293b;
+  font-size: 12px;
+  color: #9fb0c5;
   font-family: "Mono", Consolas, monospace;
 }
 .msg-time {
   margin-left: auto;
   font-size: 11.5px;
-  color: #1e293b;
+  color: #9fb0c5;
   font-family: "Mono", Consolas, monospace;
 }
 .msg-bubble {
-  padding: 9px 13px;
-  border-radius: 10px;
-  background: rgba(255, 255, 255, .36);
+  padding: 9px 14px;
+  background: rgba(24, 28, 35, 0.68);
+  border: 1px solid rgba(255, 255, 255, 0.10);
   font-size: 14px;
   line-height: 1.55;
-  color: #0f172a;
+  color: #f1f5f9;
   overflow-wrap: anywhere;
 }
 .emote-box {
@@ -164,19 +117,19 @@ body {
   object-fit: contain;
 }
 .emote-fallback {
-  color: #1e293b;
+  color: #cbd5e1;
   font-size: 12px;
 }
 .chat-card {
   position: relative;
   width: 100%;
-  max-width: 620px;
-  padding: 12px 14px 12px 17px;
-  border-radius: 10px;
-  background: rgba(255, 255, 255, .36);
+  max-width: 720px;
+  padding: 12px 15px 12px 18px;
+  background: rgba(24, 28, 35, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.12);
   display: flex;
   flex-direction: column;
-  gap: 7px;
+  gap: 8px;
   overflow: hidden;
 }
 .card-accent-bar {
@@ -185,25 +138,26 @@ body {
   top: 0;
   bottom: 0;
   width: 4px;
-  background: #e05a2b;
+  background: #f0c63d;
 }
 .chat-card.is-player .card-accent-bar,
 .chat-card.is-clan .card-accent-bar {
-  background: #0d9488;
+  background: #38bdf8;
 }
 .card-eyebrow {
   font-size: 11px;
   font-weight: 700;
-  color: #e05a2b;
+  color: #f0c63d;
+  letter-spacing: 0.4px;
 }
 .chat-card.is-player .card-eyebrow,
 .chat-card.is-clan .card-eyebrow {
-  color: #0d9488;
+  color: #7cc0ff;
 }
 .card-msg-title {
-  font-size: 15px;
+  font-size: 15.5px;
   font-weight: 700;
-  color: #0f172a;
+  color: #ffffff;
   overflow-wrap: anywhere;
 }
 .card-tags {
@@ -214,23 +168,25 @@ body {
 }
 .tag {
   padding: 2px 8px;
-  border-radius: 6px;
-  background: rgba(255, 255, 255, .45);
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.12);
   font-size: 11.5px;
-  color: #1e293b;
+  color: #dbe3ee;
 }
 .tag-accent {
-  color: #c2410c;
-  background: #fff7ed;
+  color: #f0c63d;
+  background: rgba(240, 198, 61, 0.14);
+  border-color: rgba(240, 198, 61, 0.34);
+  font-weight: 700;
 }
 .card-status {
   margin-left: auto;
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 700;
-  color: #16a34a;
+  color: #4ade80;
 }
 .card-status.is-closed {
-  color: #1e293b;
+  color: #94a3b8;
 }
 .team-row {
   display: flex;
@@ -240,10 +196,10 @@ body {
 }
 .team-count {
   font-size: 12px;
-  color: #1e293b;
+  color: #cbd5e1;
 }
 .team-count strong {
-  color: #0f172a;
+  color: #f0c63d;
   font-family: "Mono", Consolas, monospace;
 }
 .seats {
@@ -252,13 +208,12 @@ body {
   gap: 5px;
 }
 .seat {
-  width: 18px;
+  width: 20px;
   height: 6px;
-  border-radius: 3px;
-  background: #cbd5e1;
+  background: rgba(255, 255, 255, 0.16);
 }
 .seat.is-filled {
-  background: #e05a2b;
+  background: #f0c63d;
 }
 .metrics-row {
   display: flex;
@@ -266,42 +221,43 @@ body {
 }
 .metric-cell {
   flex: 1;
-  padding: 6px 9px;
-  border-radius: 7px;
-  background: rgba(255, 255, 255, .42);
+  padding: 7px 10px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.08);
   display: flex;
   flex-direction: column;
   gap: 2px;
 }
 .metric-cell span {
-  font-size: 10.5px;
-  color: #1e293b;
+  font-size: 11px;
+  color: #a8b4c4;
 }
 .metric-cell strong {
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 700;
-  color: #0f172a;
+  color: #ffffff;
+  font-family: "Mono", Consolas, monospace;
 }
 .card-roles {
   display: flex;
-  gap: 6px;
+  gap: 7px;
   flex-wrap: wrap;
 }
 .role-pill {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  padding: 2px 8px 2px 3px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, .45);
-  font-size: 11px;
-  color: #0f172a;
+  gap: 6px;
+  padding: 2px 9px 2px 3px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  font-size: 11.5px;
+  color: #f1f5f9;
 }
 .role-ico {
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
+  width: 22px;
+  height: 22px;
   overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.25);
   display: inline-block;
 }
 .role-ico img {
@@ -309,137 +265,118 @@ body {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: center top;
 }
-.empty-box {
-  padding: 48px 20px;
-  text-align: center;
-  color: #1e293b;
-  font-size: 14px;
-}
-.footer {
-  margin-top: 12px;
-  text-align: center;
-  font-size: 12px;
-  color: rgba(241, 245, 249, .92);
-  text-shadow: 0 1px 4px rgba(0, 0, 0, .68);
-}
-</style>
-</head>
-<body>
-<div class="wrap">
-  <div class="card">
-    <div class="card-head">
-      <div class="head-left">
-        <div class="live-dot"></div>
-        <div class="card-title">卡拉彼丘 · 世界频道动态</div>
-      </div>
-      <div class="head-meta">
-        <div class="meta-pill"><strong>{{ data.population_text }}</strong> 人</div>
-      </div>
+{% endblock %}
+{% block content %}
+<div class="panel">
+  <div class="panel-head">
+    <div class="panel-head-left">
+      <span class="panel-accent"></span>
+      <span class="panel-title">世界频道动态</span>
     </div>
-    <div class="feed">
-      {% if data.rows %}
-        {% for row in data.rows %}
-        <div class="msg-row">
-          <div class="avatar">
-            {% if row.avatar_uri %}
-            <img src="{{ row.avatar_uri }}" alt="">
-            {% else %}
-            <span class="avatar-fb">{{ row.initial }}</span>
+    <span class="panel-note">当前在线 <b>{{ data.population_text }}</b> 人</span>
+  </div>
+  <div class="feed">
+    {% if data.rows %}
+      {% for row in data.rows %}
+      <div class="msg-row">
+        <div class="avatar">
+          {% if row.avatar_uri %}
+          <img src="{{ row.avatar_uri }}" alt="">
+          {% else %}
+          <span class="avatar-fb">{{ row.initial }}</span>
+          {% endif %}
+        </div>
+        <div class="msg-main">
+          <div class="msg-head">
+            <span class="msg-nick">{{ row.nickname }}</span>
+            {% if row.level_text %}
+            <span class="msg-lvl">{{ row.level_text }}</span>
+            {% endif %}
+            <span class="msg-uid">#{{ row.player_id }}</span>
+            <span class="msg-time">{{ row.sent_time }}</span>
+          </div>
+          {% if row.card_kind == "team" and row.team_card %}
+          <div class="chat-card is-team">
+            <div class="card-accent-bar"></div>
+            <div class="card-eyebrow">组队招募</div>
+            <div class="card-msg-title">{{ row.team_card.title }}</div>
+            <div class="card-tags">
+              <span class="tag tag-accent">{{ row.team_card.mode_label }}</span>
+              {% if row.team_card.score_limit %}
+              <span class="tag">{{ row.team_card.score_limit }}</span>
+              {% endif %}
+              {% if row.team_card.status_label %}
+              <span class="card-status{% if row.team_card.is_closed %} is-closed{% endif %}">● {{ row.team_card.status_label }}</span>
+              {% endif %}
+            </div>
+            {% if row.team_card.has_seats %}
+            <div class="team-row">
+              <span class="team-count">队伍人数 <strong>{{ row.team_card.seats_text }}</strong></span>
+              <div class="seats">
+                {% for seat in row.team_card.seats %}
+                <span class="seat{% if seat.filled %} is-filled{% endif %}"></span>
+                {% endfor %}
+              </div>
+            </div>
             {% endif %}
           </div>
-          <div class="msg-main">
-            <div class="msg-head">
-              <span class="msg-nick">{{ row.nickname }}</span>
-              {% if row.level_text %}
-              <span class="msg-lvl">{{ row.level_text }}</span>
-              {% endif %}
-              <span class="msg-uid">#{{ row.player_id }}</span>
-              <span class="msg-time">{{ row.sent_time }}</span>
+          {% elif row.card_kind == "player" and row.player_card %}
+          <div class="chat-card is-player">
+            <div class="card-accent-bar"></div>
+            <div class="card-eyebrow">玩家名片</div>
+            <div class="card-msg-title">{{ row.player_card.title }}</div>
+            {% if row.player_card.tags %}
+            <div class="card-tags">
+              {% for tag in row.player_card.tags %}
+              <span class="tag">{{ tag }}</span>
+              {% endfor %}
             </div>
-            {% if row.card_kind == "team" and row.team_card %}
-            <div class="chat-card is-team">
-              <div class="card-accent-bar"></div>
-              <div class="card-eyebrow">组队招募</div>
-              <div class="card-msg-title">{{ row.team_card.title }}</div>
-              <div class="card-tags">
-                <span class="tag tag-accent">{{ row.team_card.mode_label }}</span>
-                {% if row.team_card.score_limit %}
-                <span class="tag">{{ row.team_card.score_limit }}</span>
-                {% endif %}
-                {% if row.team_card.status_label %}
-                <span class="card-status{% if row.team_card.is_closed %} is-closed{% endif %}">● {{ row.team_card.status_label }}</span>
-                {% endif %}
-              </div>
-              {% if row.team_card.has_seats %}
-              <div class="team-row">
-                <span class="team-count">队伍人数 <strong>{{ row.team_card.seats_text }}</strong></span>
-                <div class="seats">
-                  {% for seat in row.team_card.seats %}
-                  <span class="seat{% if seat.filled %} is-filled{% endif %}"></span>
-                  {% endfor %}
-                </div>
-              </div>
-              {% endif %}
+            {% endif %}
+            {% if row.player_card.metrics %}
+            <div class="metrics-row">
+              {% for cell in row.player_card.metrics %}
+              <div class="metric-cell"><span>{{ cell.label }}</span><strong>{{ cell.value }}</strong></div>
+              {% endfor %}
             </div>
-            {% elif row.card_kind == "player" and row.player_card %}
-            <div class="chat-card is-player">
-              <div class="card-accent-bar"></div>
-              <div class="card-eyebrow">玩家名片</div>
-              <div class="card-msg-title">{{ row.player_card.title }}</div>
-              {% if row.player_card.tags %}
-              <div class="card-tags">
-                {% for tag in row.player_card.tags %}
-                <span class="tag">{{ tag }}</span>
-                {% endfor %}
-              </div>
-              {% endif %}
-              {% if row.player_card.metrics %}
-              <div class="metrics-row">
-                {% for cell in row.player_card.metrics %}
-                <div class="metric-cell"><span>{{ cell.label }}</span><strong>{{ cell.value }}</strong></div>
-                {% endfor %}
-              </div>
-              {% endif %}
-              {% if row.player_card.roles %}
-              <div class="card-roles">
-                {% for chip in row.player_card.roles %}
-                <span class="role-pill">{% if chip.uri %}<span class="role-ico"><img src="{{ chip.uri }}" alt=""></span>{% endif %}<span>{{ chip.label }}</span></span>
-                {% endfor %}
-              </div>
-              {% endif %}
-            </div>
-            {% elif row.card_kind == "clan" and row.clan_card %}
-            <div class="chat-card is-clan">
-              <div class="card-accent-bar"></div>
-              <div class="card-eyebrow">战队招募</div>
-              <div class="card-msg-title">{{ row.clan_card.clan_name }}</div>
-              {% if row.clan_card.clan_id %}
-              <div class="card-tags"><span class="tag">战队 ID {{ row.clan_card.clan_id }}</span></div>
-              {% endif %}
-            </div>
-            {% else %}
-            <div class="msg-bubble">
-              {% for part in row.text_parts %}
-                {% if part.kind == "emote" %}
-                <span class="emote-box"><img src="{{ part.uri }}" alt=""></span>
-                {% elif part.kind == "emote_fallback" %}
-                <span class="emote-fallback">{{ part.text }}</span>
-                {% else %}
-                <span>{{ part.text }}</span>
-                {% endif %}
+            {% endif %}
+            {% if row.player_card.roles %}
+            <div class="card-roles">
+              {% for chip in row.player_card.roles %}
+              <span class="role-pill">{% if chip.uri %}<span class="role-ico"><img src="{{ chip.uri }}" alt=""></span>{% endif %}<span>{{ chip.label }}</span></span>
               {% endfor %}
             </div>
             {% endif %}
           </div>
+          {% elif row.card_kind == "clan" and row.clan_card %}
+          <div class="chat-card is-clan">
+            <div class="card-accent-bar"></div>
+            <div class="card-eyebrow">战队招募</div>
+            <div class="card-msg-title">{{ row.clan_card.clan_name }}</div>
+            {% if row.clan_card.clan_id %}
+            <div class="card-tags"><span class="tag">战队 ID {{ row.clan_card.clan_id }}</span></div>
+            {% endif %}
+          </div>
+          {% else %}
+          <div class="msg-bubble">
+            {% for part in row.text_parts %}
+              {% if part.kind == "emote" %}
+              <span class="emote-box"><img src="{{ part.uri }}" alt=""></span>
+              {% elif part.kind == "emote_fallback" %}
+              <span class="emote-fallback">{{ part.text }}</span>
+              {% else %}
+              <span>{{ part.text }}</span>
+              {% endif %}
+            {% endfor %}
+          </div>
+          {% endif %}
         </div>
-        {% endfor %}
-      {% else %}
-        <div class="empty-box">暂无世界频道动态</div>
-      {% endif %}
-    </div>
+      </div>
+      {% endfor %}
+    {% else %}
+      <div class="empty-box">暂无世界频道动态</div>
+    {% endif %}
   </div>
-  <div class="footer">{{ data.footer_text }}</div>
 </div>
-</body>
-</html>
+{% endblock %}

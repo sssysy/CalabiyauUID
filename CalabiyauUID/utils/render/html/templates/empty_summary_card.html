@@ -1,65 +1,48 @@
-<!DOCTYPE html>
-<html lang="zh-CN">
-<head>
-<meta charset="utf-8">
-<title>战绩总览</title>
-<style>
-* { box-sizing: border-box; margin: 0; padding: 0; }
-body {
-  width: 100%;
-  min-height: 1px;
-  background: #1e293b;
-  color: #0f172a;
-  font-family: "MiSans", "Microsoft YaHei", sans-serif;
-  font-size: 15px;
-}
-.wrap {
-  width: 100%;
-  padding: 20px;
-  background-color: #1e293b;
-  {% if data.bg_uri %}
-  background-image: url("{{ data.bg_uri }}");
-  background-size: cover;
-  background-position: center;
-  background-repeat: no-repeat;
-  {% endif %}
-}
-.empty-card {
-  width: 100%;
-  padding: 36px 28px;
-  border-radius: 14px;
-  background: rgba(255, 255, 255, .52);
-  backdrop-filter: blur(18px);
+{% extends "_base_game_ui.html" %}
+{% block title %}战绩总览{% endblock %}
+{% block topbar_brand %}战绩总览{% endblock %}
+{% block topbar_tab %}数据状态{% endblock %}
+{% block extra_css %}
+.empty-stage {
+  padding: 46px 32px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
   text-align: center;
+  gap: 12px;
 }
 .empty-title {
   font-size: 22px;
   font-weight: 700;
-  color: #0f172a;
+  color: #ffffff;
+  letter-spacing: 0.4px;
+}
+.empty-divider {
+  width: 48px;
+  height: 2px;
+  background: #be2e3b;
 }
 .empty-text {
-  margin-top: 12px;
+  max-width: 780px;
   font-size: 15px;
-  line-height: 1.6;
-  color: #1e293b;
+  line-height: 1.65;
+  color: #dbe3ee;
   white-space: pre-wrap;
 }
-.footer {
-  margin-top: 14px;
-  text-align: center;
-  color: rgba(241, 245, 249, .92);
-  text-shadow: 0 1px 4px rgba(0, 0, 0, .68);
-  font-size: 11px;
-}
-</style>
-</head>
-<body>
-<div class="wrap">
-  <div class="empty-card">
+{% endblock %}
+{% block content %}
+<div class="panel">
+  <div class="panel-head">
+    <div class="panel-head-left">
+      <span class="panel-accent"></span>
+      <span class="panel-title">战绩提示</span>
+    </div>
+  </div>
+  <div class="empty-stage">
     <div class="empty-title">还没有战绩数据</div>
+    <div class="empty-divider"></div>
     <div class="empty-text">{{ data.message }}</div>
   </div>
-  <div class="footer">{{ data.footer_text }}</div>
 </div>
-</body>
-</html>
+{% endblock %}

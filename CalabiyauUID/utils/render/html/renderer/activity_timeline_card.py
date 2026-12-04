@@ -181,4 +181,4 @@ async def render_activity_timeline_card(
 ) -> bytes:
     """将进行中活动时间轴渲染为 PNG 图片字节。"""
     context = build_activity_timeline_context(activities, image_uris, banner_bg_uri, now)
-    return await render_card("activity_timeline_card.html", context)
+    return await render_card("activity_timeline_card.html", context, width=1000)

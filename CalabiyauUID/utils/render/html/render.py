@@ -10,7 +10,7 @@ from gsuid_core.utils.html_render import render_html_to_bytes
 
 from ...helper.assets import load_card_bg_data_uri
 
-CARD_WIDTH = 1000
+CARD_WIDTH = 1200
 CARD_DPI = 192
 CARD_FOOTER_TEXT = "Create by GsCore & Power by sssysy/CalabiyauUID & Data by 白泉幽奈"
 
