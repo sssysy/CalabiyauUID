@@ -6,7 +6,7 @@ from typing import Any
 
 from pydantic import Field, field_validator, model_validator
 
-from .base import OptInt, ZeroInt, EmptyStr, FalseBool, ZeroFloat, DakanuModel, parse_tolerant_list
+from .base import OptInt, ZeroInt, EmptyStr, FalseBool, ZeroFloat, DakanuModel, ZeroRoundInt, parse_tolerant_list
 from .match import DakanuMatch
 
 
@@ -26,11 +26,28 @@ class DakanuPlayerTag(DakanuModel):
     description: EmptyStr = ""
 
 
+class DakanuPlayerMark(DakanuModel):
+    playerId: EmptyStr = ""
+    platform: EmptyStr = ""
+    label: EmptyStr = ""
+    url: EmptyStr = ""
+    note: EmptyStr = ""
+    updatedAt: OptInt = None
+
+
+class DakanuCheatMark(DakanuModel):
+    status: EmptyStr = ""
+    note: EmptyStr = ""
+    updatedAt: OptInt = None
+
+
 class DakanuPlayer(DakanuModel):
     id: str
     nickname: str
     clanId: EmptyStr = ""
     previousNames: list[str] = Field(default_factory=list)
+    mark: DakanuPlayerMark | None = None
+    cheatMark: DakanuCheatMark | None = None
     level: ZeroInt = 0
     exp: ZeroInt = 0
     laud: ZeroInt = 0
@@ -60,13 +77,32 @@ class DakanuPlayerSuggestion(DakanuModel):
         return value
 
 
+class DakanuPresenceBattle(DakanuModel):
+    mode: EmptyStr = ""
+    playMode: EmptyStr = ""
+    scores: EmptyStr = ""
+    progress: OptInt = None
+    startedAt: OptInt = None
+    stale: FalseBool = False
+
+
+class DakanuPresenceLive(DakanuModel):
+    status: EmptyStr = ""
+    roomStatus: EmptyStr = ""
+    battle: DakanuPresenceBattle | None = None
+
+
 class DakanuPresence(DakanuModel):
     state: EmptyStr = ""
     onlineStatus: int | str | None = None
     lastOnlineAt: OptInt = None
     lastActiveAt: OptInt = None
     statusText: str | None = None
+    live: DakanuPresenceLive | None = None
     regionLabel: str | None = None
+    privilegeType: OptInt = None
+    privilegeUntil: OptInt = None
+    rankedStatsAt: OptInt = None
     leisureScore: OptInt = None
     leisureSegment: OptInt = None
     stars: OptInt = None
@@ -93,22 +129,29 @@ class DakanuRank(DakanuModel):
 class DakanuSummary(DakanuModel):
     rounds: int
     wins: int
+    draws: ZeroInt = 0
     losses: int
     winRate: ZeroFloat = 0.0
-    kills: ZeroInt = 0
-    assists: ZeroInt = 0
-    deaths: ZeroInt = 0
+    kills: ZeroRoundInt = 0
+    assists: ZeroRoundInt = 0
+    deaths: ZeroRoundInt = 0
     kd: ZeroFloat = 0.0
     kda: ZeroFloat = 0.0
-    damage: ZeroInt = 0
+    damage: ZeroRoundInt = 0
     avgDamage: ZeroFloat = 0.0
     roundAveDamage: ZeroFloat = 0.0
     avgKill: ZeroFloat = 0.0
     avgAssist: ZeroFloat = 0.0
     avgDeath: ZeroFloat = 0.0
-    mvpCount: ZeroInt = 0
+    mvpCount: ZeroRoundInt = 0
     mvpRate: ZeroFloat = 0.0
     headshotRate: ZeroFloat = 0.0
+    hasAssistData: bool = True
+
+    @field_validator("hasAssistData", mode="before")
+    @classmethod
+    def _default_has_assist(cls, value: Any) -> bool:
+        return value is not False
 
 
 class DakanuMode(DakanuModel):
@@ -116,6 +159,8 @@ class DakanuMode(DakanuModel):
     label: str
     rounds: int
     wins: int
+    draws: ZeroInt = 0
+    losses: OptInt = None
     winRate: ZeroFloat = 0.0
     kd: ZeroFloat = 0.0
     kills: int | None = None
@@ -137,15 +182,61 @@ class DakanuRole(DakanuModel):
     roleId: int
     name: str
     count: int
+    rounds: OptInt = None
     wins: int
+    draws: ZeroInt = 0
+    losses: OptInt = None
     winRate: ZeroFloat = 0.0
     kills: ZeroInt = 0
     deaths: ZeroInt = 0
+    assists: OptInt = None
     kd: ZeroFloat = 0.0
     damage: ZeroInt = 0
     avgDamage: ZeroFloat = 0.0
     maxKill: ZeroInt = 0
     maxDamage: ZeroInt = 0
+
+
+class DakanuRoleScopes(DakanuModel):
+    all: list[DakanuRole] = Field(default_factory=list)
+    ranked: list[DakanuRole] = Field(default_factory=list)
+    infection: list[DakanuRole] = Field(default_factory=list)
+
+    @model_validator(mode="before")
+    @classmethod
+    def _normalize(cls, data: Any) -> Any:
+        if not isinstance(data, dict):
+            return {}
+        return {
+            "all": parse_tolerant_list(DakanuRole, data.get("all")),
+            "ranked": parse_tolerant_list(DakanuRole, data.get("ranked")),
+            "infection": parse_tolerant_list(DakanuRole, data.get("infection")),
+        }
+
+
+class DakanuCareerCollect(DakanuModel):
+    roleOwn: OptInt = None
+    roleMax: OptInt = None
+    skinOwn: OptInt = None
+    skinMax: OptInt = None
+    weaponOwn: OptInt = None
+    weaponMax: OptInt = None
+    weaponSkinOwn: OptInt = None
+    weaponSkinMax: OptInt = None
+    skinList: list[int] = Field(default_factory=list)
+
+    @field_validator("skinList", mode="before")
+    @classmethod
+    def _filter_skin_list(cls, value: Any) -> list[int]:
+        if not isinstance(value, list):
+            return []
+        return [item for item in value if isinstance(item, int) and not isinstance(item, bool)]
+
+
+class DakanuCareerRoleModule(DakanuModel):
+    roleId: OptInt = None
+    roleSkinId: OptInt = None
+    weaponSkinId: OptInt = None
 
 
 class DakanuMeta(DakanuModel):
@@ -200,6 +291,9 @@ class DakanuProfile(DakanuModel):
     teamUps: list[DakanuTeamUp] = Field(default_factory=list)
     rivals: list[DakanuRival] = Field(default_factory=list)
     meta: DakanuMeta
+    roleScopes: DakanuRoleScopes | None = None
+    careerCollect: DakanuCareerCollect | None = None
+    careerRoleModule: DakanuCareerRoleModule | None = None
 
 
 class DakanuFavoriteMode(DakanuModel):
@@ -282,8 +376,33 @@ class DakanuPlayerSeason(DakanuModel):
         copied["roles"] = parse_tolerant_list(DakanuRole, copied.get("roles"))
         raw_leisure = copied.get("leisure")
         if isinstance(raw_leisure, dict):
+            normalized_leisure = dict(raw_leisure)
+            # 历史赛季接口将挑战赛段位字段改名为 currentRank/currentScore/currentStar
+            if normalized_leisure.get("segment") is None:
+                cur_rank = normalized_leisure.get("currentRank")
+                top_rank = normalized_leisure.get("topRank")
+                if isinstance(cur_rank, int) and not isinstance(cur_rank, bool) and cur_rank > 0:
+                    normalized_leisure["segment"] = cur_rank
+                elif isinstance(top_rank, int) and not isinstance(top_rank, bool) and top_rank > 0:
+                    normalized_leisure["segment"] = top_rank
+            if normalized_leisure.get("score") is None:
+                cur_score = normalized_leisure.get("currentScore")
+                top_score = normalized_leisure.get("topScore")
+                if isinstance(cur_score, int) and not isinstance(cur_score, bool) and cur_score > 0:
+                    normalized_leisure["score"] = cur_score
+                elif isinstance(top_score, int) and not isinstance(top_score, bool) and top_score > 0:
+                    normalized_leisure["score"] = top_score
+            if normalized_leisure.get("star") is None:
+                cur_star = normalized_leisure.get("currentStar")
+                top_star = normalized_leisure.get("topStar")
+                if isinstance(cur_star, int) and not isinstance(cur_star, bool) and cur_star >= 0:
+                    normalized_leisure["star"] = cur_star
+                elif isinstance(top_star, int) and not isinstance(top_star, bool) and top_star >= 0:
+                    normalized_leisure["star"] = top_star
             leisure_fields = ("score", "segment", "star", "starScore", "battles", "wins", "winRate", "mvpCount")
-            if not any(raw_leisure.get(key) is not None for key in leisure_fields):
+            if any(normalized_leisure.get(key) is not None for key in leisure_fields):
+                copied["leisure"] = normalized_leisure
+            else:
                 copied["leisure"] = None
         else:
             copied["leisure"] = None

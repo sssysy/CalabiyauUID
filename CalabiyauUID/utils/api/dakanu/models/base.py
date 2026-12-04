@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 from typing import Any, TypeVar, Annotated
 
 from pydantic import BaseModel, ConfigDict, BeforeValidator, ValidationError
@@ -15,6 +16,18 @@ class DakanuModel(BaseModel):
 
 def _none_to_zero_int(value: Any) -> Any:
     return 0 if value is None else value
+
+
+def _round_to_zero_int(value: Any) -> Any:
+    if value is None:
+        return 0
+    if isinstance(value, bool):
+        return value
+    if isinstance(value, int):
+        return value
+    if isinstance(value, float) and math.isfinite(value):
+        return round(value)
+    return value
 
 
 def _none_to_zero_float(value: Any) -> Any:
@@ -84,6 +97,7 @@ def parse_tolerant_list(model_cls: type[ItemT], raw: Any) -> list[ItemT]:
 
 
 ZeroInt = Annotated[int, BeforeValidator(_none_to_zero_int)]
+ZeroRoundInt = Annotated[int, BeforeValidator(_round_to_zero_int)]
 ZeroFloat = Annotated[float, BeforeValidator(_none_to_zero_float)]
 EmptyStr = Annotated[str, BeforeValidator(_none_to_empty_str)]
 FalseBool = Annotated[bool, BeforeValidator(_none_to_false)]

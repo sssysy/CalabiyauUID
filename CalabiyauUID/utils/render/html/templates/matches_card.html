@@ -505,10 +505,17 @@ body {
               {% endif %}
             </div>
             <div class="kda-body">
+              {% if match.is_infection and match.infection_primary %}
+              <span class="kda-ratio">{{ match.infection_primary }}</span>
+              {% if match.infection_secondary %}
+              <span class="kda-extra">{{ match.infection_secondary }}</span>
+              {% endif %}
+              {% else %}
               <span class="kda-line"><b>{{ match.kills }}</b><i>/</i><b class="death">{{ match.deaths }}</b><i>/</i><b>{{ match.assists }}</b></span>
               <span class="kda-ratio">{{ match.kda_ratio }} : 1 KDA</span>
               {% if match.participation %}
               <span class="kda-extra">{{ match.participation }}</span>
+              {% endif %}
               {% endif %}
             </div>
           </div>
@@ -522,7 +529,7 @@ body {
               <span class="score-op">{{ match.opponent_score }}</span>
               {% endif %}
             </div>
-            <span class="score-label">得分</span>
+            <span class="score-label">{{ match.score_label }}</span>
             {% if match.delta_text %}
             <span class="delta {{ match.delta_class }}">{{ match.delta_text }}</span>
             {% endif %}

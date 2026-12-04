@@ -29,7 +29,7 @@ from ..utils.helper.ai_bridge import emit_ai_text, format_player_snapshot_summar
 from ..utils.api.dakanu.assets import role_image_url, medal_image_url, avatar_image_url
 from ..utils.api.dakanu.client import DakanuError
 from ..utils.helper.player_data import PlayerSnapshot
-from ..utils.api.dakanu.requests import fetch_player_season
+from ..utils.api.dakanu.requests import fetch_baseline, fetch_player_season, fetch_ranking_floor
 from ..utils.database.model_bind import get_main_uid
 from ..utils.helper.player_resolve import resolve_player_input
 from ..utils.helper.recent_matches import MatchView, load_recent_match_views
@@ -40,6 +40,7 @@ from ..utils.render.html.renderer.summary_card import (
     tier_display,
     extract_medal_ids,
     render_summary_card,
+    select_summary_roles,
     challenge_tier_display,
     resolve_challenge_tier,
     collect_summary_tier_indices,
@@ -156,7 +157,7 @@ async def render_snapshot_card(
         raise DakanuError("玩家图片读取失败，请稍后再试。")
 
     role_ids: list[int] = []
-    for role in profile.roles[:5]:
+    for role in select_summary_roles(profile, is_season_view=is_season_view)[:5]:
         if role.roleId not in role_ids:
             role_ids.append(role.roleId)
     recent_match_views: list[MatchView] = []
@@ -225,6 +226,9 @@ async def render_snapshot_card(
             uri = await read_image_data_uri(path)
         return slug, uri
 
+    baseline_task = asyncio.create_task(fetch_baseline())
+    floor_task = None if is_season_view else asyncio.create_task(fetch_ranking_floor())
+
     role_pairs, avatar_pairs, map_pairs = await asyncio.gather(
         asyncio.gather(*(_load_role(role_id) for role_id in role_ids)),
         asyncio.gather(*(_load_avatar(rel_avatar_id) for rel_avatar_id in rel_avatar_ids)),
@@ -232,12 +236,19 @@ async def render_snapshot_card(
     )
     medal_ids = extract_medal_ids(profile.player)
     medal_pairs = await asyncio.gather(*(_load_medal(medal_id) for medal_id in medal_ids))
+    baseline = await baseline_task
+    ranking_floor = await floor_task if floor_task is not None else None
+    singularity_floor_score = ranking_floor.current.score if ranking_floor is not None else None
     role_images: dict[int, str] = {role_id: uri for role_id, uri in role_pairs if uri}
     avatar_images: dict[int, str] = {rel_avatar_id: uri for rel_avatar_id, uri in avatar_pairs if uri}
     map_images: dict[str, str] = {slug: uri for slug, uri in map_pairs if uri}
     medal_images: dict[int, str] = {medal_id: uri for medal_id, uri in medal_pairs if uri}
 
-    tier_indices = collect_summary_tier_indices(profile, is_season_view=is_season_view)
+    tier_indices = collect_summary_tier_indices(
+        profile,
+        is_season_view=is_season_view,
+        singularity_floor_score=singularity_floor_score,
+    )
 
     async def _load_tier(idx: int) -> tuple[int, str]:
         return idx, await read_image_data_uri(local_tier_image(idx))
@@ -280,6 +291,8 @@ async def render_snapshot_card(
         medal_images=medal_images,
         recent_match_views=tuple(recent_match_views),
         is_season_view=is_season_view,
+        baseline=baseline,
+        singularity_floor_score=singularity_floor_score,
     )
     return await render_summary_card(profile, assets)
 

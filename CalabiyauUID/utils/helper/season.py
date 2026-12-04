@@ -185,6 +185,7 @@ def build_season_profile(profile: DakanuProfile, season: DakanuPlayerSeason) -> 
             "summary": season.summary,
             "modes": season.modes,
             "roles": season.roles,
+            "roleScopes": None,
             "matches": [],
             "historyMatches": [],
             "teamUps": [],

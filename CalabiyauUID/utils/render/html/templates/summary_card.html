@@ -200,6 +200,35 @@ body {
   gap: 4px;
   min-width: 0;
 }
+.profile-name-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+.platform-logo {
+  width: 22px;
+  height: 22px;
+  flex: none;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.platform-logo svg {
+  display: block;
+  width: 15px;
+  height: 15px;
+}
+.platform-chip {
+  flex: none;
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 16px;
+  padding: 1px 5px;
+  border-radius: 3px;
+  white-space: nowrap;
+}
 .profile-name-plain {
   font-size: 20px;
   font-weight: 700;
@@ -208,6 +237,7 @@ body {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  min-width: 0;
 }
 .profile-uid-plain {
   font-size: 12.5px;
@@ -229,6 +259,32 @@ body {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+.profile-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 2px;
+}
+.profile-tag {
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 15px;
+  padding: 1px 6px;
+  border-radius: 3px;
+  white-space: nowrap;
+}
+.profile-tag.is-danger {
+  background: rgba(220, 38, 38, 0.30);
+  color: #fca5a5;
+}
+.profile-tag.is-warning {
+  background: rgba(245, 158, 11, 0.24);
+  color: #fcd34d;
+}
+.profile-tag.is-info {
+  background: rgba(59, 130, 246, 0.26);
+  color: #93c5fd;
 }
 .profile-mid-col {
   flex: 1;
@@ -272,6 +328,12 @@ body {
 .presence-dot.is-online {
   background: #22c55e;
   box-shadow: 0 0 6px rgba(34, 197, 94, 0.70);
+}
+.presence-ago {
+  font-size: 11px;
+  color: #94a3b8;
+  font-weight: 400;
+  margin-left: 2px;
 }
 .profile-right-col {
   width: 162px;
@@ -589,6 +651,159 @@ body {
 .detail-val.is-gold { color: #f0c63d; }
 .detail-val.is-blue { color: #7cc0ff; }
 .detail-lbl { margin-top: 2px; font-size: 11px; color: #b5c0cf; }
+.col-radar {
+  width: 450px;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+}
+.col-radar.is-full {
+  width: 100%;
+  flex: 1;
+}
+.col-radar-side {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.radar-body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 16px 14px;
+  flex: 1;
+}
+.radar-chart-box {
+  width: 380px;
+  height: 256px;
+  flex: none;
+}
+.radar-chart-box svg {
+  display: block;
+  width: 380px;
+  height: 256px;
+}
+.radar-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px 16px;
+  font-size: 11.5px;
+  color: #dbe3ee;
+  padding: 0 8px;
+}
+.radar-legend-item {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+.radar-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex: none;
+}
+.collect-donuts {
+  display: flex;
+  padding: 12px 16px 14px;
+  flex: 1;
+  align-items: center;
+}
+.collect-donut-card {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  padding: 6px 20px;
+  border-left: 1px solid rgba(255, 255, 255, 0.14);
+}
+.collect-donut-card:first-child {
+  border-left: 0;
+}
+.collect-donut-box {
+  position: relative;
+  width: 82px;
+  height: 82px;
+  flex: none;
+}
+.collect-donut-box svg {
+  display: block;
+  width: 82px;
+  height: 82px;
+}
+.collect-donut-pct {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 82px;
+  height: 82px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 700;
+  color: #ffffff;
+  font-family: "Mono", Consolas, monospace;
+}
+.collect-donut-meta {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.collect-donut-lbl {
+  font-size: 14px;
+  font-weight: 700;
+  color: #e2e8f0;
+}
+.collect-donut-nums {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  font-family: "Mono", Consolas, monospace;
+}
+.collect-donut-own {
+  font-size: 22px;
+  font-weight: 700;
+  color: #ffffff;
+  line-height: 1.1;
+}
+.collect-donut-own.is-muted {
+  font-size: 15px;
+  color: #94a3b8;
+  font-weight: 500;
+  font-family: "MiSans", "Microsoft YaHei", sans-serif;
+}
+.collect-donut-max {
+  font-size: 13px;
+  color: #9fb0c5;
+}
+.rm-score-sub {
+  font-size: 10px;
+  color: #cbd5e1;
+  font-weight: 600;
+}
+.rm-inf-line {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #f8fafc;
+  font-family: "Mono", Consolas, monospace;
+  line-height: 1.3;
+}
+.rm-inf-sub {
+  font-size: 10.5px;
+  color: #cbd5e1;
+  font-family: "Mono", Consolas, monospace;
+}
 .split-row { display: flex; gap: 16px; align-items: stretch; width: 100%; }
 .col-recent { width: 450px; flex: none; display: flex; flex-direction: column; }
 .col-trend { flex: 1; min-width: 0; display: flex; flex-direction: column; }
@@ -597,9 +812,8 @@ body {
   display: flex;
   align-items: center;
   gap: 16px;
-  padding: 10px 12px;
-  background: rgba(24, 28, 35, 0.48);
-  border-left: 3px solid #be2e3b;
+  padding: 2px 2px 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.10);
 }
 .donut-box { position: relative; width: 72px; height: 72px; flex: none; }
 .donut-box svg { display: block; width: 72px; height: 72px; }
@@ -702,25 +916,9 @@ body {
 .m-col { flex: 0.9; text-align: right; }
 .m-col.is-gold { color: #f0c63d; font-weight: 700; }
 .m-col.is-blue { color: #7cc0ff; font-weight: 700; }
-.hours-body { padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 10px; flex: 1; justify-content: center; }
-.hours-group-label { font-size: 11px; color: #cbd5e1; margin-bottom: 5px; }
-.hours-cells { display: flex; gap: 3px; }
-.hour-cell {
-  flex: 1;
-  height: 26px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 10px;
-  font-family: "Mono", Consolas, monospace;
-  background: rgba(20, 24, 30, 0.52);
-  color: #94a3b8;
-  border: 1px solid rgba(255, 255, 255, 0.06);
-}
-.hour-cell.lvl-1 { background: rgba(240, 198, 61, 0.22); color: #f8e396; }
-.hour-cell.lvl-2 { background: rgba(240, 198, 61, 0.45); color: #ffffff; font-weight: 600; }
-.hour-cell.lvl-3 { background: rgba(240, 198, 61, 0.72); color: #1a1d22; font-weight: 700; }
-.hour-cell.lvl-4 { background: #f0c63d; color: #1a1d22; font-weight: 700; }
+.hours-body { padding: 10px 14px 10px; display: flex; align-items: center; justify-content: center; flex: 1; }
+.hours-chart-box { width: 100%; }
+.hours-chart-box svg { display: block; width: 100%; height: auto; }
 .col-matches { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .col-social { width: 364px; flex: none; display: flex; flex-direction: column; }
 .col-social.is-full { width: 100%; }
@@ -828,10 +1026,30 @@ body {
               {% if data.avatar_frame %}<div class="avatar-frame"><img src="{{ data.avatar_frame }}" alt=""></div>{% endif %}
             </div>
             <div class="profile-id-col">
-              <div class="profile-name-plain">{{ data.nickname }}</div>
+              <div class="profile-name-row">
+                {% if data.platform_mark %}
+                  {% if data.platform_mark.svg_path %}
+                  <span class="platform-logo" style="background: {{ data.platform_mark.bg_color }};">
+                    <svg viewBox="0 0 24 24" width="15" height="15">
+                      <path d="{{ data.platform_mark.svg_path }}" fill="{{ data.platform_mark.color }}" />
+                    </svg>
+                  </span>
+                  {% else %}
+                  <span class="platform-chip" style="background: {{ data.platform_mark.bg_color }}; color: {{ data.platform_mark.color }};">{{ data.platform_mark.short_label }}</span>
+                  {% endif %}
+                {% endif %}
+                <div class="profile-name-plain">{{ data.nickname }}</div>
+              </div>
               <div class="profile-uid-plain">ID: {{ data.uid }}</div>
               <div class="profile-lv-plain">Lv.{{ data.level }}</div>
               {% if data.clan_name %}<div class="profile-clan-plain">战队 {{ data.clan_name }}</div>{% endif %}
+              {% if data.player_tags %}
+              <div class="profile-tags">
+                {% for tag in data.player_tags %}
+                <span class="profile-tag is-{{ tag.tone }}">{{ tag.label }}</span>
+                {% endfor %}
+              </div>
+              {% endif %}
             </div>
             <div class="profile-mid-col">
               <div class="profile-kv">
@@ -843,6 +1061,7 @@ body {
                 <span class="profile-kv-v">
                   <span class="presence-dot {% if data.presence_online %}is-online{% endif %}"></span>
                   <span>{{ data.presence_text }}</span>
+                  {% if data.presence_sub %}<span class="presence-ago">{{ data.presence_sub }}</span>{% endif %}
                 </span>
               </div>
               <div class="profile-kv">
@@ -988,6 +1207,16 @@ body {
                 <div class="roles-label-col">出场场次</div>
                 {% for role in data.roles %}<div class="roles-cell roles-metric-val">{{ role.count }}</div>{% endfor %}
               </div>
+              {% if data.roles_has_kda %}
+              <div class="roles-metric-row is-alt">
+                <div class="roles-label-col">K/D · KDA</div>
+                {% for role in data.roles %}<div class="roles-cell roles-metric-val">{{ role.kd }}{% if role.kda %} / {{ role.kda }}{% endif %}</div>{% endfor %}
+              </div>
+              <div class="roles-metric-row">
+                <div class="roles-label-col">均伤 · 最高击杀</div>
+                {% for role in data.roles %}<div class="roles-cell roles-metric-val">{{ role.avg_damage }} / {{ role.max_kill }}</div>{% endfor %}
+              </div>
+              {% else %}
               <div class="roles-metric-row is-alt">
                 <div class="roles-label-col">K/D · 均伤</div>
                 {% for role in data.roles %}<div class="roles-cell roles-metric-val">{{ role.kd }} / {{ role.avg_damage }}</div>{% endfor %}
@@ -996,6 +1225,7 @@ body {
                 <div class="roles-label-col">最高击杀数</div>
                 {% for role in data.roles %}<div class="roles-cell roles-metric-val">{{ role.max_kill }}</div>{% endfor %}
               </div>
+              {% endif %}
             </div>
             {% else %}
             <div class="empty-box">暂无角色使用数据</div>
@@ -1034,7 +1264,7 @@ body {
             <span class="panel-accent"></span>
             <span class="panel-title">{% if data.is_season_view %}赛季战斗数据{% else %}战斗数据{% endif %}</span>
           </div>
-          <span class="panel-note">全部 <b>{{ data.rounds }}</b> 场（{{ data.wins }} 胜 / {{ data.losses }} 负）</span>
+          <span class="panel-note">全部 <b>{{ data.rounds }}</b> 场（{{ data.wins }} 胜 / {{ data.losses }} 负{% if data.draws > 0 %} / {{ data.draws }} 平{% endif %}）</span>
         </div>
         <div class="combat-stage">
           <div class="combat-lines-svg">
@@ -1058,14 +1288,19 @@ body {
               <div class="combat-row is-left">
                 <div class="combat-text">
                   <div class="combat-val is-gold">{{ data.win_rate_text }}</div>
-                  <div class="combat-lbl">总胜率（{{ data.wins }} 胜 / {{ data.losses }} 负）</div>
+                  <div class="combat-lbl">总胜率（{{ data.wins }} 胜 / {{ data.losses }} 负{% if data.draws > 0 %} / {{ data.draws }} 平{% endif %}）</div>
                 </div>
                 <div class="combat-diamond-icon">{% if data.ui_combat_winrate %}<img src="{{ data.ui_combat_winrate }}" alt="">{% endif %}</div>
               </div>
               <div class="combat-row is-left">
                 <div class="combat-text">
+                  {% if data.has_assist_data %}
                   <div class="combat-val">{{ data.kills }} <small>/ {{ data.deaths }} / {{ data.assists }}</small></div>
                   <div class="combat-lbl">总击败 / 死亡 / 助攻</div>
+                  {% else %}
+                  <div class="combat-val">{{ data.kills }} <small>/ {{ data.deaths }}</small></div>
+                  <div class="combat-lbl">总击败 / 死亡</div>
+                  {% endif %}
                 </div>
                 <div class="combat-diamond-icon">{% if data.ui_combat_kills %}<img src="{{ data.ui_combat_kills }}" alt="">{% endif %}</div>
               </div>
@@ -1095,8 +1330,13 @@ body {
               <div class="combat-row is-right">
                 <div class="combat-diamond-icon">{% if data.ui_combat_kd %}<img src="{{ data.ui_combat_kd }}" alt="">{% endif %}</div>
                 <div class="combat-text">
+                  {% if data.has_assist_data %}
                   <div class="combat-val">{{ data.kd_text }} <small>/ KDA {{ data.kda_text }}</small></div>
                   <div class="combat-lbl">K/D · KDA</div>
+                  {% else %}
+                  <div class="combat-val">{{ data.kd_text }}</div>
+                  <div class="combat-lbl">K/D</div>
+                  {% endif %}
                 </div>
               </div>
               <div class="combat-row is-right">
@@ -1129,6 +1369,124 @@ body {
           </div>
         </div>
       </div>
+
+      {% set has_radar_side = (not data.is_season_view) or data.collection %}
+      {% if data.radar or has_radar_side %}
+      <div class="split-row">
+        {% if data.radar %}
+        <div class="col-radar{% if not has_radar_side %} is-full{% endif %}">
+          <div class="panel" style="flex: 1;">
+            <div class="panel-head">
+              <div class="panel-head-left">
+                <span class="panel-accent"></span>
+                <span class="panel-title">数据对比</span>
+              </div>
+            </div>
+            <div class="radar-body">
+              <div class="radar-chart-box">
+                <svg viewBox="0 0 380 256" width="380" height="256">
+                  {% for poly in data.radar.grid_polygons %}
+                  <polygon points="{{ poly }}" fill="none" stroke="rgba(255,255,255,0.14)" stroke-width="1" />
+                  {% endfor %}
+                  {% for spoke in data.radar.spokes %}
+                  <line x1="190.0" y1="130.0" x2="{{ spoke.x }}" y2="{{ spoke.y }}" stroke="rgba(255,255,255,0.12)" stroke-width="1" />
+                  {% endfor %}
+                  {% for series in data.radar.baseline_series %}
+                  <polygon points="{{ series.points }}" fill="{{ series.fill }}" stroke="{{ series.color }}" stroke-width="{{ series.stroke_width }}" stroke-dasharray="{{ series.dasharray }}" />
+                  {% endfor %}
+                  <polygon points="{{ data.radar.player_points }}" fill="rgba(240,198,61,0.22)" stroke="#f0c63d" stroke-width="2.2" />
+                  {% for dot in data.radar.player_dots %}
+                  <circle cx="{{ dot.x }}" cy="{{ dot.y }}" r="3.4" fill="#1e242d" stroke="#f0c63d" stroke-width="1.8" />
+                  {% endfor %}
+                  {% for lbl in data.radar.labels %}
+                  <text x="{{ lbl.x }}" y="{{ lbl.y }}" text-anchor="{{ lbl.anchor }}" font-size="11.5" font-weight="600" fill="#dbe3ee">{{ lbl.label }}</text>
+                  {% endfor %}
+                </svg>
+              </div>
+              <div class="radar-legend">
+                <span class="radar-legend-item"><span class="radar-dot" style="background: #f0c63d;"></span><span>玩家本人</span></span>
+                {% for series in data.radar.baseline_series %}
+                <span class="radar-legend-item"><span class="radar-dot" style="background: {{ series.color }};"></span><span>{{ series.label }}</span></span>
+                {% endfor %}
+              </div>
+            </div>
+          </div>
+        </div>
+        {% endif %}
+
+        {% if has_radar_side %}
+        <div class="col-radar-side">
+          {% if not data.is_season_view %}
+          <div class="panel">
+            <div class="panel-head">
+              <div class="panel-head-left">
+                <span class="panel-accent"></span>
+                <span class="panel-title">活跃时段</span>
+              </div>
+              <span class="panel-note">{% if data.activity_hours and data.activity_hours.has_data %}近 {{ data.activity_hours.sample_count }} 场 · 峰值 <b>{{ data.activity_hours.peak_text }}</b>{% else %}暂无样本{% endif %}</span>
+            </div>
+            {% if data.activity_hours and data.activity_hours.has_data %}
+            <div class="hours-body">
+              <div class="hours-chart-box">
+                <svg viewBox="0 0 {{ data.activity_hours.chart_width }} {{ data.activity_hours.chart_height }}" width="{{ data.activity_hours.chart_width }}" height="{{ data.activity_hours.chart_height }}">
+                  {% for line in data.activity_hours.grid_lines %}
+                  <line x1="{{ data.activity_hours.pad_left }}" y1="{{ line.y }}" x2="{{ data.activity_hours.plot_right }}" y2="{{ line.y }}" stroke="rgba(255,255,255,0.10)" stroke-width="1" />
+                  <text x="26.0" y="{{ line.label_y }}" text-anchor="end" font-size="10" fill="#94a3b8">{{ line.label }}</text>
+                  {% endfor %}
+                  <line x1="{{ data.activity_hours.pad_left }}" y1="{{ data.activity_hours.pad_top }}" x2="{{ data.activity_hours.pad_left }}" y2="{{ data.activity_hours.axis_y }}" stroke="rgba(255,255,255,0.28)" stroke-width="1.2" />
+                  <line x1="{{ data.activity_hours.pad_left }}" y1="{{ data.activity_hours.axis_y }}" x2="{{ data.activity_hours.plot_right }}" y2="{{ data.activity_hours.axis_y }}" stroke="rgba(255,255,255,0.28)" stroke-width="1.2" />
+                  {% for bar in data.activity_hours.bars %}
+                  <rect x="{{ bar.x }}" y="{{ bar.y }}" width="{{ bar.width }}" height="{{ bar.height }}" fill="{{ bar.fill }}" rx="1.5" />
+                  {% if bar.count > 0 %}
+                  <text x="{{ bar.center_x }}" y="{{ bar.label_y }}" text-anchor="middle" font-size="9.5" font-weight="{% if bar.is_peak %}700{% else %}600{% endif %}" fill="{% if bar.is_peak %}#f0c63d{% else %}#dbe3ee{% endif %}">{{ bar.count }}</text>
+                  {% endif %}
+                  <text x="{{ bar.center_x }}" y="{{ data.activity_hours.x_label_y }}" text-anchor="middle" font-size="9.5" font-weight="{% if bar.is_peak %}700{% else %}400{% endif %}" fill="{% if bar.is_peak %}#f0c63d{% else %}#b4c0d0{% endif %}">{{ bar.hour_label }}</text>
+                  {% endfor %}
+                </svg>
+              </div>
+            </div>
+            {% else %}
+            <div class="empty-box">暂无活跃时段数据</div>
+            {% endif %}
+          </div>
+          {% endif %}
+
+          {% if data.collection %}
+          <div class="panel" style="flex: 1;">
+            <div class="panel-head">
+              <div class="panel-head-left">
+                <span class="panel-accent"></span>
+                <span class="panel-title">生涯收藏</span>
+              </div>
+            </div>
+            <div class="collect-donuts">
+              {% for item in data.collection.primary_items %}
+              <div class="collect-donut-card">
+                <div class="collect-donut-box">
+                  <svg viewBox="0 0 42 42" width="82" height="82">
+                    <circle cx="21" cy="21" r="15.9" fill="none" stroke="rgba(255,255,255,0.14)" stroke-width="4.5" />
+                    {% if not item.unavailable and item.donut_pct > 0 %}
+                    <circle cx="21" cy="21" r="15.9" fill="none" stroke="{{ item.color }}" stroke-width="4.5" stroke-dasharray="{{ item.donut_pct }} {{ item.donut_rest }}" stroke-dashoffset="25" />
+                    {% endif %}
+                  </svg>
+                  <div class="collect-donut-pct">{{ item.ratio_text }}</div>
+                </div>
+                <div class="collect-donut-meta">
+                  <div class="collect-donut-lbl">{{ item.label }}</div>
+                  <div class="collect-donut-nums">
+                    <span class="collect-donut-own{% if item.unavailable %} is-muted{% endif %}">{{ item.own_text }}</span>
+                    {% if item.max_text %}<span class="collect-donut-max">{{ item.max_text }}</span>{% endif %}
+                  </div>
+                </div>
+              </div>
+              {% endfor %}
+            </div>
+          </div>
+          {% endif %}
+        </div>
+        {% endif %}
+      </div>
+      {% endif %}
 
       {% if not data.is_season_view %}
       <div class="split-row">
@@ -1274,83 +1632,43 @@ body {
       </div>
       {% endif %}
 
-      <div class="split-row">
-        <div class="col-modes">
-          <div class="panel" style="flex: 1;">
-            <div class="panel-head">
-              <div class="panel-head-left">
-                <span class="panel-accent"></span>
-                <span class="panel-title">模式统计</span>
-              </div>
-              <span class="panel-note">{% if data.is_season_view %}{{ data.season }}{% else %}当前赛季{% endif %}</span>
-            </div>
-            {% if data.modes %}
-            <div class="mode-table">
-              <div class="mode-tr is-head">
-                <div class="m-col-name">模式</div>
-                <div class="m-col">场次</div>
-                <div class="m-col">胜率</div>
-                <div class="m-col">K/D</div>
-                <div class="m-col">场均伤害</div>
-                <div class="m-col">回合均伤</div>
-                <div class="m-col">场均击杀</div>
-                <div class="m-col">爆头率</div>
-                <div class="m-col">MVP率</div>
-              </div>
-              {% for mode in data.modes %}
-              <div class="mode-tr is-row {% if loop.index is even %}is-alt{% endif %}">
-                <div class="m-col-name">{{ mode.label }}</div>
-                <div class="m-col">{{ mode.rounds }}</div>
-                <div class="m-col is-gold">{{ mode.win_rate }}</div>
-                <div class="m-col is-blue">{{ mode.kd }}</div>
-                <div class="m-col">{{ mode.avg_damage }}</div>
-                <div class="m-col">{{ mode.round_avg_damage }}</div>
-                <div class="m-col">{{ mode.avg_kill }}</div>
-                <div class="m-col">{{ mode.headshot_rate }}</div>
-                <div class="m-col is-gold">{{ mode.mvp_rate }}</div>
-              </div>
-              {% endfor %}
-            </div>
-            {% else %}
-            <div class="empty-box">暂无模式统计</div>
-            {% endif %}
+      <div class="panel">
+        <div class="panel-head">
+          <div class="panel-head-left">
+            <span class="panel-accent"></span>
+            <span class="panel-title">模式统计</span>
           </div>
+          <span class="panel-note">{% if data.is_season_view %}{{ data.season }}{% else %}当前赛季{% endif %}</span>
         </div>
-
-        {% if not data.is_season_view %}
-        <div class="col-hours">
-          <div class="panel" style="flex: 1;">
-            <div class="panel-head">
-              <div class="panel-head-left">
-                <span class="panel-accent"></span>
-                <span class="panel-title">活跃时段</span>
-              </div>
-              <span class="panel-note">{% if data.activity_hours and data.activity_hours.has_data %}近 {{ data.activity_hours.sample_count }} 场 · 峰值 <b>{{ data.activity_hours.peak_text }}</b>{% else %}暂无样本{% endif %}</span>
-            </div>
-            {% if data.activity_hours and data.activity_hours.has_data %}
-            <div class="hours-body">
-              <div>
-                <div class="hours-group-label">上午 00:00 – 11:00</div>
-                <div class="hours-cells">
-                  {% for cell in data.activity_hours.morning_cells %}
-                  <div class="hour-cell lvl-{{ cell.level }}">{{ cell.hour_label }}</div>
-                  {% endfor %}
-                </div>
-              </div>
-              <div>
-                <div class="hours-group-label">下午 / 夜间 12:00 – 23:00</div>
-                <div class="hours-cells">
-                  {% for cell in data.activity_hours.afternoon_cells %}
-                  <div class="hour-cell lvl-{{ cell.level }}">{{ cell.hour_label }}</div>
-                  {% endfor %}
-                </div>
-              </div>
-            </div>
-            {% else %}
-            <div class="empty-box">暂无活跃时段数据</div>
-            {% endif %}
+        {% if data.modes %}
+        <div class="mode-table">
+          <div class="mode-tr is-head">
+            <div class="m-col-name">模式</div>
+            <div class="m-col">场次</div>
+            <div class="m-col">胜率</div>
+            <div class="m-col">K/D</div>
+            <div class="m-col">场均伤害</div>
+            <div class="m-col">回合均伤</div>
+            <div class="m-col">场均击杀</div>
+            <div class="m-col">爆头率</div>
+            <div class="m-col">MVP率</div>
           </div>
+          {% for mode in data.modes %}
+          <div class="mode-tr is-row {% if loop.index is even %}is-alt{% endif %}">
+            <div class="m-col-name">{{ mode.label }}</div>
+            <div class="m-col">{{ mode.rounds }}</div>
+            <div class="m-col is-gold">{{ mode.win_rate }}</div>
+            <div class="m-col is-blue">{{ mode.kd }}</div>
+            <div class="m-col">{{ mode.avg_damage }}</div>
+            <div class="m-col">{{ mode.round_avg_damage }}</div>
+            <div class="m-col">{{ mode.avg_kill }}</div>
+            <div class="m-col">{{ mode.headshot_rate }}</div>
+            <div class="m-col is-gold">{{ mode.mvp_rate }}</div>
+          </div>
+          {% endfor %}
         </div>
+        {% else %}
+        <div class="empty-box">暂无模式统计</div>
         {% endif %}
       </div>
 
@@ -1388,9 +1706,14 @@ body {
                         {% if match.badge_text %}<span class="rm-badge rm-badge-{{ match.badge_tone }}">{{ match.badge_text }}</span>{% endif %}
                       </div>
                       <div class="rm-kda-body">
+                        {% if match.is_infection and match.infection_primary %}
+                        <span class="rm-inf-line">{{ match.infection_primary }}</span>
+                        {% if match.infection_secondary %}<span class="rm-inf-sub">{{ match.infection_secondary }}</span>{% endif %}
+                        {% else %}
                         <span class="rm-kda-line"><b>{{ match.kills }}</b><i>/</i><b class="rm-death">{{ match.deaths }}</b><i>/</i><b>{{ match.assists }}</b></span>
                         <span class="rm-kda-ratio">{{ match.kda_ratio }} : 1 KDA</span>
                         {% if match.participation %}<span class="rm-kda-extra">{{ match.participation }}</span>{% endif %}
+                        {% endif %}
                       </div>
                     </div>
                     <div class="rm-score-box">
@@ -1401,6 +1724,7 @@ body {
                         <span class="rm-score-self">{{ match.my_score }}</span><span class="rm-score-sep">:</span><span>{{ match.opponent_score }}</span>
                         {% endif %}
                       </div>
+                      {% if match.score_label != "得分" %}<span class="rm-score-sub">{{ match.score_label }}</span>{% endif %}
                       {% if match.delta_text %}<span class="rm-delta {{ match.delta_class }}">{{ match.delta_text }}</span>{% endif %}
                       <span class="rm-map-name">{{ match.map_name }}</span>
                     </div>

@@ -7,7 +7,7 @@ from typing import Any
 
 from pydantic import Field, ConfigDict
 
-from .base import EmptyStr, FalseBool, DakanuModel
+from .base import OptInt, EmptyStr, OptFloat, FalseBool, DakanuModel
 
 _ROOM_ID_RE = re.compile(r"^[1-9]\d{0,19}$")
 
@@ -23,6 +23,7 @@ class DakanuMatch(DakanuModel):
     modeLabel: str
     playMode: str | None = None
     mapId: int | None = None
+    mapName: str | None = None
     roleId: int | None = None
     result: str
     myScore: int | None = None
@@ -38,6 +39,13 @@ class DakanuMatch(DakanuModel):
     deaths: int | None = None
     assists: int | None = None
     teamKills: int | None = None
+    damage: OptInt = None
+    performanceScore: OptFloat = None
+    survivorCount: OptInt = None
+    superhumanDamage: OptInt = None
+    superhumanKills: OptInt = None
+    zombieDamage: OptInt = None
+    zombieKills: OptInt = None
 
 
 class DakanuMatchPlayer(DakanuModel):

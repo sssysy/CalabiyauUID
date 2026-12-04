@@ -40,6 +40,7 @@ from .models.ranking import (
     DakanuRankingSeasons,
     DakanuRolesRankingBoard,
 )
+from .models.baseline import DakanuBaseline
 from .models.community import DakanuGameActivity, DakanuChatAggregate
 from .models.match_stats import (
     DakanuMatchStatistics,
@@ -52,6 +53,7 @@ _REFRESH_TIMEOUT = 90.0
 _CLAN_MEMBERS_POLL_INTERVAL = 1.5
 _CLAN_MEMBERS_MAX_POLLS = 6
 _META_CACHE_TTL_SECONDS = 300.0
+_BASELINE_CACHE_TTL_SECONDS = 1800.0
 _GAME_ACTIVITY_RANGES = frozenset({"6h", "24h", "7d", "30d"})
 
 _meta_roles_cache: AsyncTtlCache[str, dict[int, str]] = AsyncTtlCache(
@@ -61,6 +63,14 @@ _meta_roles_cache: AsyncTtlCache[str, dict[int, str]] = AsyncTtlCache(
 _ranking_seasons_cache: AsyncTtlCache[str, DakanuRankingSeasons] = AsyncTtlCache(
     maxsize=1,
     ttl_seconds=_META_CACHE_TTL_SECONDS,
+)
+_ranking_floor_cache: AsyncTtlCache[int, DakanuRankingFloor | None] = AsyncTtlCache(
+    maxsize=8,
+    ttl_seconds=_META_CACHE_TTL_SECONDS,
+)
+_baseline_cache: AsyncTtlCache[str, DakanuBaseline | None] = AsyncTtlCache(
+    maxsize=1,
+    ttl_seconds=_BASELINE_CACHE_TTL_SECONDS,
 )
 
 
@@ -386,8 +396,7 @@ async def fetch_rankings(
     return parse_model(DakanuRankingsBoard, payload, log_tag="[卡拉彼丘·排位排行]", label="榜单")
 
 
-async def fetch_ranking_floor(season_id: int = 0) -> DakanuRankingFloor | None:
-    """读取当前奇点底分；接口异常时返回 None，不阻断榜单渲染。"""
+async def _load_ranking_floor(season_id: int) -> DakanuRankingFloor | None:
     try:
         response = await request_raw("GET", "/api/rankings/floor", params={"season_id": season_id}, timeout=20.0)
     except httpx.HTTPError as exc:
@@ -409,6 +418,49 @@ async def fetch_ranking_floor(season_id: int = 0) -> DakanuRankingFloor | None:
         return DakanuRankingFloor.model_validate(payload)
     except ValidationError:
         return None
+
+
+async def fetch_ranking_floor(season_id: int = 0) -> DakanuRankingFloor | None:
+    """读取当前奇点底分（带 5 分钟缓存）；接口异常时返回 None，不阻断渲染。"""
+    return await _ranking_floor_cache.get_or_load(
+        season_id,
+        lambda: _load_ranking_floor(season_id),
+        should_cache=lambda value: value is not None,
+    )
+
+
+async def _load_baseline() -> DakanuBaseline | None:
+    try:
+        response = await request_raw("GET", "/api/baseline", params={"v": 3}, timeout=20.0)
+    except httpx.HTTPError as exc:
+        logger.warning(f"[卡拉彼丘·战绩总览] 请求全站数据基准失败：{exc}")
+        return None
+    if response.status_code == 204:
+        return None
+    if response.status_code != 200:
+        logger.warning(f"[卡拉彼丘·战绩总览] 读取全站数据基准返回 HTTP {response.status_code}")
+        return None
+    try:
+        payload: Any = response.json()
+    except ValueError:
+        logger.warning("[卡拉彼丘·战绩总览] 全站数据基准返回非 JSON 响应")
+        return None
+    if not isinstance(payload, dict) or payload.get("ok") is not True:
+        return None
+    try:
+        return DakanuBaseline.model_validate(payload)
+    except ValidationError:
+        logger.warning("[卡拉彼丘·战绩总览] 全站数据基准结构异常")
+        return None
+
+
+async def fetch_baseline() -> DakanuBaseline | None:
+    """读取全站与分段位多维数据基准（带 30 分钟缓存）；异常时返回 None。"""
+    return await _baseline_cache.get_or_load(
+        "v3",
+        _load_baseline,
+        should_cache=lambda value: value is not None,
+    )
 
 
 async def fetch_current_season() -> DakanuCurrentSeason | None:

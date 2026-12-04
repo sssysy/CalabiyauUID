@@ -56,6 +56,10 @@ class MatchCardItem:
     delta_class: str
     teams: tuple[RosterTeamItem, ...]
     room_id: str
+    is_infection: bool = False
+    infection_primary: str = ""
+    infection_secondary: str = ""
+    score_label: str = "得分"
 
 
 @dataclass(frozen=True)
@@ -71,7 +75,9 @@ class MatchesTemplateContext(CardTemplateContext):
     matches: tuple[MatchCardItem, ...] = ()
 
 
-def _date_text(timestamp: int) -> str:
+def _date_text(timestamp: int | None) -> str:
+    if timestamp is None or timestamp <= 0:
+        return "—"
     return datetime.fromtimestamp(timestamp).strftime("%Y-%m-%d %H:%M")
 
 
@@ -174,13 +180,46 @@ def _build_roster_teams(view: MatchView, assets: MatchCardAssets) -> tuple[Roste
     return tuple(teams)
 
 
+def _infection_parts(match: DakanuMatch) -> tuple[bool, str, str]:
+    mode_upper = match.mode.upper()
+    is_infection = "ZOMBIE" in mode_upper or "INFECTION" in mode_upper
+    if not is_infection:
+        return False, "", ""
+    dmg_parts: list[str] = []
+    if match.superhumanDamage is not None:
+        dmg_parts.append(f"超弦伤 {match.superhumanDamage:,}")
+    if match.zombieDamage is not None:
+        dmg_parts.append(f"晶源伤 {match.zombieDamage:,}")
+    if not dmg_parts and match.damage is not None:
+        dmg_parts.append(f"总伤 {match.damage:,}")
+
+    kill_parts: list[str] = []
+    if match.superhumanKills is not None:
+        kill_parts.append(f"超弦击杀 {match.superhumanKills}")
+    if match.zombieKills is not None:
+        kill_parts.append(f"晶源击杀 {match.zombieKills}")
+    if match.survivorCount is not None:
+        kill_parts.append(f"幸存 {match.survivorCount}")
+
+    primary = " · ".join(dmg_parts)
+    secondary = " · ".join(kill_parts)
+    if not primary and secondary:
+        primary, secondary = secondary, ""
+    return True, primary, secondary
+
+
 def build_match_card_item(view: MatchView, assets: MatchCardAssets) -> MatchCardItem:
     match = view.match
     result_label, result_class = _result(match.result)
     role_asset = _role_asset(assets, match.roleId)
     map_info = resolve_map(match.mapId)
     map_asset = _map_asset(assets, map_info)
-    map_name = map_info.name if map_info is not None else "地图未知"
+    if map_info is not None:
+        map_name = map_info.name
+    elif match.mapName is not None and match.mapName.strip():
+        map_name = match.mapName.strip()
+    else:
+        map_name = "地图未知"
     kills, deaths, assists = _match_stats(view)
     kda_ratio = (kills + assists) / deaths if deaths > 0 else float(kills + assists)
     team_kills = view.target_team_kills if view.target_team_kills is not None else match.teamKills
@@ -190,6 +229,12 @@ def build_match_card_item(view: MatchView, assets: MatchCardAssets) -> MatchCard
         participation = f"击杀参与率 {ratio}%"
     badge_text, badge_tone = _badge(match)
     my_score, opponent_score, delta_text, delta_class = _score_parts(match)
+    is_infection, infection_primary, infection_secondary = _infection_parts(match)
+    score_label = "得分"
+    if is_infection and match.myScore is None and match.opponentScore is None and match.performanceScore is not None:
+        my_score = f"{match.performanceScore:.0f}"
+        opponent_score = None
+        score_label = "表现分"
     return MatchCardItem(
         result_class=result_class,
         result_label=result_label,
@@ -212,6 +257,10 @@ def build_match_card_item(view: MatchView, assets: MatchCardAssets) -> MatchCard
         delta_class=delta_class,
         teams=_build_roster_teams(view, assets),
         room_id=match.roomId,
+        is_infection=is_infection,
+        infection_primary=infection_primary,
+        infection_secondary=infection_secondary,
+        score_label=score_label,
     )
 
 

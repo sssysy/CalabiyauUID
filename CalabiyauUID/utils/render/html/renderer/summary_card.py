@@ -1,6 +1,7 @@
 """战绩总览静态卡片。"""
 
 import math
+import time
 import asyncio
 from datetime import datetime
 from dataclasses import field, dataclass
@@ -23,7 +24,9 @@ from ....api.dakanu.models.player import (
     DakanuProfile,
     DakanuSummary,
     DakanuPresence,
+    DakanuCareerCollect,
 )
+from ....api.dakanu.models.baseline import DakanuBaseline, DakanuBaselineBucket, DakanuBaselineMetric
 
 SUMMARY_CARD_WIDTH = 1200
 
@@ -42,12 +45,100 @@ _TREND_PLOT_WIDTH = _TREND_WIDTH - _TREND_PAD_LEFT - _TREND_PAD_RIGHT
 _TREND_PLOT_HEIGHT = _TREND_HEIGHT - _TREND_PAD_TOP - _TREND_PAD_BOTTOM
 _TREND_AXIS_Y = _TREND_PAD_TOP + _TREND_PLOT_HEIGHT
 
+_HOURS_WIDTH = 660.0
+_HOURS_HEIGHT = 144.0
+_HOURS_PAD_LEFT = 32.0
+_HOURS_PAD_RIGHT = 10.0
+_HOURS_PAD_TOP = 18.0
+_HOURS_PAD_BOTTOM = 24.0
+_HOURS_PLOT_WIDTH = _HOURS_WIDTH - _HOURS_PAD_LEFT - _HOURS_PAD_RIGHT
+_HOURS_PLOT_HEIGHT = _HOURS_HEIGHT - _HOURS_PAD_TOP - _HOURS_PAD_BOTTOM
+_HOURS_AXIS_Y = _HOURS_PAD_TOP + _HOURS_PLOT_HEIGHT
+
 _PRESENCE_LABELS: dict[str, str] = {
     "online": "在线",
     "away": "离开",
     "busy": "忙碌",
     "invisible": "隐身",
     "offline": "离线",
+}
+
+_LIVE_STATUS_LABELS: dict[str, str] = {
+    "room": "在房间",
+    "match": "匹配中",
+    "practice": "训练场",
+    "watch": "观战中",
+    "replay": "看回放",
+    "settle": "结算中",
+}
+
+_PLAYER_TAG_LABELS: dict[str, str] = {
+    "banned_ten_years": "已封禁十年",
+    "cheat_confirmed": "作弊者",
+    "cheat_suspected": "疑似作弊者",
+    "reported_abnormal": "举报记录较多",
+    "reported_many": "举报记录较多",
+}
+
+_TIER_BASELINE_KEYS: tuple[tuple[str, int, int, str], ...] = (
+    ("substance", 1, 3, "至纯物质"),
+    ("molecule", 4, 6, "升格分子"),
+    ("atom", 7, 10, "虚空原子"),
+    ("proton", 11, 14, "聚变质子"),
+    ("neutron", 15, 18, "自由中子"),
+    ("electron", 19, 23, "束缚电子"),
+    ("quark", 24, 28, "禁闭夸克"),
+    ("superstring", 29, 29, "无限超弦"),
+    ("singularity", 30, 30, "奇点"),
+)
+
+_RADAR_SPECS: tuple[tuple[str, str, bool, bool, int, float], ...] = (
+    ("winRate", "胜率", True, True, 1, 1.0),
+    ("kda", "KDA", True, False, 2, 100.0),
+    ("roundAveDamage", "回合均伤", True, False, 0, 100000.0),
+    ("avgKill", "场均击杀", True, False, 2, 1000.0),
+    ("avgAssist", "场均助攻", True, False, 2, 1000.0),
+    ("avgDeath", "场均死亡", False, False, 2, 1000.0),
+)
+
+_RADAR_CX = 190.0
+_RADAR_CY = 130.0
+_RADAR_RADIUS = 84.0
+_RADAR_LABEL_RADIUS = 110.0
+
+_PLATFORM_META: dict[str, tuple[str, str, str, str]] = {
+    "bilibili": (
+        "M17.813 4.653h.854c1.51.054 2.769.578 3.773 1.574 1.004.995 1.524 2.249 1.56 3.76v7.36c-.036 1.51-.556 2.769-1.56 3.773s-2.262 1.524-3.773 1.56H5.333c-1.51-.036-2.769-.556-3.773-1.56S.036 18.858 0 17.347v-7.36c.036-1.511.556-2.765 1.56-3.76 1.004-.996 2.262-1.52 3.773-1.574h.774l-1.174-1.12a1.234 1.234 0 0 1-.373-.906c0-.356.124-.658.373-.907l.027-.027c.267-.249.573-.373.92-.373.347 0 .653.124.92.373L9.653 4.44c.071.071.134.142.187.213h4.267a.836.836 0 0 1 .16-.213l2.853-2.747c.267-.249.573-.373.92-.373.347 0 .662.151.929.4.267.249.391.551.391.907 0 .355-.124.657-.373.906zM5.333 7.24c-.746.018-1.373.276-1.88.773-.506.498-.769 1.13-.786 1.894v7.52c.017.764.28 1.395.786 1.893.507.498 1.134.756 1.88.773h13.334c.746-.017 1.373-.275 1.88-.773.506-.498.769-1.129.786-1.893v-7.52c-.017-.765-.28-1.396-.786-1.894-.507-.497-1.134-.755-1.88-.773zM8 11.107c.373 0 .684.124.933.373.25.249.383.569.4.96v1.173c-.017.391-.15.711-.4.96-.249.25-.56.374-.933.374s-.684-.125-.933-.374c-.25-.249-.383-.569-.4-.96V12.44c0-.373.129-.689.386-.947.258-.257.574-.386.947-.386zm8 0c.373 0 .684.124.933.373.25.249.383.569.4.96v1.173c-.017.391-.15.711-.4.96-.249.25-.56.374-.933.374s-.684-.125-.933-.374c-.25-.249-.383-.569-.4-.96V12.44c.017-.391.15-.711.4-.96.249-.249.56-.373.933-.373Z",
+        "B站",
+        "#00aeec",
+        "rgba(0, 174, 236, 0.16)",
+    ),
+    "douyin": (
+        "M19.6 7.4a5.5 5.5 0 0 1-3.9-1.7v7.7a6.2 6.2 0 1 1-5.3-6.1v3.2a3.1 3.1 0 1 0 2.2 3V1.5h3.1a5.5 5.5 0 0 0 5.4 5v2.9h-1.5Z",
+        "抖音",
+        "#f8fafc",
+        "rgba(15, 23, 42, 0.72)",
+    ),
+    "kuaishou": (
+        "M18.315 12.264c2.33 0 4.218 1.88 4.218 4.2V19.8c0 2.32-1.888 4.2-4.218 4.2h-6.202a4.218 4.218 0 0 1-4.023-2.938l-3.676 1.833a2.04 2.04 0 0 1-2.731-.903 2.015 2.015 0 0 1-.216-.907v-5.94a2.03 2.03 0 0 1 2.035-2.024 2.044 2.044 0 0 1 .919.218l3.673 1.85a4.218 4.218 0 0 1 4.02-2.925zm-.062 2.162h-6.078c-1.153 0-2.09.921-2.108 2.065v3.247c0 1.148.925 2.081 2.073 2.1h6.113c1.153 0 2.09-.922 2.109-2.065v-3.247a2.104 2.104 0 0 0-2.074-2.1zM4.18 15.72a.554.554 0 0 0-.555.542v3.734a.556.556 0 0 0 .798.496l.01-.004 3.463-1.756V17.51l-3.467-1.73a.557.557 0 0 0-.249-.06zM9.28 0a5.667 5.667 0 0 1 4.98 2.965 4.921 4.921 0 0 1 3.36-1.317c2.714 0 4.913 2.177 4.913 4.863 0 2.686-2.2 4.863-4.912 4.863a4.921 4.921 0 0 1-3.996-2.034 5.651 5.651 0 0 1-4.345 2.034c-3.131 0-5.67-2.546-5.67-5.687C3.61 2.546 6.149 0 9.28 0Zm8.34 3.926c-1.441 0-2.61 1.157-2.61 2.585s1.169 2.585 2.61 2.585c1.443 0 2.612-1.157 2.612-2.585s-1.169-2.585-2.611-2.585zM9.28 2.287a3.395 3.395 0 0 0-3.39 3.4c0 1.877 1.518 3.4 3.39 3.4a3.395 3.395 0 0 0 3.39-3.4c0-1.878-1.518-3.4-3.39-3.4z",
+        "快手",
+        "#ff5a1f",
+        "rgba(255, 90, 31, 0.16)",
+    ),
+    "youtube": (
+        "M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z",
+        "YT",
+        "#ff3b30",
+        "rgba(255, 59, 48, 0.16)",
+    ),
+    "twitch": (
+        "M11.571 4.714h1.715v5.143H11.57zm4.715 0H18v5.143h-1.714zM6 0L1.714 4.286v15.428h5.143V24l4.286-4.286h3.428L22.286 12V0zm14.571 11.143l-3.428 3.428h-3.429l-3 3v-3H6.857V1.714h13.714Z",
+        "Twitch",
+        "#a855f7",
+        "rgba(168, 85, 247, 0.18)",
+    ),
+    "douyu": ("", "斗鱼", "#ff6d38", "rgba(255, 93, 35, 0.22)"),
+    "huya": ("", "虎牙", "#f5b041", "rgba(240, 160, 32, 0.22)"),
 }
 
 _TIERS = (
@@ -293,6 +384,73 @@ class SummaryAssets:
     recent_match_views: tuple[MatchView, ...] = ()
     is_season_view: bool = False
     ui_textures: SummaryUiTextures | None = None
+    baseline: DakanuBaseline | None = None
+    singularity_floor_score: int | None = None
+
+
+@dataclass(frozen=True)
+class PlatformMarkItem:
+    svg_path: str
+    short_label: str
+    color: str
+    bg_color: str
+
+
+@dataclass(frozen=True)
+class PlayerBadgeItem:
+    label: str
+    tone: str
+
+
+@dataclass(frozen=True)
+class CollectionItem:
+    label: str
+    own_text: str
+    max_text: str
+    ratio_text: str
+    donut_pct: float
+    donut_rest: float
+    color: str
+    unavailable: bool
+
+
+@dataclass(frozen=True)
+class CollectionBlock:
+    primary_items: tuple[CollectionItem, ...]
+
+
+@dataclass(frozen=True)
+class RadarAxisPoint:
+    x: str
+    y: str
+
+
+@dataclass(frozen=True)
+class RadarLabelItem:
+    x: str
+    y: str
+    anchor: str
+    label: str
+
+
+@dataclass(frozen=True)
+class RadarSeriesItem:
+    label: str
+    points: str
+    color: str
+    fill: str
+    dasharray: str
+    stroke_width: str
+
+
+@dataclass(frozen=True)
+class RadarBlock:
+    grid_polygons: tuple[str, ...]
+    spokes: tuple[RadarAxisPoint, ...]
+    baseline_series: tuple[RadarSeriesItem, ...]
+    player_points: str
+    player_dots: tuple[RadarAxisPoint, ...]
+    labels: tuple[RadarLabelItem, ...]
 
 
 @dataclass(frozen=True)
@@ -366,9 +524,24 @@ class RecentFormBlock:
 
 
 @dataclass(frozen=True)
-class HourCellItem:
+class HourBarItem:
     hour_label: str
-    level: int
+    count: int
+    x: str
+    y: str
+    width: str
+    height: str
+    center_x: str
+    label_y: str
+    fill: str
+    is_peak: bool
+
+
+@dataclass(frozen=True)
+class HourGridLine:
+    y: str
+    label_y: str
+    label: str
 
 
 @dataclass(frozen=True)
@@ -376,8 +549,15 @@ class ActivityHoursBlock:
     has_data: bool
     sample_count: int
     peak_text: str
-    morning_cells: tuple[HourCellItem, ...]
-    afternoon_cells: tuple[HourCellItem, ...]
+    chart_width: str
+    chart_height: str
+    pad_left: str
+    pad_top: str
+    plot_right: str
+    axis_y: str
+    x_label_y: str
+    grid_lines: tuple[HourGridLine, ...]
+    bars: tuple[HourBarItem, ...]
 
 
 @dataclass(frozen=True)
@@ -469,6 +649,7 @@ class RoleItem:
     win_rate: str
     count: int
     kd: str
+    kda: str
     avg_damage: str
     max_kill: int
 
@@ -496,11 +677,14 @@ class SummaryTemplateContext(CardTemplateContext):
     avatar_frame: str = ""
     region_label: str = ""
     presence_text: str = ""
+    presence_sub: str = ""
     presence_online: bool = False
     clan_name: str = ""
     level: int = 0
     laud: int = 0
     previous_names: str = "无"
+    platform_mark: PlatformMarkItem | None = None
+    player_tags: tuple[PlayerBadgeItem, ...] = ()
     like_count: int = 0
     tier_icon: str = ""
     cur_tier_display: str = ""
@@ -517,9 +701,12 @@ class SummaryTemplateContext(CardTemplateContext):
     baseplate: str = ""
     frame: str = ""
     medals: tuple[MedalItem, ...] = ()
+    collection: CollectionBlock | None = None
     rounds: int = 0
     wins: int = 0
+    draws: int = 0
     losses: int = 0
+    has_assist_data: bool = True
     win_rate_text: str = ""
     kills: int = 0
     deaths: int = 0
@@ -536,10 +723,12 @@ class SummaryTemplateContext(CardTemplateContext):
     mvp_rate: str = ""
     mvp_count: int = 0
     ranked_strip: RankedStripBlock | None = None
+    radar: RadarBlock | None = None
     recent_form: RecentFormBlock | None = None
     trend: TrendBlock | None = None
     activity_hours: ActivityHoursBlock | None = None
     roles: tuple[RoleItem, ...] = ()
+    roles_has_kda: bool = False
     modes: tuple[ModeItem, ...] = ()
     recent_matches: tuple[MatchCardItem, ...] = ()
     team_ups: tuple[RelationshipItem, ...] = ()
@@ -631,10 +820,12 @@ def _num(value: float, digits: int = 0) -> str:
     return f"{value:,.{digits}f}"
 
 
-def _score_to_segment(score: int) -> int:
+def _score_to_segment(score: int, singularity_floor: int | None = None) -> int:
     if score <= 0:
         return 0
     if score >= 2800:
+        if singularity_floor is not None and singularity_floor >= 0 and score >= 2800 + singularity_floor:
+            return 30
         return 29
     return min(28, max(1, math.ceil(score / 100.0)))
 
@@ -702,7 +893,12 @@ def _trend_matches(profile: DakanuProfile) -> list[DakanuMatch]:
     return list(reversed(history))
 
 
-def collect_summary_tier_indices(profile: DakanuProfile, *, is_season_view: bool = False) -> list[int]:
+def collect_summary_tier_indices(
+    profile: DakanuProfile,
+    *,
+    is_season_view: bool = False,
+    singularity_floor_score: int | None = None,
+) -> list[int]:
     """收集战绩总览卡片需要加载的全部段位图标编号（去重保序）。"""
     indices: list[int] = []
 
@@ -718,8 +914,8 @@ def collect_summary_tier_indices(profile: DakanuProfile, *, is_season_view: bool
         matches = _trend_matches(profile)
         scores = [match.divisionScore for match in matches if match.divisionScore is not None]
         if len(scores) >= 2:
-            _add(_score_to_segment(min(scores)))
-            _add(_score_to_segment(max(scores)))
+            _add(_score_to_segment(min(scores), singularity_floor_score))
+            _add(_score_to_segment(max(scores), singularity_floor_score))
     return indices
 
 
@@ -796,7 +992,7 @@ def _build_trend(profile: DakanuProfile, assets: SummaryAssets) -> TrendBlock:
             continue
         x_pos = _TREND_PAD_LEFT + index * (_TREND_PLOT_WIDTH / max(1, count - 1))
         y_pos = _TREND_PAD_TOP + _TREND_PLOT_HEIGHT * (1.0 - (float(score) - y_min) / y_span)
-        coords.append((match.playedAt, score, x_pos, y_pos))
+        coords.append((match.playedAt or 0, score, x_pos, y_pos))
 
     _, max_val, max_x, max_y = max(coords, key=lambda item: item[1])
     _, min_val, min_x, min_y = min(coords, key=lambda item: item[1])
@@ -844,8 +1040,8 @@ def _build_trend(profile: DakanuProfile, assets: SummaryAssets) -> TrendBlock:
     area_points = f"{coords[0][2]:.1f},{_TREND_AXIS_Y:.1f} " + line_points + f" {coords[-1][2]:.1f},{_TREND_AXIS_Y:.1f}"
     dots = tuple(TrendDot(x=f"{x:.1f}", y=f"{y:.1f}") for _, _, x, y in coords)
 
-    low_lbl, low_col, low_idx = tier_display(_score_to_segment(int(raw_min)))
-    high_lbl, high_col, high_idx = tier_display(_score_to_segment(int(raw_max)))
+    low_lbl, low_col, low_idx = tier_display(_score_to_segment(int(raw_min), assets.singularity_floor_score))
+    high_lbl, high_col, high_idx = tier_display(_score_to_segment(int(raw_max), assets.singularity_floor_score))
     range_low_icon = _resolve_tier_icon(low_idx, assets)
     range_high_icon = _resolve_tier_icon(high_idx, assets)
 
@@ -922,6 +1118,10 @@ def _build_role_item(role: DakanuRole, image: str, ui: SummaryUiTextures) -> Rol
     faction_cls = _FACTION_STYLE_CLASSES[faction_code] if faction_code in _FACTION_STYLE_CLASSES else ""
     faction_logo = ui.camp_logos[faction_code] if faction_code in ui.camp_logos else ""
     pos_path = ui.position_paths[pos_code] if pos_code in ui.position_paths else ""
+    kda_text = ""
+    if role.assists is not None:
+        kda_val = (role.kills + role.assists) / role.deaths if role.deaths > 0 else float(role.kills + role.assists)
+        kda_text = f"{kda_val:.2f}"
     return RoleItem(
         image=image,
         name=role.name,
@@ -933,6 +1133,7 @@ def _build_role_item(role: DakanuRole, image: str, ui: SummaryUiTextures) -> Rol
         win_rate=_pct(role.winRate),
         count=role.count,
         kd=f"{role.kd:.2f}",
+        kda=kda_text,
         avg_damage=_num(role.avgDamage),
         max_kill=role.maxKill,
     )
@@ -1207,12 +1408,30 @@ def _build_recent_form(profile: DakanuProfile, role_images: Mapping[int, str]) -
     )
 
 
+def _nice_bar_y_ticks(max_count: int) -> tuple[int, tuple[int, ...]]:
+    if max_count <= 3:
+        y_max = max(2, max_count)
+        return y_max, tuple(range(0, y_max + 1))
+    step = max(1, math.ceil(max_count / 3.0))
+    if step > 5:
+        step = math.ceil(step / 5.0) * 5
+    elif step == 4:
+        step = 5
+    ticks: list[int] = [0]
+    current = step
+    while current < max_count:
+        ticks.append(current)
+        current += step
+    ticks.append(current)
+    return current, tuple(ticks)
+
+
 def _build_activity_hours(matches: list[DakanuMatch]) -> ActivityHoursBlock:
     counts = [0] * 24
     sample = 0
     for match in matches[:_ACTIVITY_HOURS_LIMIT]:
         played_at = match.playedAt
-        if played_at > 0:
+        if played_at is not None and played_at > 0:
             counts[datetime.fromtimestamp(played_at).hour] += 1
             sample += 1
     if sample == 0:
@@ -1220,25 +1439,79 @@ def _build_activity_hours(matches: list[DakanuMatch]) -> ActivityHoursBlock:
             has_data=False,
             sample_count=0,
             peak_text="—",
-            morning_cells=(),
-            afternoon_cells=(),
+            chart_width=f"{_HOURS_WIDTH:.0f}",
+            chart_height=f"{_HOURS_HEIGHT:.0f}",
+            pad_left=f"{_HOURS_PAD_LEFT:.1f}",
+            pad_top=f"{_HOURS_PAD_TOP:.1f}",
+            plot_right=f"{_HOURS_WIDTH - _HOURS_PAD_RIGHT:.1f}",
+            axis_y=f"{_HOURS_AXIS_Y:.1f}",
+            x_label_y=f"{_HOURS_AXIS_Y + 15.0:.1f}",
+            grid_lines=(),
+            bars=(),
         )
     max_count = max(1, *counts)
-    cells = [
-        HourCellItem(
-            hour_label=f"{hour:02d}",
-            level=0 if cnt == 0 else max(1, math.ceil(cnt / max_count * 4)),
+    y_max, y_ticks = _nice_bar_y_ticks(max_count)
+    grid_lines = tuple(
+        HourGridLine(
+            y=f"{_HOURS_PAD_TOP + _HOURS_PLOT_HEIGHT * (1.0 - val / y_max):.1f}",
+            label_y=f"{_HOURS_PAD_TOP + _HOURS_PLOT_HEIGHT * (1.0 - val / y_max) + 3.5:.1f}",
+            label=str(val),
         )
-        for hour, cnt in enumerate(counts)
-    ]
+        for val in y_ticks
+    )
+
+    slot_w = _HOURS_PLOT_WIDTH / 24.0
+    bar_w = 15.0
+    bars: list[HourBarItem] = []
+    for hour, cnt in enumerate(counts):
+        cx = _HOURS_PAD_LEFT + (hour + 0.5) * slot_w
+        bx = cx - bar_w / 2.0
+        is_peak = cnt == max_count and cnt > 0
+        if cnt > 0:
+            bh = max(3.0, _HOURS_PLOT_HEIGHT * (cnt / y_max))
+            by = _HOURS_AXIS_Y - bh
+            ratio = cnt / max_count
+            if is_peak:
+                fill = "#f0c63d"
+            elif ratio >= 0.65:
+                fill = "rgba(240, 198, 61, 0.76)"
+            elif ratio >= 0.35:
+                fill = "rgba(240, 198, 61, 0.52)"
+            else:
+                fill = "rgba(240, 198, 61, 0.32)"
+        else:
+            bh = 2.0
+            by = _HOURS_AXIS_Y - bh
+            fill = "rgba(255, 255, 255, 0.10)"
+        bars.append(
+            HourBarItem(
+                hour_label=f"{hour:02d}",
+                count=cnt,
+                x=f"{bx:.1f}",
+                y=f"{by:.1f}",
+                width=f"{bar_w:.1f}",
+                height=f"{bh:.1f}",
+                center_x=f"{cx:.1f}",
+                label_y=f"{by - 4.0:.1f}",
+                fill=fill,
+                is_peak=is_peak,
+            )
+        )
     peak_hour = max(range(24), key=lambda h: counts[h])
     peak_text = f"{peak_hour:02d}:00 ({counts[peak_hour]} 场)"
     return ActivityHoursBlock(
         has_data=True,
         sample_count=sample,
         peak_text=peak_text,
-        morning_cells=tuple(cells[:12]),
-        afternoon_cells=tuple(cells[12:]),
+        chart_width=f"{_HOURS_WIDTH:.0f}",
+        chart_height=f"{_HOURS_HEIGHT:.0f}",
+        pad_left=f"{_HOURS_PAD_LEFT:.1f}",
+        pad_top=f"{_HOURS_PAD_TOP:.1f}",
+        plot_right=f"{_HOURS_WIDTH - _HOURS_PAD_RIGHT:.1f}",
+        axis_y=f"{_HOURS_AXIS_Y:.1f}",
+        x_label_y=f"{_HOURS_AXIS_Y + 15.0:.1f}",
+        grid_lines=grid_lines,
+        bars=tuple(bars),
     )
 
 
@@ -1322,16 +1595,337 @@ def _build_rivals(profile: DakanuProfile, avatar_images: Mapping[int, str]) -> t
     return tuple(items)
 
 
-def _build_presence_line(presence: DakanuPresence | None) -> tuple[str, bool]:
+def _live_mode_label(raw_mode: str) -> str:
+    upper = raw_mode.upper()
+    if not upper:
+        return ""
+    if "RANK_PUSH_CAR" in upper:
+        return "排位推进"
+    if "RANK_TEAM" in upper:
+        return "排位乱斗"
+    if "ZOMBIE_RANK" in upper:
+        return "排位感染"
+    if "RANK_BOMB" in upper:
+        return "排位爆破"
+    if "LEISURE_BOMB" in upper:
+        return "一般爆破"
+    if "BOMB" in upper:
+        return "爆破模式"
+    if "ZOMBIE" in upper or "INFECTION" in upper:
+        return "晶源感染"
+    if "PUSH" in upper or "PAYLOAD" in upper:
+        return "极限推进"
+    if "TEAM" in upper:
+        return "团队乱斗"
+    if "CRYSTAL" in upper or "MINE" in upper:
+        return "晶矿抢攻"
+    if "ROOMMODE_ROOM" in upper:
+        return "自定义房间"
+    return ""
+
+
+def _format_relative_ago(timestamp: int) -> str:
+    delta = max(0, int(time.time()) - timestamp)
+    if delta < 60:
+        return "刚刚"
+    if delta < 3600:
+        return f"{delta // 60}分钟前"
+    if delta < 86400:
+        return f"{delta // 3600}小时前"
+    return f"{delta // 86400}天前"
+
+
+def _build_presence_line(presence: DakanuPresence | None) -> tuple[str, str, bool]:
     if presence is None:
-        return "未知", False
+        return "未知", "", False
     state = presence.state
-    is_online = state in {"online", "busy", "invisible"}
+    is_online = state in {"online", "away", "busy", "invisible"}
+    prefix = "隐身 · " if state == "invisible" else ""
+    live = presence.live
+    if is_online and live is not None and live.status and live.status != "none":
+        if live.status == "fight" and live.battle is not None and not live.battle.stale:
+            mode_label = _live_mode_label(live.battle.mode) or "进行中"
+            scores = live.battle.scores.strip()
+            score_part = f" {scores}" if scores and scores != "0-0" else ""
+            return f"{prefix}对局中 · {mode_label}{score_part}", "", True
+        if live.status in _LIVE_STATUS_LABELS:
+            return f"{prefix}{_LIVE_STATUS_LABELS[live.status]}", "", True
     label = _PRESENCE_LABELS[state] if state in _PRESENCE_LABELS else state or "未知"
     last_at = presence.lastOnlineAt if presence.lastOnlineAt is not None else presence.lastActiveAt
     if not is_online and last_at is not None and last_at > 0:
-        return f"{label} · 上次在线 {datetime.fromtimestamp(last_at).strftime('%m-%d %H:%M')}", False
-    return label, is_online
+        return label, _format_relative_ago(last_at), False
+    return label, "", is_online
+
+
+def _build_platform_mark(player: DakanuPlayer) -> PlatformMarkItem | None:
+    mark = player.mark
+    if mark is None:
+        return None
+    platform = mark.platform.strip().lower()
+    if platform in _PLATFORM_META:
+        svg_path, short_label, color, bg_color = _PLATFORM_META[platform]
+        return PlatformMarkItem(svg_path=svg_path, short_label=short_label, color=color, bg_color=bg_color)
+    fallback_label = mark.label.strip() or platform
+    if not fallback_label:
+        return None
+    return PlatformMarkItem(
+        svg_path="",
+        short_label=fallback_label,
+        color="#93c5fd",
+        bg_color="rgba(59, 130, 246, 0.24)",
+    )
+
+
+def _build_player_badges(player: DakanuPlayer) -> tuple[PlayerBadgeItem, ...]:
+    badges: list[PlayerBadgeItem] = []
+    seen_labels: set[str] = set()
+
+    def _push(label: str, tone: str) -> None:
+        cleaned = label.strip()
+        if cleaned and cleaned not in seen_labels:
+            seen_labels.add(cleaned)
+            badges.append(PlayerBadgeItem(label=cleaned, tone=tone))
+
+    if player.cheatMark is not None:
+        if player.cheatMark.status == "confirmed":
+            _push("作弊者", "danger")
+        elif player.cheatMark.status == "suspected":
+            _push("疑似作弊者", "warning")
+
+    for tag in player.tags:
+        label = _PLAYER_TAG_LABELS[tag.id] if tag.id in _PLAYER_TAG_LABELS else tag.label
+        if tag.id in {"banned_ten_years", "cheat_confirmed"} or tag.tone in {"danger", "severe"}:
+            tone = "danger"
+        elif tag.id in {"cheat_suspected", "reported_abnormal", "reported_many"} or tag.tone == "warning":
+            tone = "warning"
+        else:
+            tone = "info"
+        _push(label, tone)
+
+    return tuple(badges[:4])
+
+
+def _build_collection_block(collect: DakanuCareerCollect | None) -> CollectionBlock | None:
+    if collect is None:
+        return None
+
+    def _make_item(label: str, own: int | None, maximum: int | None, color: str) -> CollectionItem | None:
+        if own is None and maximum is None:
+            return None
+        unavailable = own == 0 and maximum is not None and maximum > 0
+        if unavailable:
+            return CollectionItem(
+                label=label,
+                own_text="未统计",
+                max_text="",
+                ratio_text="—",
+                donut_pct=0.0,
+                donut_rest=100.0,
+                color=color,
+                unavailable=True,
+            )
+        own_text = str(own) if own is not None else "—"
+        max_text = f"/ {maximum}" if maximum is not None else ""
+        if own is not None and maximum is not None and maximum > 0:
+            ratio_pct = round(max(0.0, min(100.0, own / maximum * 100.0)), 1)
+            ratio_text = f"{ratio_pct:.1f}%"
+        else:
+            ratio_pct = 0.0
+            ratio_text = "—"
+        return CollectionItem(
+            label=label,
+            own_text=own_text,
+            max_text=max_text,
+            ratio_text=ratio_text,
+            donut_pct=ratio_pct,
+            donut_rest=round(max(0.0, 100.0 - ratio_pct), 1),
+            color=color,
+            unavailable=False,
+        )
+
+    primary: list[CollectionItem] = []
+    for label, own, maximum, color in (
+        ("角色皮肤", collect.skinOwn, collect.skinMax, "#f0c63d"),
+        ("武器皮肤", collect.weaponSkinOwn, collect.weaponSkinMax, "#7cc0ff"),
+    ):
+        item = _make_item(label, own, maximum, color)
+        if item is not None:
+            primary.append(item)
+
+    if not primary:
+        return None
+    return CollectionBlock(primary_items=tuple(primary))
+
+
+def select_summary_roles(profile: DakanuProfile, *, is_season_view: bool = False) -> list[DakanuRole]:
+    """优先取 roleScopes.all 以补全助攻/平局字段，无数据时回退 roles。"""
+    if not is_season_view and profile.roleScopes is not None and profile.roleScopes.all:
+        return profile.roleScopes.all
+    return profile.roles
+
+
+def _tier_baseline_index(segment: int) -> int | None:
+    for idx, (_, start, end, _) in enumerate(_TIER_BASELINE_KEYS):
+        if start <= segment <= end:
+            return idx
+    return None
+
+
+def _radar_scale(value: float | None, low: float, high: float) -> float:
+    if value is None or not math.isfinite(value):
+        return 0.0
+    if high <= low:
+        return 50.0
+    return max(0.0, min(100.0, (value - low) / (high - low) * 100.0))
+
+
+def _radar_coord(index: int, total: int, score_pct: float, radius: float = _RADAR_RADIUS) -> tuple[float, float]:
+    angle = 2.0 * math.pi * index / total - math.pi / 2.0
+    dist = radius * (score_pct / 100.0)
+    return _RADAR_CX + math.cos(angle) * dist, _RADAR_CY + math.sin(angle) * dist
+
+
+def _summary_metric_value(summary: DakanuSummary, key: str) -> float | None:
+    if not summary.hasAssistData and key in {"kda", "avgAssist"}:
+        return None
+    mapping: dict[str, float] = {
+        "winRate": summary.winRate,
+        "kda": summary.kda,
+        "roundAveDamage": summary.roundAveDamage,
+        "avgKill": summary.avgKill,
+        "avgAssist": summary.avgAssist,
+        "avgDeath": summary.avgDeath,
+    }
+    if key not in mapping:
+        return None
+    val = float(mapping[key])
+    return val if math.isfinite(val) else None
+
+
+def _bucket_mean_points(
+    bucket: DakanuBaselineBucket,
+    scale_bounds: list[tuple[float, float]],
+) -> str:
+    total = len(_RADAR_SPECS)
+    coords: list[tuple[float, float]] = []
+    for idx, (key, _, _, _, _, max_valid) in enumerate(_RADAR_SPECS):
+        metric: DakanuBaselineMetric | None = bucket.metrics.get(key)
+        mean_val: float | None = None
+        if metric is not None and metric.mean is not None and 0.0 <= metric.mean <= max_valid:
+            mean_val = metric.mean
+        low, high = scale_bounds[idx]
+        coords.append(_radar_coord(idx, total, _radar_scale(mean_val, low, high)))
+    return " ".join(f"{x:.1f},{y:.1f}" for x, y in coords)
+
+
+def _build_radar_block(profile: DakanuProfile, baseline: DakanuBaseline | None) -> RadarBlock | None:
+    if baseline is None or profile.summary.rounds <= 0:
+        return None
+    all_tiers = baseline.tierBaselines.get("all") or {}
+    tier_idx = _tier_baseline_index(profile.rank.segment)
+
+    # 收集上个段位、当前段位、下个段位三个基准序列（无匹配时回退全站均值）
+    selected: list[tuple[str, DakanuBaselineBucket, str, str, str, str]] = []
+    scale_bucket: DakanuBaselineBucket | None = None
+
+    if tier_idx is not None:
+        prev_entry: tuple[str, DakanuBaselineBucket] | None = None
+        for idx in range(tier_idx - 1, -1, -1):
+            key, _, _, label = _TIER_BASELINE_KEYS[idx]
+            cand = all_tiers.get(key)
+            if cand is not None and cand.metrics:
+                prev_entry = (f"{label}均值", cand)
+                break
+
+        curr_key, _, _, curr_label = _TIER_BASELINE_KEYS[tier_idx]
+        curr_bucket = all_tiers.get(curr_key)
+        if curr_bucket is not None and curr_bucket.metrics:
+            scale_bucket = curr_bucket
+
+        next_entry: tuple[str, DakanuBaselineBucket] | None = None
+        for idx in range(tier_idx + 1, len(_TIER_BASELINE_KEYS)):
+            key, _, _, label = _TIER_BASELINE_KEYS[idx]
+            cand = all_tiers.get(key)
+            if cand is not None and cand.metrics:
+                next_entry = (f"{label}均值", cand)
+                break
+
+        if prev_entry is not None:
+            selected.append((prev_entry[0], prev_entry[1], "#34d399", "rgba(52,211,153,0.06)", "3 3", "1.5"))
+        if curr_bucket is not None and curr_bucket.metrics:
+            selected.append((f"{curr_label}均值", curr_bucket, "#60a5fa", "rgba(96,165,250,0.12)", "5 3", "1.8"))
+        if next_entry is not None:
+            selected.append((next_entry[0], next_entry[1], "#f472b6", "rgba(244,114,182,0.06)", "6 2 2 2", "1.6"))
+
+    if not selected:
+        fallback = baseline.baselines.get("all")
+        if fallback is None or not fallback.metrics:
+            return None
+        selected.append(("全站均值", fallback, "#60a5fa", "rgba(96,165,250,0.12)", "5 3", "1.8"))
+        scale_bucket = fallback
+
+    if scale_bucket is None:
+        scale_bucket = baseline.baselines.get("all") or selected[0][1]
+
+    total = len(_RADAR_SPECS)
+    scale_bounds: list[tuple[float, float]] = []
+    player_coords: list[tuple[float, float]] = []
+    labels: list[RadarLabelItem] = []
+    has_any_player = False
+
+    for idx, (key, label, _, _, _, _) in enumerate(_RADAR_SPECS):
+        m_obj = scale_bucket.metrics.get(key)
+        if m_obj is not None:
+            raw_low = m_obj.min if m_obj.min is not None else m_obj.p10
+            raw_high = m_obj.max if m_obj.max is not None else m_obj.p90
+            low = min(raw_low or 0.0, raw_high or 0.0)
+            high = max(raw_low or 0.0, raw_high or 0.0)
+        else:
+            low, high = 0.0, 1.0
+        scale_bounds.append((low, high))
+
+        p_val = _summary_metric_value(profile.summary, key)
+        if p_val is not None:
+            has_any_player = True
+        player_coords.append(_radar_coord(idx, total, _radar_scale(p_val, low, high)))
+
+        angle = 2.0 * math.pi * idx / total - math.pi / 2.0
+        cos_a = math.cos(angle)
+        sin_a = math.sin(angle)
+        lx = _RADAR_CX + cos_a * _RADAR_LABEL_RADIUS
+        ly = _RADAR_CY + sin_a * _RADAR_LABEL_RADIUS + (4.0 if sin_a > -0.5 else -1.0)
+        anchor = "start" if cos_a > 0.25 else ("end" if cos_a < -0.25 else "middle")
+        labels.append(RadarLabelItem(x=f"{lx:.1f}", y=f"{ly:.1f}", anchor=anchor, label=label))
+
+    if not has_any_player:
+        return None
+
+    baseline_series = tuple(
+        RadarSeriesItem(
+            label=s_label,
+            points=_bucket_mean_points(s_bucket, scale_bounds),
+            color=color,
+            fill=fill,
+            dasharray=dasharray,
+            stroke_width=stroke_width,
+        )
+        for s_label, s_bucket, color, fill, dasharray, stroke_width in selected
+    )
+    grid_polygons = tuple(
+        " ".join(f"{x:.1f},{y:.1f}" for x, y in (_radar_coord(i, total, float(level)) for i in range(total)))
+        for level in (25, 50, 75, 100)
+    )
+    spokes = tuple(
+        RadarAxisPoint(x=f"{x:.1f}", y=f"{y:.1f}") for x, y in (_radar_coord(i, total, 100.0) for i in range(total))
+    )
+    return RadarBlock(
+        grid_polygons=grid_polygons,
+        spokes=spokes,
+        baseline_series=baseline_series,
+        player_points=" ".join(f"{x:.1f},{y:.1f}" for x, y in player_coords),
+        player_dots=tuple(RadarAxisPoint(x=f"{x:.1f}", y=f"{y:.1f}") for x, y in player_coords),
+        labels=tuple(labels),
+    )
 
 
 def _build_summary_context(profile: DakanuProfile, assets: SummaryAssets) -> SummaryTemplateContext:
@@ -1352,18 +1946,21 @@ def _build_summary_context(profile: DakanuProfile, assets: SummaryAssets) -> Sum
 
     previous = "、".join(player.previousNames[:2]) or "无"
     region_label = presence.regionLabel if presence is not None and presence.regionLabel else ""
-    presence_text, presence_online = _build_presence_line(presence)
+    presence_text, presence_sub, presence_online = _build_presence_line(presence)
 
+    selected_roles = select_summary_roles(profile, is_season_view=assets.is_season_view)
     roles = tuple(
         _build_role_item(
             role,
             assets.role_images[role.roleId] if role.roleId in assets.role_images else "",
             ui,
         )
-        for role in profile.roles[:5]
+        for role in selected_roles[:5]
     )
+    roles_has_kda = any(bool(item.kda) for item in roles)
     modes = tuple(_build_mode_item(mode) for mode in profile.modes[:3])
     total_damage = _num(summary.damage)
+    has_assist_data = summary.hasAssistData
 
     return SummaryTemplateContext(
         nickname=player.nickname,
@@ -1374,11 +1971,14 @@ def _build_summary_context(profile: DakanuProfile, assets: SummaryAssets) -> Sum
         avatar_frame=assets.avatar_frame,
         region_label=region_label,
         presence_text=presence_text,
+        presence_sub=presence_sub,
         presence_online=presence_online,
         clan_name=assets.clan_name,
         level=player.level,
         laud=player.laud,
         previous_names=previous,
+        platform_mark=_build_platform_mark(player),
+        player_tags=_build_player_badges(player),
         like_count=rank.likeCount,
         tier_icon=assets.tier_icon,
         cur_tier_display=cur_tier_display,
@@ -1395,29 +1995,34 @@ def _build_summary_context(profile: DakanuProfile, assets: SummaryAssets) -> Sum
         baseplate=assets.baseplate,
         frame=assets.frame,
         medals=_build_medals(player, assets.medal_images),
+        collection=_build_collection_block(profile.careerCollect),
         rounds=summary.rounds,
         wins=summary.wins,
+        draws=summary.draws,
         losses=summary.losses,
+        has_assist_data=has_assist_data,
         win_rate_text=_pct(summary.winRate),
         kills=summary.kills,
         deaths=summary.deaths,
         assists=summary.assists,
         kd_text=f"{summary.kd:.2f}",
-        kda_text=f"{summary.kda:.2f}",
+        kda_text=f"{summary.kda:.2f}" if has_assist_data else "—",
         total_damage=total_damage,
         avg_damage=_num(summary.avgDamage),
         round_avg_damage=f"{summary.roundAveDamage:.1f}",
         avg_kill=f"{summary.avgKill:.2f}",
         avg_death=f"{summary.avgDeath:.2f}",
-        avg_assist=f"{summary.avgAssist:.2f}",
+        avg_assist=f"{summary.avgAssist:.2f}" if has_assist_data else "—",
         headshot_rate=_pct(summary.headshotRate),
         mvp_rate=_pct(summary.mvpRate),
         mvp_count=summary.mvpCount,
         ranked_strip=_build_ranked_strip(profile.modes),
+        radar=_build_radar_block(profile, assets.baseline),
         recent_form=None if assets.is_season_view else _build_recent_form(profile, assets.role_images),
         trend=None if assets.is_season_view else _build_trend(profile, assets),
         activity_hours=None if assets.is_season_view else _build_activity_hours(profile.matches),
         roles=roles,
+        roles_has_kda=roles_has_kda,
         modes=modes,
         recent_matches=() if assets.is_season_view else _build_recent_matches(assets),
         team_ups=() if assets.is_season_view else _build_team_ups(profile, assets.avatar_images),
@@ -1461,6 +2066,8 @@ async def render_summary_card(profile: DakanuProfile, assets: SummaryAssets) -> 
             recent_match_views=assets.recent_match_views,
             is_season_view=assets.is_season_view,
             ui_textures=ui_textures,
+            baseline=assets.baseline,
+            singularity_floor_score=assets.singularity_floor_score,
         )
     return await render_card(
         "summary_card.html",
