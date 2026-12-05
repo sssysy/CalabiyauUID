@@ -41,6 +41,7 @@ from .models.ranking import (
     DakanuRolesRankingBoard,
 )
 from .models.baseline import DakanuBaseline
+from .models.streamer import DakanuStreamerEntry, DakanuStreamersResponse
 from .models.community import DakanuGameActivity, DakanuChatAggregate
 from .models.match_stats import (
     DakanuMatchStatistics,
@@ -765,3 +766,34 @@ async def fetch_match_statistics(room_id: str, *, region: str = "cn") -> DakanuM
     """获取单场对局的回放解析全局统计数据。"""
     result = await fetch_match_statistics_payload(room_id, region=region)
     return result.stats
+
+
+async def fetch_streamers(*, refresh: bool = False) -> DakanuStreamersResponse:
+    """读取 Dakanu 认证主播列表及直播状态。"""
+    params: dict[str, int] = {"refresh": 1} if refresh else {}
+    payload = await request_json(
+        "GET",
+        "/api/streamers",
+        params=params or None,
+        timeout=20.0,
+        log_tag="[卡拉彼丘·主播状态]",
+        label="主播直播状态",
+        upstream_error_msg="战绩站暂时无法读取主播直播状态，请稍后再试。",
+        fallback_error_msg="读取主播直播状态失败，请稍后再试。",
+    )
+    data = _require_ok_dict(payload, log_tag="[卡拉彼丘·主播状态]", label="主播直播状态")
+    raw_streamers = data.get("streamers")
+    if not isinstance(raw_streamers, list):
+        logger.warning("[卡拉彼丘·主播状态] 主播直播状态响应缺少 streamers 列表")
+        raise DakanuError("主播直播状态数据格式异常，请稍后再试。")
+    entries = parse_tolerant_list(DakanuStreamerEntry, raw_streamers)
+    raw_updated = data.get("updatedAt")
+    updated_at = raw_updated if isinstance(raw_updated, int) and not isinstance(raw_updated, bool) else 0
+    raw_refreshing = data.get("refreshing")
+    refreshing = raw_refreshing if isinstance(raw_refreshing, bool) else False
+    return DakanuStreamersResponse(
+        ok=True,
+        streamers=entries,
+        updatedAt=updated_at,
+        refreshing=refreshing,
+    )

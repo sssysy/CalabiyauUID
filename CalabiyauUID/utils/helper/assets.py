@@ -1,8 +1,11 @@
 """资源仓库中的本地素材路径。"""
 
+import io
 import re
 import base64
 from pathlib import Path
+
+from PIL import Image, UnidentifiedImageError
 
 from gsuid_core.pool import to_thread
 
@@ -202,3 +205,29 @@ async def read_image_data_uri(path: Path | None) -> str:
     if path is None:
         return ""
     return await to_thread(_read_image_data_uri_sync)(path)
+
+
+def _read_resized_image_data_uri_sync(path: Path, max_size: tuple[int, int]) -> str:
+    if not path.is_file() or path.stat().st_size <= 0:
+        return ""
+    try:
+        with Image.open(path) as img:
+            converted = img.convert("RGBA" if img.mode in ("RGBA", "LA") else "RGB")
+            converted.thumbnail(max_size, Image.Resampling.LANCZOS)
+            buf = io.BytesIO()
+            if converted.mode == "RGBA":
+                converted.save(buf, format="PNG", optimize=True)
+                suffix = ".png"
+            else:
+                converted.save(buf, format="JPEG", quality=88, optimize=True)
+                suffix = ".jpg"
+            return image_data_uri(buf.getvalue(), suffix)
+    except (OSError, UnidentifiedImageError):
+        return ""
+
+
+async def read_resized_image_data_uri(path: Path | None, max_size: tuple[int, int]) -> str:
+    """在线程池缩放本地图片并编码为 data URI，避免高分辨率原图撑大模板。"""
+    if path is None:
+        return ""
+    return await to_thread(_read_resized_image_data_uri_sync)(path, max_size)

@@ -1,0 +1,319 @@
+{% extends "_base_game_ui.html" %}
+{% block title %}卡拉彼丘 · 直播中主播{% endblock %}
+{% block topbar_brand %}卡拉彼丘{% endblock %}
+{% block topbar_tab %}直播主播{% endblock %}
+{% block topbar_right %}
+<div class="topbar-right">
+  <div class="topbar-chip"><span>直播中</span><strong class="is-gold">{{ data.live_count }}</strong></div>
+  {% if data.updated_text %}
+  <div class="topbar-chip"><span>更新</span><strong>{{ data.updated_text }}</strong></div>
+  {% endif %}
+</div>
+{% endblock %}
+{% block extra_css %}
+.list-wrap {
+  padding: 14px 16px 16px;
+}
+.streamer-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.streamer-row {
+  display: flex;
+  gap: 12px;
+  width: 100%;
+  align-items: stretch;
+}
+.streamer-card {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  gap: 14px;
+  padding: 12px;
+  background: rgba(24, 28, 35, 0.74);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-left: 3px solid #be2e3b;
+}
+.streamer-card.is-spacer {
+  visibility: hidden;
+}
+.cover-box {
+  position: relative;
+  width: 208px;
+  height: 117px;
+  flex: none;
+  background: #181c23;
+  border: 1px solid rgba(255, 255, 255, 0.20);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.cover-box img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.cover-fallback {
+  font-size: 13px;
+  color: #94a3b8;
+  font-weight: 600;
+}
+.badge-live {
+  position: absolute;
+  left: 6px;
+  top: 6px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 7px;
+  background: rgba(190, 46, 59, 0.94);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+}
+.badge-live-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 3px;
+  background: #ffffff;
+  flex: none;
+}
+.badge-heat {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  padding: 2px 7px;
+  background: rgba(16, 19, 25, 0.86);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: #f0c63d;
+  font-size: 11px;
+  font-weight: 700;
+  font-family: "Mono", Consolas, monospace;
+}
+.card-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+}
+.info-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.avatar-box {
+  width: 40px;
+  height: 40px;
+  flex: none;
+  background: #1f242c;
+  border: 1.5px solid rgba(255, 255, 255, 0.34);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.avatar-box img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.avatar-fallback {
+  font-size: 16px;
+  font-weight: 700;
+  color: #cbd5e1;
+}
+.name-col {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.name-line {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+.streamer-name {
+  font-size: 16px;
+  font-weight: 700;
+  color: #ffffff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tag-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.plat-tag {
+  padding: 1px 6px;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.plat-bilibili {
+  background: rgba(0, 161, 214, 0.24);
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  color: #7dd3fc;
+}
+.plat-douyin {
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.30);
+  color: #f8fafc;
+}
+.game-tag {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 6px;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.game-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 3px;
+  flex: none;
+}
+.game-online {
+  background: rgba(34, 197, 94, 0.18);
+  border: 1px solid rgba(74, 222, 128, 0.40);
+  color: #86efac;
+}
+.game-online .game-dot {
+  background: #4ade80;
+}
+.game-offline {
+  background: rgba(148, 163, 184, 0.14);
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  color: #cbd5e1;
+}
+.game-offline .game-dot {
+  background: #94a3b8;
+}
+.room-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: #f1f5f9;
+  line-height: 1.35;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.meta-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding-top: 6px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+.meta-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11.5px;
+  color: #b5c0cf;
+  min-width: 0;
+}
+.meta-acc {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.meta-uid {
+  flex: none;
+  font-family: "Mono", Consolas, monospace;
+  color: #9fb0c5;
+}
+.meta-url {
+  font-size: 11.5px;
+  font-family: "Mono", Consolas, monospace;
+  color: #7cc0ff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+{% endblock %}
+{% block content %}
+<div class="panel">
+  <div class="panel-head">
+    <div class="panel-head-left">
+      <span class="panel-accent"></span>
+      <span class="panel-title">直播中主播</span>
+    </div>
+    <span class="panel-note">共 <b>{{ data.live_count }}</b> 位直播中</span>
+  </div>
+  <div class="list-wrap">
+    {% if data.rows %}
+    <div class="streamer-grid">
+      {% for row in data.rows %}
+      <div class="streamer-row">
+        {% for item in row %}
+        {% if item %}
+        <div class="streamer-card">
+          <div class="cover-box">
+            {% if item.cover_uri %}
+            <img src="{{ item.cover_uri }}" alt="">
+            {% else %}
+            <span class="cover-fallback">暂无封面</span>
+            {% endif %}
+            <div class="badge-live"><span class="badge-live-dot"></span><span>直播中</span></div>
+            {% if item.heat_text %}
+            <div class="badge-heat">{{ item.heat_text }}</div>
+            {% endif %}
+          </div>
+          <div class="card-info">
+            <div class="info-head">
+              <div class="avatar-box">
+                {% if item.avatar_uri %}
+                <img src="{{ item.avatar_uri }}" alt="">
+                {% else %}
+                <span class="avatar-fallback">{{ item.initial }}</span>
+                {% endif %}
+              </div>
+              <div class="name-col">
+                <div class="name-line">
+                  <span class="streamer-name">{{ item.display_name }}</span>
+                </div>
+                <div class="tag-row">
+                  <span class="plat-tag plat-{{ item.platform_key }}">{{ item.platform_label }}</span>
+                  <span class="game-tag game-{{ item.game_state_key }}"><span class="game-dot"></span><span>{{ item.game_state_label }}</span></span>
+                </div>
+              </div>
+            </div>
+            <div class="room-title">{{ item.room_title }}</div>
+            <div class="meta-footer">
+              <div class="meta-line">
+                <span class="meta-acc">{{ item.account_label }}</span>
+                <span class="meta-uid">{{ item.uid_label }}</span>
+              </div>
+              <div class="meta-url">{{ item.room_short_url }}</div>
+            </div>
+          </div>
+        </div>
+        {% else %}
+        <div class="streamer-card is-spacer"></div>
+        {% endif %}
+        {% endfor %}
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-box">当前暂无主播直播中</div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

@@ -320,6 +320,33 @@
                 "need_admin": false
             },
             {
+                "name": "直播中主播",
+                "desc": "查看当前正在直播的卡拉彼丘认证主播列表卡片",
+                "eg": "直播中主播",
+                "highlight": 0,
+                "need_ck": false,
+                "need_sk": false,
+                "need_admin": false
+            },
+            {
+                "name": "订阅主播",
+                "desc": "订阅指定认证主播的开播提醒卡片推送",
+                "eg": "订阅主播 1234567",
+                "highlight": 0,
+                "need_ck": false,
+                "need_sk": false,
+                "need_admin": false
+            },
+            {
+                "name": "取消订阅主播",
+                "desc": "取消指定认证主播的开播提醒推送",
+                "eg": "取消订阅主播 1234567",
+                "highlight": 0,
+                "need_ck": false,
+                "need_sk": false,
+                "need_admin": false
+            },
+            {
                 "name": "活跃图",
                 "desc": "查看玩家活跃趋势卡片，支持 6h/24h/7d/30d",
                 "eg": "活跃图(6h|24h|7d|30d)",
