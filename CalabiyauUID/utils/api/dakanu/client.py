@@ -17,6 +17,10 @@ from gsuid_core.logger import logger
 BASE_URL = "https://www.dakanu.com"
 _DEFAULT_TIMEOUT = 30.0
 _CLIENT_LIMITS = httpx.Limits(max_connections=20, max_keepalive_connections=10)
+_BROWSER_UA = (
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36"
+)
+_DEFAULT_HEADERS = {"User-Agent": _BROWSER_UA}
 
 _client: httpx.AsyncClient | None = None
 _client_loop: asyncio.AbstractEventLoop | None = None
@@ -36,6 +40,7 @@ def get_dakanu_client() -> httpx.AsyncClient:
         return _client
     _client = httpx.AsyncClient(
         base_url=BASE_URL,
+        headers=_DEFAULT_HEADERS,
         timeout=httpx.Timeout(_DEFAULT_TIMEOUT),
         follow_redirects=True,
         limits=_CLIENT_LIMITS,
@@ -107,6 +112,7 @@ async def request_raw(
     *,
     params: Mapping[str, str | int] | None = None,
     headers: Mapping[str, str] | None = None,
+    json_body: Any = None,
     timeout: float | None = None,
     ephemeral: bool = False,
 ) -> httpx.Response:
@@ -115,12 +121,13 @@ async def request_raw(
     if ephemeral:
         async with httpx.AsyncClient(
             base_url=BASE_URL,
+            headers=_DEFAULT_HEADERS,
             timeout=httpx.Timeout(timeout if timeout is not None else _DEFAULT_TIMEOUT),
             follow_redirects=True,
         ) as client:
-            return await client.request(method, path, params=params, headers=headers)
+            return await client.request(method, path, params=params, headers=headers, json=json_body)
     client = get_dakanu_client()
-    return await client.request(method, path, params=params, headers=headers, timeout=request_timeout)
+    return await client.request(method, path, params=params, headers=headers, json=json_body, timeout=request_timeout)
 
 
 async def request_json(
@@ -129,6 +136,7 @@ async def request_json(
     *,
     params: Mapping[str, str | int] | None = None,
     headers: Mapping[str, str] | None = None,
+    json_body: Any = None,
     timeout: float | None = None,
     log_tag: str,
     label: str,
@@ -144,7 +152,14 @@ async def request_json(
 ) -> Any:
     """统一发送异步 JSON 请求并把 HTTP/网络/格式异常映射为 DakanuError。"""
     try:
-        response = await request_raw(method, path, params=params, headers=headers, timeout=timeout)
+        response = await request_raw(
+            method,
+            path,
+            params=params,
+            headers=headers,
+            json_body=json_body,
+            timeout=timeout,
+        )
     except httpx.TimeoutException:
         logger.warning(f"{log_tag} 请求{label}超时")
         raise DakanuError(timeout_error_msg or network_error_msg or f"请求{label}失败，请稍后再试。") from None

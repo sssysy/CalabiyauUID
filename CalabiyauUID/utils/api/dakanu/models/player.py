@@ -6,7 +6,7 @@ from typing import Any
 
 from pydantic import Field, field_validator, model_validator
 
-from .base import OptInt, ZeroInt, EmptyStr, FalseBool, ZeroFloat, DakanuModel, ZeroRoundInt, parse_tolerant_list
+from .base import IdStr, OptInt, ZeroInt, EmptyStr, FalseBool, ZeroFloat, DakanuModel, ZeroRoundInt, parse_tolerant_list
 from .match import DakanuMatch
 
 
@@ -109,6 +109,15 @@ class DakanuPresence(DakanuModel):
     winGames: OptInt = None
     mvpCount: OptInt = None
     totalGames: OptInt = None
+
+
+class DakanuPresencePlayer(DakanuModel):
+    playerId: IdStr
+    presence: DakanuPresence
+
+
+class DakanuPresenceResponse(DakanuModel):
+    players: list[DakanuPresencePlayer] = Field(default_factory=list)
 
 
 class DakanuRank(DakanuModel):

@@ -32,6 +32,7 @@ from .models.player import (
     DakanuRefreshJob,
     DakanuPlayerSeason,
     DakanuPlayerSuggestion,
+    DakanuPresenceResponse,
 )
 from .models.ranking import (
     DakanuRankingFloor,
@@ -98,6 +99,23 @@ async def fetch_profile(player_id: str) -> DakanuProfile:
     )
     data = _require_ok_dict(payload, log_tag="[卡拉彼丘·战绩总览]", label="战绩")
     return parse_model(DakanuProfile, data.get("profile"), log_tag="[卡拉彼丘·战绩总览]", label="战绩")
+
+
+async def fetch_presence(player_ids: list[str]) -> DakanuPresenceResponse:
+    """批量读取玩家在线状态；接口请求字段固定为 player_ids。"""
+    cleaned = [player_id.strip() for player_id in player_ids if player_id.strip()]
+    if not cleaned:
+        return DakanuPresenceResponse()
+    payload = await request_json(
+        "POST",
+        "/api/summoner/presence",
+        headers={"X-Karabi-Region": "cn"},
+        json_body={"player_ids": cleaned},
+        log_tag="[卡拉彼丘·在线状态]",
+        label="在线状态",
+    )
+    data = _require_ok_dict(payload, log_tag="[卡拉彼丘·在线状态]", label="在线状态")
+    return parse_model(DakanuPresenceResponse, data, log_tag="[卡拉彼丘·在线状态]", label="在线状态")
 
 
 async def fetch_profile_refreshed(player_id: str) -> DakanuProfile:
