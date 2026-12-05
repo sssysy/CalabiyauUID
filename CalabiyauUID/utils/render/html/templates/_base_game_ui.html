@@ -190,6 +190,7 @@ body {
 <body>
 <div class="canvas">
   <div class="canvas-veil">
+    {% block topbar %}
     <div class="topbar">
       <div class="topbar-left">
         <div class="topbar-brand">{% block topbar_brand %}卡拉彼丘{% endblock %}</div>
@@ -205,6 +206,7 @@ body {
       </div>
       {% block topbar_right %}{% endblock %}
     </div>
+    {% endblock %}
 
     <div class="body-wrap">
       {% block content %}{% endblock %}

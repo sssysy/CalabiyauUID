@@ -2,7 +2,9 @@
 
 from dataclasses import dataclass
 
-from ..render import CARD_WIDTH, CardTemplateContext, render_card
+from ..render import CardTemplateContext, render_card
+
+_AUTO_SIGN_CARD_WIDTH = 720
 
 
 @dataclass(frozen=True)
@@ -40,6 +42,6 @@ async def render_auto_sign_card(
     return await render_card(
         "fanbook_auto_sign_card.html",
         context,
-        width=CARD_WIDTH,
-        default_font_size=24.0,
+        width=_AUTO_SIGN_CARD_WIDTH,
+        default_font_size=15.0,
     )

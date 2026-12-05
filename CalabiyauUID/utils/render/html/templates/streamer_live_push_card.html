@@ -1,30 +1,30 @@
 {% extends "_base_game_ui.html" %}
 {% block title %}卡拉彼丘 · 开播提醒{% endblock %}
-{% block topbar_brand %}卡拉彼丘{% endblock %}
-{% block topbar_tab %}开播提醒{% endblock %}
-{% block topbar_right %}
-<div class="topbar-right">
-  <div class="topbar-chip"><span>平台</span><strong class="is-blue">{{ data.platform_label }}</strong></div>
-  <div class="topbar-chip"><span>游戏</span><strong{% if data.game_online %} class="is-gold"{% endif %}>{{ data.game_state_label }}</strong></div>
-  {% if data.checked_text %}
-  <div class="topbar-chip"><span>时间</span><strong>{{ data.checked_text }}</strong></div>
-  {% endif %}
-</div>
-{% endblock %}
+{% block topbar %}{% endblock %}
 {% block extra_css %}
+.canvas-veil {
+  background: linear-gradient(180deg, rgba(28, 33, 42, 0.80) 0%, rgba(24, 28, 36, 0.86) 100%);
+  padding-bottom: 14px;
+}
+.body-wrap {
+  padding: 18px 18px 0;
+}
+.panel {
+  background: transparent;
+  border: none;
+}
 .push-body {
-  padding: 18px 20px 20px;
+  padding: 0;
   display: flex;
-  gap: 20px;
-  align-items: stretch;
+  flex-direction: column;
+  gap: 16px;
 }
 .push-cover {
   position: relative;
-  width: 464px;
-  height: 261px;
+  width: 100%;
+  height: 318px;
   flex: none;
   background: #181c23;
-  border: 1.5px solid rgba(255, 255, 255, 0.26);
   overflow: hidden;
   display: flex;
   align-items: center;
@@ -43,8 +43,8 @@
 }
 .live-pill {
   position: absolute;
-  left: 10px;
-  top: 10px;
+  left: 12px;
+  top: 12px;
   display: flex;
   align-items: center;
   gap: 6px;
@@ -62,38 +62,31 @@
   background: #ffffff;
   flex: none;
 }
-.heat-pill {
-  position: absolute;
-  right: 10px;
-  bottom: 10px;
-  padding: 4px 10px;
-  background: rgba(16, 19, 25, 0.88);
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  color: #f0c63d;
-  font-size: 13px;
-  font-weight: 700;
-  font-family: "Mono", Consolas, monospace;
+.push-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-width: 0;
 }
-.push-main {
+.push-info {
   flex: 1;
   min-width: 0;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  gap: 14px;
+  gap: 12px;
 }
 .anchor-header {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 11px;
   min-width: 0;
 }
 .anchor-avatar {
-  width: 64px;
-  height: 64px;
+  width: 48px;
+  height: 48px;
   flex: none;
   background: #1f242c;
-  border: 2px solid rgba(255, 255, 255, 0.38);
   overflow: hidden;
   display: flex;
   align-items: center;
@@ -106,7 +99,7 @@
   object-fit: cover;
 }
 .avatar-fallback {
-  font-size: 24px;
+  font-size: 20px;
   font-weight: 700;
   color: #cbd5e1;
 }
@@ -115,10 +108,38 @@
   min-width: 0;
   display: flex;
   flex-direction: column;
+  justify-content: center;
+  gap: 3px;
+}
+.anchor-name-row {
+  display: flex;
+  align-items: center;
   gap: 7px;
+  min-width: 0;
+}
+.platform-logo {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.platform-logo svg {
+  display: block;
+  width: 20px;
+  height: 20px;
+}
+.platform-short {
+  flex: none;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
 }
 .anchor-name {
-  font-size: 26px;
+  flex: 0 1 auto;
+  min-width: 0;
+  font-size: 21px;
   font-weight: 700;
   color: #ffffff;
   line-height: 1.2;
@@ -126,135 +147,48 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.anchor-tags {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.plat-tag {
-  padding: 2px 9px;
-  font-size: 12px;
-  font-weight: 700;
-}
-.plat-bilibili {
-  background: rgba(0, 161, 214, 0.24);
-  border: 1px solid rgba(56, 189, 248, 0.45);
-  color: #7dd3fc;
-}
-.plat-douyin {
-  background: rgba(255, 255, 255, 0.12);
-  border: 1px solid rgba(255, 255, 255, 0.30);
-  color: #f8fafc;
-}
-.game-tag {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  padding: 2px 9px;
-  font-size: 12px;
-  font-weight: 600;
-}
-.game-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 4px;
-  flex: none;
-}
-.game-online {
-  background: rgba(34, 197, 94, 0.18);
-  border: 1px solid rgba(74, 222, 128, 0.42);
-  color: #86efac;
-}
-.game-online .game-dot {
-  background: #4ade80;
-}
-.game-offline {
-  background: rgba(148, 163, 184, 0.14);
-  border: 1px solid rgba(148, 163, 184, 0.30);
-  color: #cbd5e1;
-}
-.game-offline .game-dot {
-  background: #94a3b8;
-}
-.title-box {
-  background: rgba(24, 28, 35, 0.76);
-  border: 1px solid rgba(255, 255, 255, 0.10);
-  border-left: 4px solid #be2e3b;
-  padding: 13px 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-.title-label {
-  font-size: 11.5px;
+.anchor-account {
+  font-size: 14px;
+  font-weight: 500;
   color: #9fb0c5;
-  font-weight: 600;
-  letter-spacing: 0.4px;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
-.title-text {
-  font-size: 20px;
+.room-title {
+  font-size: 24px;
   font-weight: 700;
-  color: #ffffff;
+  color: #f8fafc;
   line-height: 1.35;
   word-break: break-all;
 }
-.metrics-row {
-  display: flex;
-  gap: 10px;
-  width: 100%;
-}
-.metric-cell {
-  flex: 1;
-  min-width: 0;
-  background: rgba(24, 28, 35, 0.68);
-  border: 1px solid rgba(255, 255, 255, 0.10);
-  padding: 10px 12px;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-.metric-cell.is-wide {
-  flex: 1.4;
-}
-.metric-k {
-  font-size: 11.5px;
-  color: #9fb0c5;
-}
-.metric-v {
-  font-size: 15px;
+.heat-num {
+  font-size: 19px;
   font-weight: 700;
-  color: #f8fafc;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.metric-v.is-gold {
   color: #f0c63d;
   font-family: "Mono", Consolas, monospace;
+  line-height: 1.2;
 }
-.metric-v.is-blue {
-  color: #7cc0ff;
-  font-family: "Mono", Consolas, monospace;
-  font-size: 13.5px;
-}
-.metric-sub {
-  font-size: 11.5px;
-  color: #b5c0cf;
-  font-family: "Mono", Consolas, monospace;
-  white-space: nowrap;
+.qr-box {
+  width: 144px;
+  height: 144px;
+  flex: none;
+  border-radius: 16px;
   overflow: hidden;
-  text-overflow: ellipsis;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.qr-box img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
 }
 {% endblock %}
 {% block content %}
 <div class="panel">
-  <div class="panel-head">
-    <div class="panel-head-left">
-      <span class="panel-accent"></span>
-      <span class="panel-title">主播开播</span>
-    </div>
-    <span class="panel-note">{{ data.room_url }}</span>
-  </div>
   <div class="push-body">
     <div class="push-cover">
       {% if data.cover_uri %}
@@ -263,50 +197,45 @@
       <span class="cover-fallback">暂无封面</span>
       {% endif %}
       <div class="live-pill"><span class="live-pill-dot"></span><span>直播中</span></div>
-      {% if data.heat_text %}
-      <div class="heat-pill">{{ data.heat_text }}</div>
-      {% endif %}
     </div>
-    <div class="push-main">
-      <div class="anchor-header">
-        <div class="anchor-avatar">
-          {% if data.avatar_uri %}
-          <img src="{{ data.avatar_uri }}" alt="">
-          {% else %}
-          <span class="avatar-fallback">{{ data.initial }}</span>
-          {% endif %}
-        </div>
-        <div class="anchor-meta">
-          <div class="anchor-name">{{ data.display_name }}</div>
-          <div class="anchor-tags">
-            <span class="plat-tag plat-{{ data.platform_key }}">{{ data.platform_label }}</span>
-            <span class="game-tag game-{{ data.game_state_key }}"><span class="game-dot"></span><span>{{ data.game_state_label }}</span></span>
+    <div class="push-bottom">
+      <div class="push-info">
+        <div class="anchor-header">
+          <div class="anchor-avatar">
+            {% if data.avatar_uri %}
+            <img src="{{ data.avatar_uri }}" alt="">
+            {% else %}
+            <span class="avatar-fallback">{{ data.initial }}</span>
+            {% endif %}
+          </div>
+          <div class="anchor-meta">
+            <div class="anchor-name-row">
+              {% if data.platform_svg_path %}
+              <span class="platform-logo">
+                <svg viewBox="0 0 24 24" width="20" height="20">
+                  <path d="{{ data.platform_svg_path }}" fill="{{ data.platform_color }}" />
+                </svg>
+              </span>
+              {% elif data.platform_short_label %}
+              <span class="platform-short" style="color: {{ data.platform_color }};">{{ data.platform_short_label }}</span>
+              {% endif %}
+              <span class="anchor-name">{{ data.display_name }}</span>
+            </div>
+            {% if data.account_hint %}
+            <div class="anchor-account">{{ data.account_hint }}</div>
+            {% endif %}
           </div>
         </div>
+        <div class="room-title">{{ data.room_title }}</div>
+        {% if data.heat_num %}
+        <div class="heat-num">{{ data.heat_num }}</div>
+        {% endif %}
       </div>
-
-      <div class="title-box">
-        <div class="title-label">直播间标题</div>
-        <div class="title-text">{{ data.room_title }}</div>
+      {% if data.qr_uri %}
+      <div class="qr-box">
+        <img src="{{ data.qr_uri }}" alt="">
       </div>
-
-      <div class="metrics-row">
-        <div class="metric-cell">
-          <div class="metric-k">游戏账号</div>
-          <div class="metric-v">{{ data.account_name }}</div>
-          <div class="metric-sub">{{ data.account_uid }}</div>
-        </div>
-        <div class="metric-cell">
-          <div class="metric-k">直播间热度</div>
-          <div class="metric-v is-gold">{{ data.heat_num }}</div>
-          <div class="metric-sub">{{ data.platform_label }}</div>
-        </div>
-        <div class="metric-cell is-wide">
-          <div class="metric-k">直播间地址</div>
-          <div class="metric-v is-blue">{{ data.room_short_url }}</div>
-          <div class="metric-sub">{{ data.checked_full }}</div>
-        </div>
-      </div>
+      {% endif %}
     </div>
   </div>
 </div>
