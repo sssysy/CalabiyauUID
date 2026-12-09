@@ -47,6 +47,21 @@ def avatar_image_url(avatar_id: int) -> str:
     return f"{BASE_URL}/avatars/{avatar_id}.webp"
 
 
+def baseplate_image_url(avatar_id: int) -> str:
+    """按头像 ID 返回站点背景底板地址。"""
+    return f"{BASE_URL}/baseplates-lg/{avatar_id}.webp"
+
+
+def frame_image_url(border_id: int) -> str:
+    """按边框 ID 返回站点头像框地址。"""
+    return f"{BASE_URL}/frames-pc/{border_id}.webp"
+
+
+def map_wide_image_url(slug: str) -> str:
+    """按地图 slug 返回站点宽幅地图地址。"""
+    return f"{BASE_URL}/maps-wide/{slug}.webp" if slug else ""
+
+
 def tier_image_url(tier_index: int) -> str:
     """按段位图标编号返回站点段位图标地址。"""
     return f"{BASE_URL}/tiers/tier-{tier_index}.png" if tier_index > 0 else ""

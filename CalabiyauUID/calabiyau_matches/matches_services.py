@@ -16,7 +16,7 @@ from ..utils.helper.assets import (
 )
 from ..utils.helper.refresh import ensure_player_snapshot
 from ..utils.helper.ai_bridge import emit_ai_text
-from ..utils.api.dakanu.assets import role_image_url
+from ..utils.api.dakanu.assets import role_image_url, avatar_image_url, map_wide_image_url
 from ..utils.api.dakanu.client import DakanuError
 from ..utils.helper.player_data import PlayerSnapshot
 from ..utils.database.model_bind import get_main_uid
@@ -48,14 +48,6 @@ async def load_recent_matches(player_id: str) -> list[MatchView]:
     return views
 
 
-def _avatar_url(avatar_id: int) -> str:
-    return f"https://www.dakanu.com/avatars/{avatar_id}.webp"
-
-
-def _map_url(slug: str) -> str:
-    return f"https://www.dakanu.com/maps-wide/{slug}.webp"
-
-
 async def _resolve_image_uri(url: str, local_path: Path | None) -> str:
     cached = await read_image_data_uri(local_path)
     if cached:
@@ -67,7 +59,7 @@ async def _resolve_image_uri(url: str, local_path: Path | None) -> str:
 async def _load_avatar_images(avatar_ids: set[int]) -> dict[int, str]:
     ordered = sorted(avatar_ids)
     uris = await asyncio.gather(
-        *(_resolve_image_uri(_avatar_url(avatar_id), local_avatar_image(avatar_id)) for avatar_id in ordered)
+        *(_resolve_image_uri(avatar_image_url(avatar_id), local_avatar_image(avatar_id)) for avatar_id in ordered)
     )
     return {avatar_id: uri for avatar_id, uri in zip(ordered, uris, strict=True)}
 
@@ -86,7 +78,9 @@ async def _load_map_images(map_infos: list[MapInfo]) -> dict[str, str]:
         if map_info.slug and map_info.slug not in unique_maps:
             unique_maps[map_info.slug] = map_info
     slugs = sorted(unique_maps)
-    uris = await asyncio.gather(*(_resolve_image_uri(_map_url(slug), local_map_slug_image(slug)) for slug in slugs))
+    uris = await asyncio.gather(
+        *(_resolve_image_uri(map_wide_image_url(slug), local_map_slug_image(slug)) for slug in slugs)
+    )
     return {slug: uri for slug, uri in zip(slugs, uris, strict=True)}
 
 

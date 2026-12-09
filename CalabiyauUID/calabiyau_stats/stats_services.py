@@ -26,7 +26,14 @@ from ..utils.helper.season import (
 )
 from ..utils.helper.refresh import ensure_player_snapshot as _ensure_fresh_snapshot
 from ..utils.helper.ai_bridge import emit_ai_text, format_player_snapshot_summary
-from ..utils.api.dakanu.assets import role_image_url, medal_image_url, avatar_image_url
+from ..utils.api.dakanu.assets import (
+    role_image_url,
+    frame_image_url,
+    medal_image_url,
+    avatar_image_url,
+    map_wide_image_url,
+    baseplate_image_url,
+)
 from ..utils.api.dakanu.client import DakanuError
 from ..utils.helper.player_data import PlayerSnapshot
 from ..utils.api.dakanu.requests import fetch_baseline, fetch_player_season, fetch_ranking_floor
@@ -140,9 +147,9 @@ async def render_snapshot_card(
     )
     avatar_id = profile.player.avatarId
     border_id = profile.player.borderId
-    avatar_url = f"https://www.dakanu.com/avatars/{avatar_id}.webp"
-    baseplate_url = f"https://www.dakanu.com/baseplates-lg/{avatar_id}.webp"
-    frame_url = f"https://www.dakanu.com/frames-pc/{border_id}.webp"
+    avatar_url = avatar_image_url(avatar_id)
+    baseplate_url = baseplate_image_url(avatar_id)
+    frame_url = frame_image_url(border_id)
     avatar_path = await resolve_image(avatar_url, local_avatar_image(avatar_id))
     baseplate_path = await resolve_image(baseplate_url, local_baseplate_image(avatar_id))
     frame_path = await resolve_image(frame_url, local_frame_image(border_id))
@@ -222,7 +229,7 @@ async def render_snapshot_card(
     async def _load_map(slug: str) -> tuple[str, str]:
         uri = await read_image_data_uri(local_map_slug_image(slug))
         if not uri:
-            path = await resolve_image(f"https://www.dakanu.com/maps-wide/{slug}.webp", local_map_slug_image(slug))
+            path = await resolve_image(map_wide_image_url(slug), local_map_slug_image(slug))
             uri = await read_image_data_uri(path)
         return slug, uri
 

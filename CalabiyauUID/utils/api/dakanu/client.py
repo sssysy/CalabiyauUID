@@ -14,7 +14,7 @@ from pydantic import BaseModel, ValidationError
 
 from gsuid_core.logger import logger
 
-BASE_URL = "https://www.dakanu.com"
+BASE_URL = "https://dakanu.cn"
 _DEFAULT_TIMEOUT = 30.0
 _CLIENT_LIMITS = httpx.Limits(max_connections=20, max_keepalive_connections=10)
 _BROWSER_UA = (

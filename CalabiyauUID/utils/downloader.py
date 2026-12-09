@@ -87,7 +87,7 @@ class ReplayDownloadResult:
 
 def replay_cache_path(room_id: str) -> Path:
     """返回指定对局回放在本地缓存中的目标路径。"""
-    return REPLAY_CACHE_DIR / f"dakanu.com_{room_id}.replay"
+    return REPLAY_CACHE_DIR / f"dakanu.cn_{room_id}.replay"
 
 
 def find_cached_replay(room_id: str) -> Path | None:

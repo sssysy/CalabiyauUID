@@ -136,6 +136,6 @@
 |:------:|:------:|
 | [Wuyi 无疑](https://github.com/KimigaiiWuyi) | 框架作者 |
 | [gsuid_core](https://github.com/Genshin-bots/gsuid_core) | 插件依赖框架 |
-| [dakanu](https://www.dakanu.com/) | 数据查询接口 |
+| [dakanu](https://dakanu.cn/) | 数据查询接口 |
 | [白泉幽奈](https://space.bilibili.com/2198) | 数据接口作者 |
 | [卡拉彼丘表情包](https://wiki.biligame.com/klbq/%E8%A1%A8%E6%83%85%E5%8C%85) | 帮助图和部分图片表情来源 |
