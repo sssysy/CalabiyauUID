@@ -248,6 +248,13 @@ class DakanuCareerRoleModule(DakanuModel):
     weaponSkinId: OptInt = None
 
 
+class DakanuMetaStale(DakanuModel):
+    reason: EmptyStr = ""
+    fetchedAt: OptInt = None
+    publicDataAt: OptInt = None
+    privacyHiddenAt: OptInt = None
+
+
 class DakanuMeta(DakanuModel):
     cached: FalseBool = False
     source: EmptyStr = ""
@@ -256,7 +263,7 @@ class DakanuMeta(DakanuModel):
     detailsAvailable: ZeroInt = 0
     warnings: list[str] = Field(default_factory=list)
     fetchedAt: ZeroInt = 0
-    stale: str | None = None
+    stale: DakanuMetaStale | str | bool | None = None
     currentSeasonStartedAt: OptInt = None
     observedMatches: ZeroInt = 0
     lastCheckedAt: ZeroInt = 0
