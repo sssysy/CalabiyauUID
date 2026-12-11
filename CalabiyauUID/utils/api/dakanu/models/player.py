@@ -333,14 +333,20 @@ class DakanuRefreshError(DakanuModel):
     status: ZeroInt = 0
 
 
+class DakanuRefreshWarning(DakanuModel):
+    message: EmptyStr = ""
+    code: EmptyStr = ""
+
+
 class DakanuRefreshJob(DakanuModel):
     state: EmptyStr = ""
     startedAt: OptInt = None
     finishedAt: OptInt = None
+    snapshotFetchedAt: OptInt = None
     attempt: OptInt = None
     nextAttemptAt: OptInt = None
     error: DakanuRefreshError | None = None
-    warning: dict[str, str] | None = None
+    warning: DakanuRefreshWarning | None = None
 
 
 class DakanuSeasonRankPoint(DakanuModel):

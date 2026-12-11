@@ -275,6 +275,7 @@ async def fetch_refresh_status(player_id: str) -> DakanuRefreshJob:
         f"/api/summoner/{quote(player_id, safe='')}/refresh",
         log_tag="[卡拉彼丘·刷新数据]",
         label="刷新状态",
+        ok_statuses=frozenset({200, 202}),
         status_messages={404: "刷新任务不存在或已过期。"},
         upstream_error_msg="战绩站暂时无法查询，请稍后再试。",
         fallback_error_msg="查询刷新状态失败，请稍后再试。",
@@ -286,8 +287,21 @@ async def fetch_refresh_status(player_id: str) -> DakanuRefreshJob:
     return parse_model(DakanuRefreshJob, data.get("job"), log_tag="[卡拉彼丘·刷新数据]", label="战绩")
 
 
+def _is_refreshed_profile_ready(
+    profile: DakanuProfile,
+    job: DakanuRefreshJob,
+    baseline_fetched_at: int | None,
+) -> bool:
+    # 对齐线上前端：有 snapshotFetchedAt 时按其校验同步，partial 状态允许复用当前缓存
+    if job.snapshotFetchedAt is not None:
+        return profile.meta.fetchedAt >= job.snapshotFetchedAt
+    if job.state == "partial":
+        return True
+    return baseline_fetched_at is None or profile.meta.fetchedAt > baseline_fetched_at
+
+
 async def refresh_profile(player_id: str, *, baseline_fetched_at: int | None = None) -> DakanuProfile:
-    """刷新玩家档案并确认 fetchedAt 推进；无法推进时报错，避免旧档案覆盖快照。"""
+    """刷新玩家档案并确认缓存已同步；未同步时兜底强制拉取，避免旧档案覆盖快照。"""
     restarted = False
     try:
         job = await start_profile_refresh(player_id)
@@ -321,7 +335,7 @@ async def refresh_profile(player_id: str, *, baseline_fetched_at: int | None = N
             if str(exc) != "没有找到这个玩家的战绩缓存。":
                 raise
         else:
-            if baseline_fetched_at is None or profile.meta.fetchedAt > baseline_fetched_at:
+            if _is_refreshed_profile_ready(profile, job, baseline_fetched_at):
                 return profile
         await asyncio.sleep(_REFRESH_POLL_INTERVAL)
 
@@ -329,7 +343,7 @@ async def refresh_profile(player_id: str, *, baseline_fetched_at: int | None = N
         raise DakanuError("刷新已完成，但暂时没有读到玩家缓存。")
 
     refreshed = await fetch_profile_refreshed(player_id)
-    if baseline_fetched_at is None or refreshed.meta.fetchedAt > baseline_fetched_at:
+    if _is_refreshed_profile_ready(refreshed, job, baseline_fetched_at):
         return refreshed
 
     raise DakanuError("刷新任务已完成，但战绩站暂未更新档案，请稍后再试。")
@@ -450,7 +464,7 @@ async def fetch_ranking_floor(season_id: int = 0) -> DakanuRankingFloor | None:
 
 async def _load_baseline() -> DakanuBaseline | None:
     try:
-        response = await request_raw("GET", "/api/baseline", params={"v": 3}, timeout=20.0)
+        response = await request_raw("GET", "/api/baseline", params={"v": 6}, timeout=20.0)
     except httpx.HTTPError as exc:
         logger.warning(f"[卡拉彼丘·战绩总览] 请求全站数据基准失败：{exc}")
         return None
@@ -476,7 +490,7 @@ async def _load_baseline() -> DakanuBaseline | None:
 async def fetch_baseline() -> DakanuBaseline | None:
     """读取全站与分段位多维数据基准（带 30 分钟缓存）；异常时返回 None。"""
     return await _baseline_cache.get_or_load(
-        "v3",
+        "v6",
         _load_baseline,
         should_cache=lambda value: value is not None,
     )
