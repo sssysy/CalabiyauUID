@@ -10,7 +10,7 @@ body {
   min-height: 1px;
   background: #2b3038;
   color: #f1f5f9;
-  font-family: "MiSans", "Microsoft YaHei", sans-serif;
+  font-family: "CalabiyauUID-Sans", "MiSans", "Microsoft YaHei", sans-serif;
   font-size: 14px;
 }
 .canvas {
@@ -30,16 +30,32 @@ body {
   padding-bottom: 14px;
 }
 .topbar {
+  position: relative;
   width: 100%;
   height: 46px;
-  background: rgba(28, 31, 36, 0.94);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  background: #202327;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
   display: flex;
   align-items: stretch;
   justify-content: space-between;
   padding: 0 22px;
+  overflow: hidden;
+}
+.topbar-native-bg {
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: 360px;
+  height: 46px;
+}
+.topbar-native-bg img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
 }
 .topbar-left {
+  position: relative;
   display: flex;
   align-items: center;
 }
@@ -242,14 +258,14 @@ body {
 .profile-uid-plain {
   font-size: 12.5px;
   color: #d6dde8;
-  font-family: "Mono", Consolas, monospace;
+  font-family: "CalabiyauUID-Sans", "MiSans", sans-serif;
   line-height: 1.2;
 }
 .profile-lv-plain {
   font-size: 13px;
   font-weight: 600;
   color: #f8fafc;
-  font-family: "Mono", Consolas, monospace;
+  font-family: "CalabiyauUID-Sans", "MiSans", sans-serif;
   line-height: 1.25;
 }
 .profile-clan-plain {
@@ -292,16 +308,23 @@ body {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  padding-left: 14px;
+  padding-left: 24px;
   border-left: 1px solid rgba(255, 255, 255, 0.16);
 }
 .profile-kv {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 8px;
   font-size: 12.5px;
   color: #e2e8f0;
   min-width: 0;
+}
+.profile-kv .presence-dot {
+  position: absolute;
+  left: -14px;
+  top: 50%;
+  transform: translateY(-50%);
 }
 .profile-kv-k {
   color: #a8b4c4;
@@ -378,7 +401,7 @@ body {
   font-size: 17px;
   font-weight: 700;
   color: #ffffff;
-  font-family: "Mono", Consolas, monospace;
+  font-family: "CalabiyauUID-Sans", "MiSans", sans-serif;
 }
 .profile-stat-v.is-gold {
   color: #f0c63d;
@@ -388,18 +411,6 @@ body {
   width: 850px;
   height: 220px;
   overflow: hidden;
-}
-.rank-bg-svg {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 850px;
-  height: 220px;
-}
-.rank-bg-svg svg {
-  display: block;
-  width: 850px;
-  height: 220px;
 }
 .rank-slots {
   position: relative;
@@ -417,15 +428,31 @@ body {
   flex-direction: column;
   align-items: center;
 }
+.rank-pedestal {
+  position: absolute;
+  left: 50%;
+  top: 10px;
+  width: 186px;
+  height: 156px;
+  transform: translateX(-50%);
+}
+.rank-pedestal img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
 .rank-top-tag {
+  position: relative;
   margin-top: 8px;
   height: 16px;
   font-size: 11px;
   color: #d6dde8;
-  font-family: "Mono", Consolas, monospace;
+  font-family: "CalabiyauUID-Sans", "MiSans", sans-serif;
   letter-spacing: 0.3px;
 }
 .rank-icon-stage {
+  position: relative;
   width: 86px;
   height: 86px;
   margin-top: 19px;
@@ -444,29 +471,69 @@ body {
   font-size: 24px;
   font-weight: 700;
   color: rgba(255, 255, 255, 0.28);
-  font-family: "Mono", Consolas, monospace;
+  font-family: "CalabiyauUID-Sans", "MiSans", sans-serif;
+}
+.rank-name-pill {
+  position: relative;
+  margin-top: 14px;
+  width: 142px;
+  height: 25px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.rank-name-pill-bg {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 142px;
+  height: 25px;
+}
+.rank-name-pill-bg img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
 }
 .rank-name-plain {
-  margin-top: 18px;
-  height: 23px;
-  font-size: 15.5px;
+  position: relative;
+  font-size: 14px;
   font-weight: 700;
   color: #ffffff;
-  line-height: 23px;
+  line-height: 25px;
   white-space: nowrap;
 }
 .rank-role-label {
+  position: relative;
   margin-top: 4px;
   font-size: 12px;
   color: #c5cedb;
   font-weight: 500;
 }
 .ch-mini-track {
+  position: relative;
   margin-top: 6px;
-  width: 124px;
-  height: 4px;
-  background: rgba(15, 23, 42, 0.58);
+  width: 112px;
+  height: 8px;
+  background: rgba(15, 20, 28, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  transform: skewX(-24deg);
   overflow: hidden;
+}
+.ch-mini-fill-clip {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+}
+.ch-mini-fill-img {
+  width: 112px;
+  height: 8px;
+}
+.ch-mini-fill-img img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 .ch-mini-fill {
   height: 100%;
@@ -564,7 +631,7 @@ body {
   border-top: 1px solid rgba(255, 255, 255, 0.08);
 }
 .roles-metric-row.is-alt { background: rgba(25, 30, 38, 0.36); }
-.roles-metric-val { font-size: 13px; font-weight: 600; color: #f8fafc; font-family: "Mono", Consolas, monospace; }
+.roles-metric-val { font-size: 13px; font-weight: 600; color: #f8fafc; font-family: "CalabiyauUID-Sans", "MiSans", sans-serif; }
 .roles-metric-val.is-gold { color: #f0c63d; font-weight: 700; }
 .nameplate-panel {
   flex: 1;
@@ -574,11 +641,26 @@ body {
   flex-direction: column;
 }
 .nameplate-stage {
+  position: relative;
   flex: 1;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 24px 14px 28px;
+  padding: 24px 14px 36px;
+}
+.nameplate-native-bg {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 266px;
+  height: 556px;
+  transform: translate(-50%, -50%);
+}
+.nameplate-native-bg img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
 }
 .nameplate-card {
   position: relative;
@@ -621,15 +703,27 @@ body {
   object-fit: fill;
 }
 .combat-stage { position: relative; width: 1158px; height: 224px; }
-.combat-lines-svg { position: absolute; left: 0; top: 0; width: 1158px; height: 224px; }
-.combat-lines-svg svg { display: block; width: 1158px; height: 224px; }
-.combat-grid { position: relative; width: 1158px; height: 224px; display: flex; align-items: center; justify-content: space-between; padding: 16px 40px; }
-.combat-side { width: 404px; flex: none; display: flex; flex-direction: column; gap: 12px; }
+.combat-native-bg {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 306px;
+  height: 205px;
+  transform: translate(-50%, -50%);
+}
+.combat-native-bg img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.combat-grid { position: relative; width: 1158px; height: 224px; display: flex; align-items: center; justify-content: space-between; padding: 16px 34px; }
+.combat-side { width: 356px; flex: none; display: flex; flex-direction: column; gap: 12px; }
 .combat-row { display: flex; align-items: center; gap: 16px; height: 56px; }
 .combat-row.is-left { justify-content: flex-end; text-align: right; }
 .combat-row.is-right { justify-content: flex-start; text-align: left; }
 .combat-text { display: flex; flex-direction: column; gap: 2px; min-width: 170px; }
-.combat-val { font-size: 21px; font-weight: 700; color: #ffffff; font-family: "Mono", Consolas, monospace; line-height: 1.15; }
+.combat-val { font-size: 21px; font-weight: 700; color: #ffffff; font-family: "CalabiyauUID-Sans", "MiSans", sans-serif; line-height: 1.15; }
 .combat-val small { font-size: 13px; font-weight: 500; color: #cbd5e1; }
 .combat-val.is-gold { color: #f0c63d; }
 .combat-lbl { font-size: 12px; color: #c5cedb; }
@@ -638,16 +732,17 @@ body {
 .combat-center { width: 220px; flex: none; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding-top: 8px; }
 .combat-center-icon { width: 114px; height: 114px; flex: none; }
 .combat-center-icon img { display: block; width: 100%; height: 100%; object-fit: contain; }
-.combat-center-badge { margin-top: 10px; width: 126px; height: 28px; position: relative; display: flex; align-items: center; justify-content: center; }
-.combat-center-badge-bg { position: absolute; left: 0; top: 0; width: 126px; height: 28px; }
-.combat-center-badge-bg svg { display: block; width: 126px; height: 28px; }
-.combat-center-num { position: relative; font-size: 20px; font-weight: 700; color: #f0c63d; font-family: "Mono", Consolas, monospace; white-space: nowrap; }
+.combat-center-badge { margin-top: 10px; width: 132px; height: 28px; position: relative; display: flex; align-items: center; justify-content: center; }
+.combat-center-badge-bg { position: absolute; left: 0; top: 0; width: 132px; height: 28px; }
+.combat-center-badge-bg img { display: block; width: 100%; height: 100%; object-fit: fill; }
+.combat-center-badge-bg svg { display: block; width: 132px; height: 28px; }
+.combat-center-num { position: relative; font-size: 20px; font-weight: 700; color: #f0c63d; font-family: "CalabiyauUID-Sans", "MiSans", sans-serif; white-space: nowrap; }
 .combat-center-lbl { margin-top: 4px; font-size: 12px; color: #d6dde8; }
 .combat-sub-area { border-top: 1px solid rgba(255, 255, 255, 0.14); background: rgba(34, 39, 47, 0.56); padding: 12px 18px; }
 .detail-strip { display: flex; width: 100%; }
 .detail-cell { flex: 1; min-width: 0; padding: 2px 12px; border-left: 1px solid rgba(255, 255, 255, 0.16); }
 .detail-cell:first-child { border-left: 0; padding-left: 4px; }
-.detail-val { font-size: 16px; font-weight: 700; color: #ffffff; font-family: "Mono", Consolas, monospace; }
+.detail-val { font-size: 16px; font-weight: 700; color: #ffffff; font-family: "CalabiyauUID-Sans", "MiSans", sans-serif; }
 .detail-val.is-gold { color: #f0c63d; }
 .detail-val.is-blue { color: #7cc0ff; }
 .detail-lbl { margin-top: 2px; font-size: 11px; color: #b5c0cf; }
@@ -711,7 +806,7 @@ body {
 }
 .collect-donuts {
   display: flex;
-  padding: 12px 16px 14px;
+  padding: 12px 18px 14px;
   flex: 1;
   align-items: center;
 }
@@ -722,70 +817,57 @@ body {
   align-items: center;
   justify-content: center;
   gap: 18px;
-  padding: 6px 20px;
+  padding: 6px 24px;
   border-left: 1px solid rgba(255, 255, 255, 0.14);
 }
 .collect-donut-card:first-child {
   border-left: 0;
 }
-.collect-donut-box {
-  position: relative;
-  width: 82px;
-  height: 82px;
+.collect-hex-icon {
+  width: 66px;
+  height: 68px;
   flex: none;
-}
-.collect-donut-box svg {
-  display: block;
-  width: 82px;
-  height: 82px;
-}
-.collect-donut-pct {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 82px;
-  height: 82px;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 14px;
-  font-weight: 700;
-  color: #ffffff;
-  font-family: "Mono", Consolas, monospace;
+}
+.collect-hex-icon img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
 }
 .collect-donut-meta {
-  flex: 1;
-  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 4px;
 }
-.collect-donut-lbl {
-  font-size: 14px;
-  font-weight: 700;
-  color: #e2e8f0;
-}
 .collect-donut-nums {
   display: flex;
   align-items: baseline;
-  gap: 5px;
-  font-family: "Mono", Consolas, monospace;
+  gap: 6px;
+  font-family: "CalabiyauUID-Sans", "MiSans", sans-serif;
 }
 .collect-donut-own {
-  font-size: 22px;
+  font-size: 24px;
   font-weight: 700;
-  color: #ffffff;
+  color: #f0c63d;
   line-height: 1.1;
 }
 .collect-donut-own.is-muted {
   font-size: 15px;
   color: #94a3b8;
   font-weight: 500;
-  font-family: "MiSans", "Microsoft YaHei", sans-serif;
 }
 .collect-donut-max {
+  font-size: 17px;
+  font-weight: 600;
+  color: #e2e8f0;
+}
+.collect-donut-lbl {
   font-size: 13px;
-  color: #9fb0c5;
+  font-weight: 500;
+  color: #cbd5e1;
 }
 .rm-score-sub {
   font-size: 10px;
@@ -796,13 +878,13 @@ body {
   font-size: 11.5px;
   font-weight: 700;
   color: #f8fafc;
-  font-family: "Mono", Consolas, monospace;
+  font-family: "CalabiyauUID-Sans", "MiSans", sans-serif;
   line-height: 1.3;
 }
 .rm-inf-sub {
   font-size: 10.5px;
   color: #cbd5e1;
-  font-family: "Mono", Consolas, monospace;
+  font-family: "CalabiyauUID-Sans", "MiSans", sans-serif;
 }
 .split-row { display: flex; gap: 16px; align-items: stretch; width: 100%; }
 .col-recent { width: 450px; flex: none; display: flex; flex-direction: column; }
@@ -820,13 +902,13 @@ body {
 .donut-label {
   position: absolute; left: 0; top: 0; width: 72px; height: 72px;
   display: flex; align-items: center; justify-content: center;
-  font-size: 15px; font-weight: 700; color: #ffffff; font-family: "Mono", Consolas, monospace;
+  font-size: 15px; font-weight: 700; color: #ffffff; font-family: "CalabiyauUID-Sans", "MiSans", sans-serif;
 }
 .recent-kda { flex: 1; min-width: 0; }
 .recent-record { font-size: 12px; color: #cbd5e1; margin-bottom: 3px; }
 .recent-record .w { color: #6ee7b7; font-weight: 700; }
 .recent-record .l { color: #f87171; font-weight: 700; }
-.recent-avg { font-size: 18px; font-weight: 700; color: #ffffff; font-family: "Mono", Consolas, monospace; }
+.recent-avg { font-size: 18px; font-weight: 700; color: #ffffff; font-family: "CalabiyauUID-Sans", "MiSans", sans-serif; }
 .recent-meta { margin-top: 3px; font-size: 12px; color: #cbd5e1; }
 .recent-meta b { color: #f0c63d; }
 .recent-sub-block { display: flex; flex-direction: column; gap: 6px; }
@@ -842,12 +924,12 @@ body {
 .rf-role-av { width: 28px; height: 28px; overflow: hidden; flex: none; border: 0; background: transparent; }
 .rf-role-av img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center top; }
 .rf-role-name { flex: 1; min-width: 0; font-weight: 700; color: #ffffff; }
-.rf-role-stat { font-size: 11px; color: #d6dde8; font-family: "Mono", Consolas, monospace; }
+.rf-role-stat { font-size: 11px; color: #d6dde8; font-family: "CalabiyauUID-Sans", "MiSans", sans-serif; }
 .pos-row { display: flex; align-items: center; gap: 10px; font-size: 12px; }
 .pos-name { width: 34px; color: #e2e8f0; font-weight: 600; flex: none; }
 .pos-track { flex: 1; height: 6px; background: rgba(15, 20, 28, 0.65); overflow: hidden; }
 .pos-fill { height: 100%; background: linear-gradient(90deg, #d8a220, #f5d04c); }
-.pos-cnt { width: 34px; text-align: right; color: #e2e8f0; font-family: "Mono", Consolas, monospace; flex: none; }
+.pos-cnt { width: 34px; text-align: right; color: #e2e8f0; font-family: "CalabiyauUID-Sans", "MiSans", sans-serif; flex: none; }
 .trend-body { padding: 12px 16px 14px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
 .trend-kpi-row { display: flex; gap: 10px; }
 .trend-kpi {
@@ -881,9 +963,9 @@ body {
 .trend-tier-name { font-size: 15px; font-weight: 700; white-space: nowrap; }
 .trend-tier-sep { font-size: 13px; color: #94a3b8; margin: 0 2px; }
 .trend-kpi-val { margin-top: 3px; font-size: 16px; font-weight: 700; color: #ffffff; white-space: nowrap; }
-.trend-kpi-val.is-up { color: #f0c63d; font-family: "Mono", Consolas, monospace; }
-.trend-kpi-val.is-down { color: #7cc0ff; font-family: "Mono", Consolas, monospace; }
-.trend-kpi-sub { margin-top: 2px; font-size: 11px; color: #cbd5e1; font-family: "Mono", Consolas, monospace; }
+.trend-kpi-val.is-up { color: #f0c63d; font-family: "CalabiyauUID-Sans", "MiSans", sans-serif; }
+.trend-kpi-val.is-down { color: #7cc0ff; font-family: "CalabiyauUID-Sans", "MiSans", sans-serif; }
+.trend-kpi-sub { margin-top: 2px; font-size: 11px; color: #cbd5e1; font-family: "CalabiyauUID-Sans", "MiSans", sans-serif; }
 .chart-box {
   width: 100%;
   padding: 10px 10px 6px;
@@ -910,9 +992,9 @@ body {
 .mode-table { display: flex; flex-direction: column; width: 100%; padding: 10px 14px 12px; }
 .mode-tr { display: flex; align-items: center; width: 100%; min-height: 36px; padding: 0 8px; }
 .mode-tr.is-head { background: rgba(20, 24, 30, 0.62); min-height: 30px; font-size: 11px; color: #b4c0d0; font-weight: 600; }
-.mode-tr.is-row { border-top: 1px solid rgba(255, 255, 255, 0.08); font-size: 13px; color: #f8fafc; font-family: "Mono", Consolas, monospace; }
+.mode-tr.is-row { border-top: 1px solid rgba(255, 255, 255, 0.08); font-size: 13px; color: #f8fafc; font-family: "CalabiyauUID-Sans", "MiSans", sans-serif; }
 .mode-tr.is-alt { background: rgba(24, 28, 35, 0.34); }
-.m-col-name { flex: 1.5; min-width: 0; font-family: "MiSans", sans-serif; font-weight: 700; }
+.m-col-name { flex: 1.5; min-width: 0; font-family: "CalabiyauUID-Sans", "MiSans", sans-serif; font-weight: 700; }
 .m-col { flex: 0.9; text-align: right; }
 .m-col.is-gold { color: #f0c63d; font-weight: 700; }
 .m-col.is-blue { color: #7cc0ff; font-weight: 700; }
@@ -940,7 +1022,7 @@ body {
 .rm-lose .rm-result { color: #f87171; }
 .rm-draw .rm-result { color: #f0c63d; }
 .rm-unknown .rm-result { color: #cbd5e1; }
-.rm-time, .rm-duration { font-size: 10px; color: #cbd5e1; font-family: "Mono", Consolas, monospace; }
+.rm-time, .rm-duration { font-size: 10px; color: #cbd5e1; font-family: "CalabiyauUID-Sans", "MiSans", sans-serif; }
 .rm-kda-wrap { width: 172px; flex: none; display: flex; align-items: center; gap: 9px; }
 .rm-role-wrap { position: relative; width: 50px; height: 56px; flex: none; }
 .rm-role-art { width: 50px; height: 54px; border: 0; overflow: hidden; background: transparent; }
@@ -952,17 +1034,31 @@ body {
 }
 .rm-badge-mvp { background: #f0c63d; color: #171a20; }
 .rm-badge-svp { background: #cbd5e1; color: #171a20; }
+.rm-badge-img-wrap {
+  position: absolute;
+  left: 50%;
+  bottom: -4px;
+  transform: translateX(-50%);
+  width: 48px;
+  height: 16px;
+}
+.rm-badge-img-wrap img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
 .rm-kda-body { display: flex; flex-direction: column; gap: 2px; }
-.rm-kda-line { font-size: 15px; font-weight: 700; color: #ffffff; font-family: "Mono", Consolas, monospace; }
+.rm-kda-line { font-size: 15px; font-weight: 700; color: #ffffff; font-family: "CalabiyauUID-Sans", "MiSans", sans-serif; }
 .rm-kda-line i { font-style: normal; color: #94a3b8; margin: 0 2px; }
 .rm-kda-line .rm-death { color: #f87171; }
 .rm-kda-ratio, .rm-kda-extra { font-size: 10.5px; color: #cbd5e1; }
 .rm-score-box { width: 88px; flex: none; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 1px; }
-.rm-score-line { font-size: 18px; font-weight: 700; font-family: "Mono", Consolas, monospace; color: #ffffff; }
+.rm-score-line { font-size: 18px; font-weight: 700; font-family: "CalabiyauUID-Sans", "MiSans", sans-serif; color: #ffffff; }
 .rm-win .rm-score-self { color: #7cc0ff; }
 .rm-lose .rm-score-self { color: #f87171; }
 .rm-score-sep { color: #94a3b8; font-size: 12px; margin: 0 2px; }
-.rm-delta { font-size: 11px; font-weight: 700; font-family: "Mono", Consolas, monospace; }
+.rm-delta { font-size: 11px; font-weight: 700; font-family: "CalabiyauUID-Sans", "MiSans", sans-serif; }
 .rm-delta.is-up { color: #f0c63d; }
 .rm-delta.is-down { color: #f87171; }
 .rm-map-name { font-size: 11px; color: #dbe3ee; white-space: nowrap; }
@@ -974,7 +1070,7 @@ body {
 .rm-mini-avatar img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .rm-roster-name { flex: 1; min-width: 0; font-size: 10.5px; color: #dbe3ee; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .rm-roster-player.is-target .rm-roster-name { color: #f0c63d; font-weight: 700; }
-.rm-footer { position: relative; padding: 0 12px 6px; font-size: 9.5px; color: #a8b4c4; font-family: "Mono", Consolas, monospace; }
+.rm-footer { position: relative; padding: 0 12px 6px; font-size: 9.5px; color: #a8b4c4; font-family: "CalabiyauUID-Sans", "MiSans", sans-serif; }
 .social-body { padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 7px; flex: 1; }
 .social-body.is-wide { flex-direction: row; gap: 16px; }
 .social-col { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 7px; }
@@ -987,7 +1083,7 @@ body {
 .rel-meta { flex: 1; min-width: 0; }
 .rel-name { font-size: 12px; font-weight: 700; color: #ffffff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .rel-sub { font-size: 10.5px; color: #b5c0cf; }
-.rel-rate { font-size: 14px; font-weight: 700; color: #f0c63d; font-family: "Mono", Consolas, monospace; flex: none; }
+.rel-rate { font-size: 14px; font-weight: 700; color: #f0c63d; font-family: "CalabiyauUID-Sans", "MiSans", sans-serif; flex: none; }
 .rel-rate.is-rival { color: #7cc0ff; }
 .empty-box { padding: 16px; text-align: center; font-size: 12px; color: #b4c0d0; }
 .footer {
@@ -1003,6 +1099,9 @@ body {
 <div class="canvas">
   <div class="canvas-veil">
     <div class="topbar">
+      {% if data.ui_topbar_bg %}
+      <div class="topbar-native-bg"><img src="{{ data.ui_topbar_bg }}" alt=""></div>
+      {% endif %}
       <div class="topbar-left">
         <div class="topbar-brand">{% if data.is_season_view %}赛季总览{% else %}战绩总览{% endif %}</div>
         <div class="topbar-sep"></div>
@@ -1057,9 +1156,9 @@ body {
                 <span class="profile-kv-v">{{ data.previous_names }}</span>
               </div>
               <div class="profile-kv">
+                <span class="presence-dot {% if data.presence_online %}is-online{% endif %}"></span>
                 <span class="profile-kv-k">状态</span>
                 <span class="profile-kv-v">
-                  <span class="presence-dot {% if data.presence_online %}is-online{% endif %}"></span>
                   <span>{{ data.presence_text }}</span>
                   {% if data.presence_sub %}<span class="presence-ago">{{ data.presence_sub }}</span>{% endif %}
                 </span>
@@ -1100,59 +1199,74 @@ body {
               <span class="panel-note">{{ data.season }}</span>
             </div>
             <div class="rank-stage">
-              <div class="rank-bg-svg">
-                <svg viewBox="0 0 850 220" width="850" height="220">
-                  <polygon points="106,24 168,86 106,148 44,86" fill="rgba(26,31,38,0.62)" stroke="rgba(255,255,255,0.36)" stroke-width="1.4" />
-                  <polygon points="106,34 158,86 106,138 54,86" fill="rgba(255,255,255,0.07)" stroke="rgba(240,198,61,0.46)" stroke-width="1.1" />
-                  <polygon points="319,28 377,86 319,144 261,86" fill="rgba(32,37,45,0.54)" stroke="rgba(255,255,255,0.24)" stroke-width="1.2" />
-                  <polygon points="319,38 367,86 319,134 271,86" fill="rgba(255,255,255,0.05)" stroke="rgba(255,255,255,0.14)" stroke-width="1" />
-                  <polygon points="531,28 589,86 531,144 473,86" fill="rgba(32,37,45,0.54)" stroke="rgba(255,255,255,0.24)" stroke-width="1.2" />
-                  <polygon points="531,38 579,86 531,134 483,86" fill="rgba(255,255,255,0.05)" stroke="rgba(255,255,255,0.14)" stroke-width="1" />
-                  <polygon points="744,28 802,86 744,144 686,86" fill="rgba(32,37,45,0.54)" stroke="rgba(255,255,255,0.24)" stroke-width="1.2" />
-                  <polygon points="744,38 792,86 744,134 696,86" fill="rgba(255,255,255,0.05)" stroke="rgba(255,255,255,0.14)" stroke-width="1" />
-                </svg>
-              </div>
               <div class="rank-slots">
                 <div class="rank-slot">
+                  {% if data.ui_rank_pedestal %}<div class="rank-pedestal"><img src="{{ data.ui_rank_pedestal }}" alt=""></div>{% endif %}
                   <div class="rank-top-tag">{% if data.cur_rank_pos_tag %}{{ data.cur_rank_pos_tag }}{% endif %}</div>
                   <div class="rank-icon-stage">
                     {% if data.tier_icon %}<img src="{{ data.tier_icon }}" alt="">{% else %}<span class="rank-icon-empty">—</span>{% endif %}
                   </div>
-                  <div class="rank-name-plain" style="color: {{ data.cur_tier_color }}">{{ data.cur_tier_display }}</div>
+                  <div class="rank-name-pill">
+                    {% if data.ui_rank_pill %}<div class="rank-name-pill-bg"><img src="{{ data.ui_rank_pill }}" alt=""></div>{% endif %}
+                    <div class="rank-name-plain" style="color: {{ data.cur_tier_color }}">{{ data.cur_tier_display }}</div>
+                  </div>
                   <div class="rank-role-label">{% if data.is_season_view %}赛季段位{% else %}当前排位段位{% endif %}</div>
                 </div>
 
                 <div class="rank-slot">
+                  {% if data.ui_rank_pedestal %}<div class="rank-pedestal"><img src="{{ data.ui_rank_pedestal }}" alt=""></div>{% endif %}
                   <div class="rank-top-tag">{{ data.season }}</div>
                   <div class="rank-icon-stage">
                     {% if data.season_top_icon %}<img src="{{ data.season_top_icon }}" alt="">{% else %}<span class="rank-icon-empty">—</span>{% endif %}
                   </div>
-                  <div class="rank-name-plain" style="color: {{ data.season_top_color }}">{{ data.season_top_display }}</div>
+                  <div class="rank-name-pill">
+                    {% if data.ui_rank_pill %}<div class="rank-name-pill-bg"><img src="{{ data.ui_rank_pill }}" alt=""></div>{% endif %}
+                    <div class="rank-name-plain" style="color: {{ data.season_top_color }}">{{ data.season_top_display }}</div>
+                  </div>
                   <div class="rank-role-label">{% if data.is_season_view %}赛季最高段位{% else %}本季最高段位{% endif %}</div>
                 </div>
 
                 <div class="rank-slot">
+                  {% if data.ui_rank_pedestal %}<div class="rank-pedestal"><img src="{{ data.ui_rank_pedestal }}" alt=""></div>{% endif %}
                   <div class="rank-top-tag">{% if data.historical_season %}历史赛季 S{{ data.historical_season }}{% endif %}</div>
                   <div class="rank-icon-stage">
                     {% if data.top_tier_icon %}<img src="{{ data.top_tier_icon }}" alt="">{% else %}<span class="rank-icon-empty">—</span>{% endif %}
                   </div>
-                  <div class="rank-name-plain" style="color: {{ data.hist_top_color }}">{{ data.hist_top_display }}</div>
+                  <div class="rank-name-pill">
+                    {% if data.ui_rank_pill %}<div class="rank-name-pill-bg"><img src="{{ data.ui_rank_pill }}" alt=""></div>{% endif %}
+                    <div class="rank-name-plain" style="color: {{ data.hist_top_color }}">{{ data.hist_top_display }}</div>
+                  </div>
                   <div class="rank-role-label">排位最高段位</div>
                 </div>
 
                 <div class="rank-slot">
+                  {% if data.ui_rank_pedestal %}<div class="rank-pedestal"><img src="{{ data.ui_rank_pedestal }}" alt=""></div>{% endif %}
                   {% if data.challenge is not none %}
                   <div class="rank-top-tag">星级 {{ data.challenge.star }}</div>
                   <div class="rank-icon-stage">
                     {% if data.challenge.icon %}<img src="{{ data.challenge.icon }}" alt="">{% else %}<span class="rank-icon-empty">—</span>{% endif %}
                   </div>
-                  <div class="rank-name-plain" style="color: {{ data.challenge.color }}">{{ data.challenge.name }}</div>
+                  <div class="rank-name-pill">
+                    {% if data.ui_rank_pill %}<div class="rank-name-pill-bg"><img src="{{ data.ui_rank_pill }}" alt=""></div>{% endif %}
+                    <div class="rank-name-plain" style="color: {{ data.challenge.color }}">{{ data.challenge.name }}</div>
+                  </div>
                   <div class="rank-role-label">挑战赛段位</div>
-                  <div class="ch-mini-track"><div class="ch-mini-fill" style="width: {{ data.challenge.progress_pct }}%;"></div></div>
+                  <div class="ch-mini-track">
+                    {% if data.ui_progress_fill %}
+                    <div class="ch-mini-fill-clip" style="width: {{ data.challenge.progress_pct }}%;">
+                      <div class="ch-mini-fill-img"><img src="{{ data.ui_progress_fill }}" alt=""></div>
+                    </div>
+                    {% else %}
+                    <div class="ch-mini-fill" style="width: {{ data.challenge.progress_pct }}%;"></div>
+                    {% endif %}
+                  </div>
                   {% else %}
                   <div class="rank-top-tag">{{ data.season }}</div>
                   <div class="rank-icon-stage"><span class="rank-icon-empty">—</span></div>
-                  <div class="rank-name-plain" style="color: #94a3b8">未定级</div>
+                  <div class="rank-name-pill">
+                    {% if data.ui_rank_pill %}<div class="rank-name-pill-bg"><img src="{{ data.ui_rank_pill }}" alt=""></div>{% endif %}
+                    <div class="rank-name-plain" style="color: #94a3b8">未定级</div>
+                  </div>
                   <div class="rank-role-label">挑战赛段位</div>
                   {% endif %}
                 </div>
@@ -1185,13 +1299,7 @@ body {
                     {% endif %}
                     {% if role.position_name %}
                     <div class="role-meta-line">
-                      {% if role.position_svg_path %}
-                      <span class="role-meta-ico">
-                        <svg viewBox="0 0 154 140" width="13" height="13">
-                          <path d="{{ role.position_svg_path }}" fill="#cbd5e1" />
-                        </svg>
-                      </span>
-                      {% endif %}
+                      {% if role.position_icon %}<span class="role-meta-ico"><img src="{{ role.position_icon }}" alt=""></span>{% endif %}
                       <span class="role-pos-text">{{ role.position_name }}</span>
                     </div>
                     {% endif %}
@@ -1242,6 +1350,7 @@ body {
               </div>
             </div>
             <div class="nameplate-stage">
+              {% if data.ui_nameplate_bg %}<div class="nameplate-native-bg"><img src="{{ data.ui_nameplate_bg }}" alt=""></div>{% endif %}
               {% if data.baseplate %}
               <div class="nameplate-card">
                 <div class="nameplate-art"><img src="{{ data.baseplate }}" alt=""></div>
@@ -1267,22 +1376,9 @@ body {
           <span class="panel-note">全部 <b>{{ data.rounds }}</b> 场（{{ data.wins }} 胜 / {{ data.losses }} 负{% if data.draws > 0 %} / {{ data.draws }} 平{% endif %}）</span>
         </div>
         <div class="combat-stage">
-          <div class="combat-lines-svg">
-            <svg viewBox="0 0 1158 224" width="1158" height="224">
-              <polygon points="579,8 659,88 579,168 499,88" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.24)" stroke-width="1.2" />
-              <polygon points="579,18 649,88 579,158 509,88" fill="none" stroke="rgba(240,198,61,0.32)" stroke-width="1" />
-              <polyline points="444,44 474,44 508,78" fill="none" stroke="rgba(255,255,255,0.30)" stroke-width="1.2" />
-              <line x1="444" y1="112" x2="508" y2="112" stroke="rgba(255,255,255,0.26)" stroke-width="1.2" />
-              <polyline points="444,180 474,180 518,136" fill="none" stroke="rgba(255,255,255,0.30)" stroke-width="1.2" />
-              <polygon points="474,41 477,44 474,47 471,44" fill="#e2e8f0" />
-              <polygon points="474,177 477,180 474,183 471,180" fill="#e2e8f0" />
-              <polyline points="714,44 684,44 650,78" fill="none" stroke="rgba(255,255,255,0.30)" stroke-width="1.2" />
-              <line x1="650" y1="112" x2="714" y2="112" stroke="rgba(255,255,255,0.26)" stroke-width="1.2" />
-              <polyline points="714,180 684,180 640,136" fill="none" stroke="rgba(255,255,255,0.30)" stroke-width="1.2" />
-              <polygon points="684,41 687,44 684,47 681,44" fill="#e2e8f0" />
-              <polygon points="684,177 687,180 684,183 681,180" fill="#e2e8f0" />
-            </svg>
-          </div>
+          {% if data.ui_combat_bg_lines %}
+          <div class="combat-native-bg"><img src="{{ data.ui_combat_bg_lines }}" alt=""></div>
+          {% endif %}
           <div class="combat-grid">
             <div class="combat-side">
               <div class="combat-row is-left">
@@ -1317,9 +1413,13 @@ body {
               <div class="combat-center-icon">{% if data.ui_combat_center %}<img src="{{ data.ui_combat_center }}" alt="">{% endif %}</div>
               <div class="combat-center-badge">
                 <div class="combat-center-badge-bg">
-                  <svg viewBox="0 0 126 28" width="126" height="28">
-                    <polygon points="10,0 116,0 126,14 116,28 10,28 0,14" fill="rgba(22,26,32,0.94)" stroke="rgba(240,198,61,0.65)" stroke-width="1.2" />
+                  {% if data.ui_combat_center_pill %}
+                  <img src="{{ data.ui_combat_center_pill }}" alt="">
+                  {% else %}
+                  <svg viewBox="0 0 132 28" width="132" height="28">
+                    <polygon points="10,0 122,0 132,14 122,28 10,28 0,14" fill="rgba(22,26,32,0.94)" stroke="rgba(240,198,61,0.65)" stroke-width="1.2" />
                   </svg>
+                  {% endif %}
                 </div>
                 <span class="combat-center-num">{{ data.rounds }}</span>
               </div>
@@ -1462,21 +1562,15 @@ body {
             <div class="collect-donuts">
               {% for item in data.collection.primary_items %}
               <div class="collect-donut-card">
-                <div class="collect-donut-box">
-                  <svg viewBox="0 0 42 42" width="82" height="82">
-                    <circle cx="21" cy="21" r="15.9" fill="none" stroke="rgba(255,255,255,0.14)" stroke-width="4.5" />
-                    {% if not item.unavailable and item.donut_pct > 0 %}
-                    <circle cx="21" cy="21" r="15.9" fill="none" stroke="{{ item.color }}" stroke-width="4.5" stroke-dasharray="{{ item.donut_pct }} {{ item.donut_rest }}" stroke-dashoffset="25" />
-                    {% endif %}
-                  </svg>
-                  <div class="collect-donut-pct">{{ item.ratio_text }}</div>
-                </div>
+                {% if item.icon %}
+                <div class="collect-hex-icon"><img src="{{ item.icon }}" alt=""></div>
+                {% endif %}
                 <div class="collect-donut-meta">
-                  <div class="collect-donut-lbl">{{ item.label }}</div>
                   <div class="collect-donut-nums">
                     <span class="collect-donut-own{% if item.unavailable %} is-muted{% endif %}">{{ item.own_text }}</span>
                     {% if item.max_text %}<span class="collect-donut-max">{{ item.max_text }}</span>{% endif %}
                   </div>
+                  <div class="collect-donut-lbl">{{ item.label }}</div>
                 </div>
               </div>
               {% endfor %}
@@ -1703,7 +1797,7 @@ body {
                     <div class="rm-kda-wrap">
                       <div class="rm-role-wrap">
                         <div class="rm-role-art">{% if match.role_asset %}<img src="{{ match.role_asset }}" alt="">{% endif %}</div>
-                        {% if match.badge_text %}<span class="rm-badge rm-badge-{{ match.badge_tone }}">{{ match.badge_text }}</span>{% endif %}
+                        {% if match.badge_img %}<span class="rm-badge-img-wrap"><img src="{{ match.badge_img }}" alt=""></span>{% elif match.badge_text %}<span class="rm-badge rm-badge-{{ match.badge_tone }}">{{ match.badge_text }}</span>{% endif %}
                       </div>
                       <div class="rm-kda-body">
                         {% if match.is_infection and match.infection_primary %}

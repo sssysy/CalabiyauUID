@@ -10,11 +10,11 @@ body {
   min-height: 1px;
   background: #2b3038;
   color: #f1f5f9;
-  font-family: "MiSans", "Microsoft YaHei", sans-serif;
+  font-family: "CalabiyauUID-Sans", "MiSans", "Microsoft YaHei", sans-serif;
   font-size: 14px;
 }
 .num {
-  font-family: "Mono", Consolas, monospace;
+  font-family: "CalabiyauUID-Sans", "MiSans", sans-serif;
 }
 .canvas {
   width: 100%;
@@ -33,16 +33,32 @@ body {
   padding-bottom: 14px;
 }
 .topbar {
+  position: relative;
   width: 100%;
   height: 46px;
-  background: rgba(28, 31, 36, 0.94);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  background: #202327;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
   display: flex;
   align-items: stretch;
   justify-content: space-between;
   padding: 0 22px;
+  overflow: hidden;
+}
+.topbar-native-bg {
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: 360px;
+  height: 46px;
+}
+.topbar-native-bg img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
 }
 .topbar-left {
+  position: relative;
   display: flex;
   align-items: center;
   min-width: 0;
@@ -92,6 +108,7 @@ body {
   white-space: nowrap;
 }
 .topbar-right {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -112,7 +129,7 @@ body {
 .topbar-chip strong {
   color: #f8fafc;
   font-weight: 700;
-  font-family: "Mono", Consolas, monospace;
+  font-family: "CalabiyauUID-Sans", "MiSans", sans-serif;
 }
 .topbar-chip strong.is-gold {
   color: #f0c63d;
@@ -192,6 +209,9 @@ body {
   <div class="canvas-veil">
     {% block topbar %}
     <div class="topbar">
+      {% if data.ui_topbar_bg %}
+      <div class="topbar-native-bg"><img src="{{ data.ui_topbar_bg }}" alt=""></div>
+      {% endif %}
       <div class="topbar-left">
         <div class="topbar-brand">{% block topbar_brand %}卡拉彼丘{% endblock %}</div>
         <div class="topbar-sep"></div>

@@ -1,11 +1,13 @@
 """历史战绩单列卡片。"""
 
+import asyncio
 from datetime import datetime
-from dataclasses import dataclass
+from dataclasses import replace, dataclass
 from collections.abc import Mapping
 
 from ..render import CARD_WIDTH, CardTemplateContext, render_card, render_template
 from ....helper.maps import MapInfo, resolve_map
+from ....helper.assets import load_ui_texture_data_uri, read_ui_texture_data_uri
 from ....helper.recent_matches import MatchView
 from ....api.dakanu.models.match import DakanuMatch, DakanuMatchPlayer
 from ....api.dakanu.models.player import DakanuProfile
@@ -18,6 +20,8 @@ class MatchCardAssets:
     role_images: Mapping[int, str]
     map_images: Mapping[str, str]
     clan_name: str
+    badge_mvp: str = ""
+    badge_svp: str = ""
 
 
 @dataclass(frozen=True)
@@ -45,6 +49,7 @@ class MatchCardItem:
     role_asset: str
     badge_text: str
     badge_tone: str
+    badge_img: str
     kills: int
     deaths: int
     assists: int
@@ -228,6 +233,11 @@ def build_match_card_item(view: MatchView, assets: MatchCardAssets) -> MatchCard
         ratio = round((kills + assists) / team_kills * 100)
         participation = f"击杀参与率 {ratio}%"
     badge_text, badge_tone = _badge(match)
+    badge_img = ""
+    if badge_tone == "mvp":
+        badge_img = assets.badge_mvp
+    elif badge_tone == "svp":
+        badge_img = assets.badge_svp
     my_score, opponent_score, delta_text, delta_class = _score_parts(match)
     is_infection, infection_primary, infection_secondary = _infection_parts(match)
     score_label = "得分"
@@ -246,6 +256,7 @@ def build_match_card_item(view: MatchView, assets: MatchCardAssets) -> MatchCard
         role_asset=role_asset,
         badge_text=badge_text,
         badge_tone=badge_tone,
+        badge_img=badge_img,
         kills=kills,
         deaths=deaths,
         assists=assists,
@@ -285,14 +296,32 @@ def _build_matches_context(
 
 def render_matches_html(profile: DakanuProfile, views: list[MatchView], assets: MatchCardAssets) -> str:
     """生成历史战绩完整 HTML 文档。"""
-    return render_template("matches_card.html", _build_matches_context(profile, views, assets))
+    resolved = assets
+    if not resolved.badge_mvp or not resolved.badge_svp:
+        resolved = replace(
+            resolved,
+            badge_mvp=resolved.badge_mvp or load_ui_texture_data_uri("badge_mvp.png"),
+            badge_svp=resolved.badge_svp or load_ui_texture_data_uri("badge_svp.png"),
+        )
+    return render_template("matches_card.html", _build_matches_context(profile, views, resolved))
 
 
 async def render_matches_card(profile: DakanuProfile, views: list[MatchView], assets: MatchCardAssets) -> bytes:
     """把历史战绩渲染成 PNG 卡片。"""
+    resolved = assets
+    if not resolved.badge_mvp or not resolved.badge_svp:
+        mvp_uri, svp_uri = await asyncio.gather(
+            read_ui_texture_data_uri("badge_mvp.png"),
+            read_ui_texture_data_uri("badge_svp.png"),
+        )
+        resolved = replace(
+            resolved,
+            badge_mvp=resolved.badge_mvp or mvp_uri,
+            badge_svp=resolved.badge_svp or svp_uri,
+        )
     return await render_card(
         "matches_card.html",
-        _build_matches_context(profile, views, assets),
+        _build_matches_context(profile, views, resolved),
         width=CARD_WIDTH,
         default_font_size=14,
     )

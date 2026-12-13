@@ -1,7 +1,6 @@
 """资源仓库中的本地素材路径。"""
 
 import io
-import re
 import base64
 from pathlib import Path
 
@@ -14,7 +13,7 @@ from ...calabiyau_config import CalabiyauConfig
 
 _IMAGE_SUFFIXES = (".webp", ".png", ".jpg", ".jpeg", ".gif")
 _BUNDLED_BANNER_BG = Path(__file__).resolve().parents[2] / "calabiyau_help" / "texture2d" / "banner_bg.jpg"
-_SVG_PATH_RE = re.compile(r'<path[^>]*\bd="([^"]+)"')
+_UI_TEXTURE_CACHE: dict[str, str] = {}
 
 
 def _existing_image(path: Path) -> Path | None:
@@ -114,9 +113,9 @@ def local_faction_image(camp_code: int) -> Path | None:
     return _image_with_suffix(ASSET_DIR / "factions" / f"camp-{camp_code}-thumb")
 
 
-def local_position_icon(position_code: int) -> Path | None:
-    path = ASSET_DIR / "factions" / f"position-{position_code}.svg"
-    return _existing_image(path)
+def local_font_file(filename: str) -> Path | None:
+    """按文件名查找资源仓库中的静态字体（resources/assets/fonts/）。"""
+    return _existing_image(ASSET_DIR / "fonts" / filename)
 
 
 def local_banner_bg_image() -> Path | None:
@@ -181,23 +180,29 @@ def local_ui_texture(filename: str) -> Path | None:
     return _existing_image(ASSET_DIR / "ui" / filename)
 
 
-async def read_ui_texture_data_uri(filename: str) -> str:
-    """异步读取 resources/assets/ui/ 下的 UI 纹理并编码为 data URI。"""
-    return await read_image_data_uri(local_ui_texture(filename))
-
-
-def _read_svg_path_data_sync(path: Path) -> str:
-    if not path.is_file() or path.stat().st_size <= 0:
-        return ""
-    matched = _SVG_PATH_RE.search(path.read_text(encoding="utf-8"))
-    return matched.group(1) if matched is not None else ""
-
-
-async def read_svg_path_data(path: Path | None) -> str:
-    """异步提取单路径 SVG 文件中的 d 属性字符串。"""
+def load_ui_texture_data_uri(filename: str) -> str:
+    """同步读取并缓存 resources/assets/ui/ 下的 UI 纹理 data URI。"""
+    if filename in _UI_TEXTURE_CACHE:
+        return _UI_TEXTURE_CACHE[filename]
+    path = local_ui_texture(filename)
     if path is None:
         return ""
-    return await to_thread(_read_svg_path_data_sync)(path)
+    uri = _read_image_data_uri_sync(path)
+    if uri:
+        _UI_TEXTURE_CACHE[filename] = uri
+    return uri
+
+
+def clear_ui_texture_cache() -> None:
+    """资源仓库更新后清空静态 UI 纹理内存缓存。"""
+    _UI_TEXTURE_CACHE.clear()
+
+
+async def read_ui_texture_data_uri(filename: str) -> str:
+    """异步读取并缓存 resources/assets/ui/ 下的 UI 纹理 data URI。"""
+    if filename in _UI_TEXTURE_CACHE:
+        return _UI_TEXTURE_CACHE[filename]
+    return await to_thread(load_ui_texture_data_uri)(filename)
 
 
 async def read_image_data_uri(path: Path | None) -> str:

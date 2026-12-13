@@ -10,7 +10,7 @@ from collections.abc import Mapping
 from ..render import CARD_WIDTH, CardTemplateContext, render_card, render_template
 from .matches_card import MatchCardItem, MatchCardAssets, build_match_card_item
 from ....helper.maps import ROLE_POSITIONS, resolve_role_meta, get_role_display_names
-from ....helper.assets import read_svg_path_data, local_position_icon, read_ui_texture_data_uri
+from ....helper.assets import read_ui_texture_data_uri
 from ....helper.recent_matches import MatchView
 from ....api.dakanu.models.match import DakanuMatch
 from ....api.dakanu.models.player import (
@@ -312,19 +312,22 @@ class SummaryUiTextures:
     combat_headshot: str = ""
     combat_avg_kill: str = ""
     icon_like: str = ""
+    rank_pedestal: str = ""
+    rank_pill: str = ""
+    combat_bg_lines: str = ""
+    combat_center_pill: str = ""
+    progress_fill: str = ""
+    nameplate_bg: str = ""
+    collect_skin: str = ""
+    collect_weapon: str = ""
+    badge_mvp: str = ""
+    badge_svp: str = ""
     camp_logos: Mapping[int, str] = field(default_factory=dict)
-    position_paths: Mapping[int, str] = field(default_factory=dict)
-
-
-_CACHED_UI_TEXTURES: SummaryUiTextures | None = None
+    position_icons: Mapping[int, str] = field(default_factory=dict)
 
 
 async def load_summary_ui_textures() -> SummaryUiTextures:
-    """异步加载并缓存 resources/assets/ui/ 与 factions/ 下的静态 UI 纹理。"""
-    global _CACHED_UI_TEXTURES
-    if _CACHED_UI_TEXTURES is not None:
-        return _CACHED_UI_TEXTURES
-
+    """异步加载 resources/assets/ui/ 下的原生静态 UI 纹理。"""
     (
         combat_center,
         combat_winrate,
@@ -334,6 +337,16 @@ async def load_summary_ui_textures() -> SummaryUiTextures:
         combat_headshot,
         combat_avg_kill,
         icon_like,
+        rank_pedestal,
+        rank_pill,
+        combat_bg_lines,
+        combat_center_pill,
+        progress_fill,
+        nameplate_bg,
+        collect_skin,
+        collect_weapon,
+        badge_mvp,
+        badge_svp,
     ) = await asyncio.gather(
         read_ui_texture_data_uri("combat_center.png"),
         read_ui_texture_data_uri("combat_winrate.png"),
@@ -343,12 +356,22 @@ async def load_summary_ui_textures() -> SummaryUiTextures:
         read_ui_texture_data_uri("combat_headshot.png"),
         read_ui_texture_data_uri("combat_avg_kill.png"),
         read_ui_texture_data_uri("icon_like.png"),
+        read_ui_texture_data_uri("rank_pedestal.png"),
+        read_ui_texture_data_uri("rank_pill.png"),
+        read_ui_texture_data_uri("combat_bg_lines.png"),
+        read_ui_texture_data_uri("combat_center_pill.png"),
+        read_ui_texture_data_uri("progress_fill.png"),
+        read_ui_texture_data_uri("nameplate_bg.png"),
+        read_ui_texture_data_uri("collect_skin.png"),
+        read_ui_texture_data_uri("collect_weapon.png"),
+        read_ui_texture_data_uri("badge_mvp.png"),
+        read_ui_texture_data_uri("badge_svp.png"),
     )
     camp_values = await asyncio.gather(*(read_ui_texture_data_uri(name) for _, name in _CAMP_TEXTURE_FILES))
-    pos_values = await asyncio.gather(*(read_svg_path_data(local_position_icon(code)) for code in _POSITION_CODES))
+    pos_values = await asyncio.gather(*(read_ui_texture_data_uri(f"position_{code}.png") for code in _POSITION_CODES))
     camp_logos = {code: uri for (code, _), uri in zip(_CAMP_TEXTURE_FILES, camp_values) if uri}
-    position_paths = {code: path_d for code, path_d in zip(_POSITION_CODES, pos_values) if path_d}
-    loaded = SummaryUiTextures(
+    position_icons = {code: uri for code, uri in zip(_POSITION_CODES, pos_values) if uri}
+    return SummaryUiTextures(
         combat_center=combat_center,
         combat_winrate=combat_winrate,
         combat_kills=combat_kills,
@@ -357,12 +380,19 @@ async def load_summary_ui_textures() -> SummaryUiTextures:
         combat_headshot=combat_headshot,
         combat_avg_kill=combat_avg_kill,
         icon_like=icon_like,
+        rank_pedestal=rank_pedestal,
+        rank_pill=rank_pill,
+        combat_bg_lines=combat_bg_lines,
+        combat_center_pill=combat_center_pill,
+        progress_fill=progress_fill,
+        nameplate_bg=nameplate_bg,
+        collect_skin=collect_skin,
+        collect_weapon=collect_weapon,
+        badge_mvp=badge_mvp,
+        badge_svp=badge_svp,
         camp_logos=camp_logos,
-        position_paths=position_paths,
+        position_icons=position_icons,
     )
-    if combat_center and camp_logos and position_paths:
-        _CACHED_UI_TEXTURES = loaded
-    return loaded
 
 
 @dataclass(frozen=True)
@@ -407,10 +437,7 @@ class CollectionItem:
     label: str
     own_text: str
     max_text: str
-    ratio_text: str
-    donut_pct: float
-    donut_rest: float
-    color: str
+    icon: str
     unavailable: bool
 
 
@@ -645,7 +672,7 @@ class RoleItem:
     faction_cls: str
     faction_logo: str
     position_name: str
-    position_svg_path: str
+    position_icon: str
     win_rate: str
     count: int
     kd: str
@@ -741,6 +768,12 @@ class SummaryTemplateContext(CardTemplateContext):
     ui_combat_headshot: str = ""
     ui_combat_avg_kill: str = ""
     ui_icon_like: str = ""
+    ui_rank_pedestal: str = ""
+    ui_rank_pill: str = ""
+    ui_combat_bg_lines: str = ""
+    ui_combat_center_pill: str = ""
+    ui_progress_fill: str = ""
+    ui_nameplate_bg: str = ""
 
 
 def _tier(segment: int) -> tuple[str, str, str]:
@@ -1118,7 +1151,7 @@ def _build_role_item(role: DakanuRole, image: str, ui: SummaryUiTextures) -> Rol
     pos_code = meta.position_code if meta is not None else 0
     faction_cls = _FACTION_STYLE_CLASSES[faction_code] if faction_code in _FACTION_STYLE_CLASSES else ""
     faction_logo = ui.camp_logos[faction_code] if faction_code in ui.camp_logos else ""
-    pos_path = ui.position_paths[pos_code] if pos_code in ui.position_paths else ""
+    pos_icon = ui.position_icons[pos_code] if pos_code in ui.position_icons else ""
     kda_text = ""
     if role.assists is not None:
         kda_val = (role.kills + role.assists) / role.deaths if role.deaths > 0 else float(role.kills + role.assists)
@@ -1130,7 +1163,7 @@ def _build_role_item(role: DakanuRole, image: str, ui: SummaryUiTextures) -> Rol
         faction_cls=faction_cls,
         faction_logo=faction_logo,
         position_name=meta.position_name if meta is not None else "",
-        position_svg_path=pos_path,
+        position_icon=pos_icon,
         win_rate=_pct(role.winRate),
         count=role.count,
         kd=f"{role.kd:.2f}",
@@ -1545,7 +1578,7 @@ def select_current_season_matches(
     return candidates[:limit]
 
 
-def _build_recent_matches(assets: SummaryAssets) -> tuple[MatchCardItem, ...]:
+def _build_recent_matches(assets: SummaryAssets, ui: SummaryUiTextures) -> tuple[MatchCardItem, ...]:
     if not assets.recent_match_views:
         return ()
     match_assets = MatchCardAssets(
@@ -1554,6 +1587,8 @@ def _build_recent_matches(assets: SummaryAssets) -> tuple[MatchCardItem, ...]:
         role_images=assets.role_images,
         map_images=assets.map_images,
         clan_name=assets.clan_name,
+        badge_mvp=ui.badge_mvp,
+        badge_svp=ui.badge_svp,
     )
     return tuple(build_match_card_item(view, match_assets) for view in assets.recent_match_views)
 
@@ -1706,11 +1741,14 @@ def _build_player_badges(player: DakanuPlayer) -> tuple[PlayerBadgeItem, ...]:
     return tuple(badges[:4])
 
 
-def _build_collection_block(collect: DakanuCareerCollect | None) -> CollectionBlock | None:
+def _build_collection_block(
+    collect: DakanuCareerCollect | None,
+    ui: SummaryUiTextures,
+) -> CollectionBlock | None:
     if collect is None:
         return None
 
-    def _make_item(label: str, own: int | None, maximum: int | None, color: str) -> CollectionItem | None:
+    def _make_item(label: str, own: int | None, maximum: int | None, icon: str) -> CollectionItem | None:
         if own is None and maximum is None:
             return None
         unavailable = own == 0 and maximum is not None and maximum > 0
@@ -1719,37 +1757,25 @@ def _build_collection_block(collect: DakanuCareerCollect | None) -> CollectionBl
                 label=label,
                 own_text="未统计",
                 max_text="",
-                ratio_text="—",
-                donut_pct=0.0,
-                donut_rest=100.0,
-                color=color,
+                icon=icon,
                 unavailable=True,
             )
         own_text = str(own) if own is not None else "—"
         max_text = f"/ {maximum}" if maximum is not None else ""
-        if own is not None and maximum is not None and maximum > 0:
-            ratio_pct = round(max(0.0, min(100.0, own / maximum * 100.0)), 1)
-            ratio_text = f"{ratio_pct:.1f}%"
-        else:
-            ratio_pct = 0.0
-            ratio_text = "—"
         return CollectionItem(
             label=label,
             own_text=own_text,
             max_text=max_text,
-            ratio_text=ratio_text,
-            donut_pct=ratio_pct,
-            donut_rest=round(max(0.0, 100.0 - ratio_pct), 1),
-            color=color,
+            icon=icon,
             unavailable=False,
         )
 
     primary: list[CollectionItem] = []
-    for label, own, maximum, color in (
-        ("角色皮肤", collect.skinOwn, collect.skinMax, "#f0c63d"),
-        ("武器皮肤", collect.weaponSkinOwn, collect.weaponSkinMax, "#7cc0ff"),
+    for label, own, maximum, icon in (
+        ("武器皮肤数量", collect.weaponSkinOwn, collect.weaponSkinMax, ui.collect_weapon),
+        ("超弦体皮肤数量", collect.skinOwn, collect.skinMax, ui.collect_skin),
     ):
-        item = _make_item(label, own, maximum, color)
+        item = _make_item(label, own, maximum, icon)
         if item is not None:
             primary.append(item)
 
@@ -1996,7 +2022,7 @@ def _build_summary_context(profile: DakanuProfile, assets: SummaryAssets) -> Sum
         baseplate=assets.baseplate,
         frame=assets.frame,
         medals=_build_medals(player, assets.medal_images),
-        collection=_build_collection_block(profile.careerCollect),
+        collection=_build_collection_block(profile.careerCollect, ui),
         rounds=summary.rounds,
         wins=summary.wins,
         draws=summary.draws,
@@ -2025,7 +2051,7 @@ def _build_summary_context(profile: DakanuProfile, assets: SummaryAssets) -> Sum
         roles=roles,
         roles_has_kda=roles_has_kda,
         modes=modes,
-        recent_matches=() if assets.is_season_view else _build_recent_matches(assets),
+        recent_matches=() if assets.is_season_view else _build_recent_matches(assets, ui),
         team_ups=() if assets.is_season_view else _build_team_ups(profile, assets.avatar_images),
         rivals=() if assets.is_season_view else _build_rivals(profile, assets.avatar_images),
         ui_combat_center=ui.combat_center,
@@ -2036,6 +2062,12 @@ def _build_summary_context(profile: DakanuProfile, assets: SummaryAssets) -> Sum
         ui_combat_headshot=ui.combat_headshot,
         ui_combat_avg_kill=ui.combat_avg_kill,
         ui_icon_like=ui.icon_like,
+        ui_rank_pedestal=ui.rank_pedestal,
+        ui_rank_pill=ui.rank_pill,
+        ui_combat_bg_lines=ui.combat_bg_lines,
+        ui_combat_center_pill=ui.combat_center_pill,
+        ui_progress_fill=ui.progress_fill,
+        ui_nameplate_bg=ui.nameplate_bg,
     )
 
 

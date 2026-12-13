@@ -22,6 +22,8 @@ from gsuid_core.utils.plugins_update.git_async import (
 )
 
 from .maps import reload_maps_data
+from .fonts import register_calabiyau_fonts
+from .assets import clear_ui_texture_cache
 from ..utils.paths import RESOURCE_DIR
 
 RESOURCE_REPO_URL = "https://cnb.cool/shiysssysy/CalabiyauUID-resourse"
@@ -174,6 +176,8 @@ async def update_resources() -> ResourceSyncResult:
 
     if result.changed:
         reload_maps_data()
+        clear_ui_texture_cache()
+        await asyncio.to_thread(register_calabiyau_fonts, force=True)
         # 延迟导入以避免插件顶层初始化阶段抢跑加载 calabiyau_ai
         from ...calabiyau_ai.knowledge.aliases import register_calabiyau_aliases
         from ...calabiyau_ai.knowledge.entities import sync_calabiyau_knowledge
@@ -185,11 +189,13 @@ async def update_resources() -> ResourceSyncResult:
 
 @on_core_start(priority=100)
 async def sync_resources_on_start() -> None:
-    """启动后同步资源；网络或 git 异常不阻断 Core。"""
+    """启动后同步资源并注册官方字体；网络或 git 异常不阻断 Core。"""
     try:
         result = await update_resources()
     except OSError as exc:
         logger.warning(f"{_RESOURCE_TAG} git 不可用：{exc}")
+        await asyncio.to_thread(register_calabiyau_fonts)
         return
     if not result.success:
         logger.warning(f"{_RESOURCE_TAG} 启动同步失败，将继续使用本地已有资源")
+    await asyncio.to_thread(register_calabiyau_fonts)
