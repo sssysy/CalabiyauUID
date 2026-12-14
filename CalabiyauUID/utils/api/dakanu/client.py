@@ -20,7 +20,10 @@ _CLIENT_LIMITS = httpx.Limits(max_connections=20, max_keepalive_connections=10)
 _BROWSER_UA = (
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36"
 )
-_DEFAULT_HEADERS = {"User-Agent": _BROWSER_UA}
+_DEFAULT_HEADERS = {
+    "User-Agent": _BROWSER_UA,
+    "X-Karabi-Region": "cn",
+}
 
 _client: httpx.AsyncClient | None = None
 _client_loop: asyncio.AbstractEventLoop | None = None

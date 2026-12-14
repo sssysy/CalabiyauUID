@@ -109,7 +109,6 @@ async def fetch_presence(player_ids: list[str]) -> DakanuPresenceResponse:
     payload = await request_json(
         "POST",
         "/api/summoner/presence",
-        headers={"X-Karabi-Region": "cn"},
         json_body={"player_ids": cleaned},
         log_tag="[卡拉彼丘·在线状态]",
         label="在线状态",
@@ -124,7 +123,6 @@ async def fetch_profile_refreshed(player_id: str) -> DakanuProfile:
         "GET",
         f"/api/summoner/{quote(player_id, safe='')}",
         params={"refresh": "1"},
-        headers={"X-Karabi-Region": "cn"},
         timeout=60.0,
         log_tag="[卡拉彼丘·刷新数据]",
         label="战绩",
@@ -148,7 +146,6 @@ async def fetch_match_detail(player_id: str | None, room_id: str) -> DakanuMatch
             "GET",
             f"/api/match-detail/{quote(room_id, safe='')}",
             params=params,
-            headers={"X-Karabi-Region": "cn"},
             timeout=30.0,
         )
     except httpx.HTTPError as exc:
@@ -734,7 +731,11 @@ async def fetch_banned_players(
     query: str = "",
 ) -> DakanuBannedResponse:
     """拉取封神榜列表或按昵称/UID 搜索封禁记录。"""
-    params: dict[str, str] = {"offset": str(max(0, offset)), "limit": str(max(1, limit))}
+    params: dict[str, str] = {
+        "offset": str(max(0, offset)),
+        "limit": str(max(1, limit)),
+        "sort": "level",
+    }
     cleaned = query.strip()
     if cleaned:
         params["q"] = cleaned
@@ -802,11 +803,11 @@ async def fetch_match_statistics(room_id: str, *, region: str = "cn") -> DakanuM
 
 async def fetch_streamers(*, refresh: bool = False) -> DakanuStreamersResponse:
     """读取 Dakanu 认证主播列表及直播状态。"""
-    params: dict[str, int] = {"refresh": 1} if refresh else {}
+    params: dict[str, int] = {"refresh": 2} if refresh else {"v": 2}
     payload = await request_json(
         "GET",
         "/api/streamers",
-        params=params or None,
+        params=params,
         timeout=20.0,
         log_tag="[卡拉彼丘·主播状态]",
         label="主播直播状态",

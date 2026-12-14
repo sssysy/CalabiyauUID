@@ -54,6 +54,7 @@ class DakanuBannedResponse(DakanuModel):
     offset: int
     limit: int
     hasMore: bool
+    sort: EmptyStr = ""
 
     @model_validator(mode="before")
     @classmethod
