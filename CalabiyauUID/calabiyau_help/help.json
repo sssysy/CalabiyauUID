@@ -395,6 +395,33 @@
                 "need_ck": false,
                 "need_sk": false,
                 "need_admin": true
+            },
+            {
+                "name": "添加别名",
+                "desc": "为角色批量添加自定义别名或恢复已屏蔽内置别名（同：增加别名）",
+                "eg": "添加别名 糖猫 小猫,喵喵",
+                "highlight": 0,
+                "need_ck": false,
+                "need_sk": false,
+                "need_admin": true
+            },
+            {
+                "name": "删除别名",
+                "desc": "批量删除自定义别名或屏蔽非默认展示名的内置别名（同：移除别名）",
+                "eg": "删除别名 糖猫 小猫,喵喵",
+                "highlight": 0,
+                "need_ck": false,
+                "need_sk": false,
+                "need_admin": true
+            },
+            {
+                "name": "别名列表",
+                "desc": "查看全部角色或指定角色的内置/自定义/已屏蔽别名（同：别名）",
+                "eg": "别名 (糖猫)",
+                "highlight": 0,
+                "need_ck": false,
+                "need_sk": false,
+                "need_admin": false
             }
         ]
     }
