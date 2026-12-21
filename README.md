@@ -16,7 +16,7 @@
 <div align="center">
   <a href="https://docs.sayu-bot.com/" target="_blank">安装文档</a> &nbsp; · &nbsp;
   <a href="https://github.com/Genshin-bots/gsuid_core" target="_blank">gsuid_core</a> &nbsp; · &nbsp;
-  <a href="https://qm.qq.com/q/EKpIUx5Or6" target="_blank">Dakanu 官方QQ群</a> &nbsp; · &nbsp;
+  <a href="https://qm.qq.com/q/EKpIUx5Or6" target="_blank">DakanuAPI QQ群</a> &nbsp; · &nbsp;
   <a href="https://qm.qq.com/cgi-bin/qm/qr?k=d1oNQ1wePPbCkhPbP3vZN-DsXDD0hG61&authKey=0PdxKz%2BMbWgy7kwcF9OB%2B%2BrgOWKuREFG6tgJuWpr%2BzN8gtBTlGR6wDbk6N0W3bL1&noverify=0&group_code=929275476" target="_blank">插件问题反馈群</a>
 </div>
 
@@ -33,6 +33,13 @@
 
 > [!WARNING]
 > 上游接口仍处于测试阶段，接口变动频繁，如果出现数据错误/数据获取失败请**提交 Issue**，看到后会尽快进行更新适配！
+
+> [!IMPORTANT]
+> Dakanu 接口因流量较大，站长暂时搁置开放 API Key 调用，故**不能保证**所有功能不会遇到人机验证且持续可用；
+>
+> 若在请求时遇到 Cloudflare 验证导致的请求失败，请前往 [Dakanu 官方网站](https://dakanu.cn) 手动查询数据或自行寻找解决方案！
+> **本插件不会提供任何绕过 Dakanu Cloudflare 强制验证的功能**
+
 
 ## 丨命令列表
 
@@ -128,7 +135,7 @@
 ## 问题反馈
 | 插件问题 | 接口问题 |
 |:--------:|:--------:|
-|请进群 [Mihomo Group](https://qm.qq.com/cgi-bin/qm/qr?k=d1oNQ1wePPbCkhPbP3vZN-DsXDD0hG61&authKey=0PdxKz%2BMbWgy7kwcF9OB%2B%2BrgOWKuREFG6tgJuWpr%2BzN8gtBTlGR6wDbk6N0W3bL1&noverify=0&group_code=929275476) @我|[点击进入](https://qm.qq.com/q/EKpIUx5Or6) Dakanu 官方交流群：欢迎进来聊天喵~ 接口出现问题在本群中 @ 群主解决！|
+|请进群 [Mihomo Group](https://qm.qq.com/cgi-bin/qm/qr?k=d1oNQ1wePPbCkhPbP3vZN-DsXDD0hG61&authKey=0PdxKz%2BMbWgy7kwcF9OB%2B%2BrgOWKuREFG6tgJuWpr%2BzN8gtBTlGR6wDbk6N0W3bL1&noverify=0&group_code=929275476) @我|[点击进入](https://qm.qq.com/q/EKpIUx5Or6) DakanuAPI QQ群，欢迎进来聊天喵~（本插件问题不要在这个群反馈）|
 
 
 ## 致谢
