@@ -92,9 +92,11 @@ def local_card_image(card_id: int) -> Path | None:
     return _local_id_image("cards", card_id)
 
 
-def local_frame_index_image(frame_id: int) -> Path | None:
-    """旧版头像框资源使用接口返回的 frame ID。"""
-    return _local_id_image("frames", frame_id)
+def local_avatar_frame_image(border_id: int) -> Path | None:
+    """按封装 ID 查找 PC 端封装附带的方形头像框（仅完美/传说封装存在）。"""
+    if border_id <= 0:
+        return None
+    return _local_id_image("avatar-frames-pc", border_id)
 
 
 def local_tier_image(tier_index: int) -> Path | None:

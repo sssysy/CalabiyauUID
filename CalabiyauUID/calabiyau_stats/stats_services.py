@@ -15,7 +15,7 @@ from ..utils.helper.assets import (
     read_image_data_uri,
     local_map_slug_image,
     local_baseplate_image,
-    local_frame_index_image,
+    local_avatar_frame_image,
     local_challenge_tier_image,
 )
 from ..utils.helper.season import (
@@ -153,7 +153,7 @@ async def render_snapshot_card(
     avatar_path = await resolve_image(avatar_url, local_avatar_image(avatar_id))
     baseplate_path = await resolve_image(baseplate_url, local_baseplate_image(avatar_id))
     frame_path = await resolve_image(frame_url, local_frame_image(border_id))
-    avatar_frame_path = local_frame_index_image(border_id)
+    avatar_frame_path = local_avatar_frame_image(border_id)
     rank_tier = tier_index(profile.rank.segment)
     top_tier = tier_index(profile.rank.historicalSegment)
     tier_path = local_tier_image(rank_tier) if rank_tier else None

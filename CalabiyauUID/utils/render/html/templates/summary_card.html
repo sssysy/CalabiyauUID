@@ -189,6 +189,9 @@ body {
   background: #23272e;
   border: 2px solid rgba(255, 255, 255, 0.45);
 }
+.avatar-inner.has-frame {
+  border: 0;
+}
 .avatar-inner img {
   display: block;
   width: 100%;
@@ -197,10 +200,10 @@ body {
 }
 .avatar-frame {
   position: absolute;
-  left: -8px;
-  top: -8px;
-  width: 98px;
-  height: 98px;
+  left: 0;
+  top: 0;
+  width: 82px;
+  height: 82px;
 }
 .avatar-frame img {
   display: block;
@@ -1121,7 +1124,7 @@ body {
         <div class="hero-left">
           <div class="profile-bar">
             <div class="avatar-box">
-              <div class="avatar-inner">{% if data.avatar %}<img src="{{ data.avatar }}" alt="">{% endif %}</div>
+              <div class="avatar-inner{% if data.avatar_frame %} has-frame{% endif %}">{% if data.avatar %}<img src="{{ data.avatar }}" alt="">{% endif %}</div>
               {% if data.avatar_frame %}<div class="avatar-frame"><img src="{{ data.avatar_frame }}" alt=""></div>{% endif %}
             </div>
             <div class="profile-id-col">

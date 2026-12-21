@@ -2,7 +2,7 @@
 
 import re
 from datetime import datetime
-from dataclasses import dataclass
+from dataclasses import field, dataclass
 from collections.abc import Mapping, Sequence
 
 from ..render import CardTemplateContext, render_card, render_template
@@ -25,6 +25,7 @@ class WorldChatAssets:
     role_images: Mapping[int, str]
     emote_images: Mapping[str, str]
     role_names: Mapping[int, str]
+    avatar_frame_images: Mapping[int, str] = field(default_factory=dict)
 
 
 @dataclass(frozen=True)
@@ -81,6 +82,7 @@ class ClanCardInfo:
 @dataclass(frozen=True)
 class WorldChatRowItem:
     avatar_uri: str
+    avatar_frame_uri: str
     initial: str
     nickname: str
     level_text: str
@@ -181,6 +183,11 @@ def collect_chat_asset_ids(
                 emote_ids.add(emote_id)
 
     return avatar_ids, role_ids, emote_ids
+
+
+def collect_chat_border_ids(messages: Sequence[DakanuChatMessage]) -> set[int]:
+    """收集消息列表中用于匹配头像框的封装 ID。"""
+    return {msg.vc_border_id for msg in messages if msg.vc_border_id is not None and msg.vc_border_id > 0}
 
 
 def _parse_text_parts(
@@ -319,6 +326,12 @@ def build_world_chat_context(
         nickname = msg.nick or player_id or "未知玩家"
         icon_id = msg.icon
         avatar_uri = assets.avatar_images[icon_id] if icon_id is not None and icon_id in assets.avatar_images else ""
+        border_id = msg.vc_border_id
+        avatar_frame_uri = (
+            assets.avatar_frame_images[border_id]
+            if border_id is not None and border_id in assets.avatar_frame_images
+            else ""
+        )
         initial = nickname[:1].upper() if nickname else "?"
         sent_time = datetime.fromtimestamp(msg.sent_at).strftime("%H:%M")
 
@@ -334,6 +347,7 @@ def build_world_chat_context(
             rows.append(
                 WorldChatRowItem(
                     avatar_uri=avatar_uri,
+                    avatar_frame_uri=avatar_frame_uri,
                     initial=initial,
                     nickname=nickname,
                     level_text=f"Lv.{level_val}" if level_val is not None else "",
@@ -347,6 +361,7 @@ def build_world_chat_context(
             rows.append(
                 WorldChatRowItem(
                     avatar_uri=avatar_uri,
+                    avatar_frame_uri=avatar_frame_uri,
                     initial=initial,
                     nickname=nickname,
                     level_text=f"Lv.{level_val}" if level_val is not None else "",
@@ -360,6 +375,7 @@ def build_world_chat_context(
             rows.append(
                 WorldChatRowItem(
                     avatar_uri=avatar_uri,
+                    avatar_frame_uri=avatar_frame_uri,
                     initial=initial,
                     nickname=nickname,
                     level_text=f"Lv.{level_val}" if level_val is not None else "",
@@ -373,6 +389,7 @@ def build_world_chat_context(
             rows.append(
                 WorldChatRowItem(
                     avatar_uri=avatar_uri,
+                    avatar_frame_uri=avatar_frame_uri,
                     initial=initial,
                     nickname=nickname,
                     level_text=f"Lv.{level_val}" if level_val is not None else "",

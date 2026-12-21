@@ -1,6 +1,6 @@
 """排位段位榜 HTML 卡片。"""
 
-from dataclasses import dataclass
+from dataclasses import field, dataclass
 from collections.abc import Mapping
 
 from ..render import CARD_WIDTH, CardTemplateContext, render_card, render_template
@@ -13,6 +13,7 @@ class RankingCardAssets:
     avatar_images: Mapping[int, str]
     role_images: Mapping[int, str]
     tier_images: Mapping[int, str]
+    avatar_frame_images: Mapping[int, str] = field(default_factory=dict)
 
 
 @dataclass(frozen=True)
@@ -28,6 +29,7 @@ class PodiumCardItem:
     rank_class: str
     is_first: bool
     avatar: str
+    avatar_frame: str
     initial: str
     nickname: str
     tier_uri: str
@@ -43,6 +45,7 @@ class PodiumCardItem:
 class RankingRowItem:
     position: int
     avatar: str
+    avatar_frame: str
     initial: str
     nickname: str
     player_id: str
@@ -147,6 +150,7 @@ def _build_podium_item(entry: DakanuRankingEntry, assets: RankingCardAssets, tie
         rank_class=rank_class,
         is_first=position == 1,
         avatar=_lookup_image(assets.avatar_images, entry.avatarId),
+        avatar_frame=_lookup_image(assets.avatar_frame_images, entry.borderId),
         initial=entry.nickname[0] if entry.nickname else "?",
         nickname=entry.nickname,
         tier_uri=tier_uri,
@@ -191,6 +195,7 @@ def _build_row_item(entry: DakanuRankingEntry, assets: RankingCardAssets, tier_m
     return RankingRowItem(
         position=entry.position,
         avatar=_lookup_image(assets.avatar_images, entry.avatarId),
+        avatar_frame=_lookup_image(assets.avatar_frame_images, entry.borderId),
         initial=entry.nickname[0] if entry.nickname else "?",
         nickname=entry.nickname,
         player_id=entry.playerId,

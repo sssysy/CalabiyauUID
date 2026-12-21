@@ -81,6 +81,7 @@
 .podium-pos-3 .podium-badge { background: #d49472; }
 .podium-pos-other .podium-badge { background: #94a3b8; }
 .podium-avatar {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -89,6 +90,9 @@
   overflow: hidden;
   border: 2px solid rgba(255, 255, 255, 0.38);
   background: #1f242c;
+}
+.podium-avatar.has-frame {
+  border: 0;
 }
 .podium-card.is-first .podium-avatar {
   width: 78px;
@@ -102,6 +106,27 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+.avatar-frame-overlay {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 68px;
+  height: 68px;
+}
+.podium-card.is-first .avatar-frame-overlay {
+  width: 78px;
+  height: 78px;
+}
+.row-avatar .avatar-frame-overlay {
+  width: 40px;
+  height: 40px;
+}
+.avatar-frame-overlay img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
 }
 .podium-avatar-fallback {
   font-size: 24px;
@@ -226,6 +251,7 @@
   gap: 11px;
 }
 .row-avatar {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -235,6 +261,9 @@
   overflow: hidden;
   border: 1px solid rgba(255, 255, 255, 0.28);
   background: #1f242c;
+}
+.row-avatar.has-frame {
+  border: 0;
 }
 .row-avatar img {
   display: block;
@@ -405,11 +434,14 @@
     {% for entry in data.podium %}
     <div class="podium-card {{ entry.rank_class }}{% if entry.is_first %} is-first{% endif %}">
       <div class="podium-badge">#{{ entry.position }}</div>
-      <div class="podium-avatar">
+      <div class="podium-avatar{% if entry.avatar_frame %} has-frame{% endif %}">
         {% if entry.avatar %}
         <img src="{{ entry.avatar }}" alt="">
         {% else %}
         <span class="podium-avatar-fallback">{{ entry.initial }}</span>
+        {% endif %}
+        {% if entry.avatar_frame %}
+        <div class="avatar-frame-overlay"><img src="{{ entry.avatar_frame }}" alt=""></div>
         {% endif %}
       </div>
       <div class="podium-name">{{ entry.nickname }}</div>
@@ -460,11 +492,14 @@
     <div class="tr{% if loop.index is even %} is-alt{% endif %}">
       <div class="td col-pos">{{ row.position }}</div>
       <div class="td col-player">
-        <div class="row-avatar">
+        <div class="row-avatar{% if row.avatar_frame %} has-frame{% endif %}">
           {% if row.avatar %}
           <img src="{{ row.avatar }}" alt="">
           {% else %}
           <span class="row-avatar-fallback">{{ row.initial }}</span>
+          {% endif %}
+          {% if row.avatar_frame %}
+          <div class="avatar-frame-overlay"><img src="{{ row.avatar_frame }}" alt=""></div>
           {% endif %}
         </div>
         <div class="player-text">

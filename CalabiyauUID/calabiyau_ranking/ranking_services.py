@@ -15,6 +15,7 @@ from ..utils.helper.assets import (
     local_tier_image,
     local_avatar_image,
     read_image_data_uri,
+    local_avatar_frame_image,
     local_challenge_tier_image,
 )
 from ..utils.helper.season import ResolvedSeason, resolve_season_query, split_season_and_target
@@ -93,6 +94,14 @@ async def _load_avatar_images(avatar_ids: set[int], semaphore: asyncio.Semaphore
     return {avatar_id: uri for avatar_id, uri in zip(ordered, uris, strict=True)}
 
 
+async def _load_avatar_frame_images(border_ids: set[int]) -> dict[int, str]:
+    ordered = sorted(bid for bid in border_ids if bid > 0)
+    if not ordered:
+        return {}
+    uris = await asyncio.gather(*(read_image_data_uri(local_avatar_frame_image(bid)) for bid in ordered))
+    return {bid: uri for bid, uri in zip(ordered, uris, strict=True) if uri}
+
+
 async def _load_role_images(role_ids: set[int], semaphore: asyncio.Semaphore) -> dict[int, str]:
     ordered = sorted(role_ids)
     uris = await asyncio.gather(
@@ -138,10 +147,13 @@ def _tier_mode_for_rank_type(rank_type: int) -> TierMode:
 
 async def _build_assets(board: DakanuRankingsBoard, tier_mode: TierMode) -> RankingCardAssets:
     avatar_ids: set[int] = set()
+    border_ids: set[int] = set()
     role_ids: set[int] = set()
     tier_indices: set[int] = set()
     for entry in board.entries:
         avatar_ids.add(entry.avatarId)
+        if entry.borderId > 0:
+            border_ids.add(entry.borderId)
         for role_id in entry.roles[:3]:
             role_ids.add(role_id)
         segment = entry.segment
@@ -151,8 +163,9 @@ async def _build_assets(board: DakanuRankingsBoard, tier_mode: TierMode) -> Rank
                 tier_indices.add(idx)
 
     semaphore = asyncio.Semaphore(_DOWNLOAD_CONCURRENCY)
-    avatar_images, role_images, tier_images = await asyncio.gather(
+    avatar_images, avatar_frame_images, role_images, tier_images = await asyncio.gather(
         _load_avatar_images(avatar_ids, semaphore),
+        _load_avatar_frame_images(border_ids),
         _load_role_images(role_ids, semaphore),
         _load_tier_images(tier_indices, tier_mode, semaphore),
     )
@@ -160,6 +173,7 @@ async def _build_assets(board: DakanuRankingsBoard, tier_mode: TierMode) -> Rank
         avatar_images=avatar_images,
         role_images=role_images,
         tier_images=tier_images,
+        avatar_frame_images=avatar_frame_images,
     )
 
 

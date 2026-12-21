@@ -36,6 +36,7 @@
   border-top: 0;
 }
 .avatar {
+  position: relative;
   width: 42px;
   height: 42px;
   flex: none;
@@ -46,11 +47,27 @@
   align-items: center;
   justify-content: center;
 }
+.avatar.has-frame {
+  border: 0;
+}
 .avatar img {
   display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+.avatar-frame-overlay {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 42px;
+  height: 42px;
+}
+.avatar-frame-overlay img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
 }
 .avatar-fb {
   font-size: 16px;
@@ -281,11 +298,14 @@
     {% if data.rows %}
       {% for row in data.rows %}
       <div class="msg-row">
-        <div class="avatar">
+        <div class="avatar{% if row.avatar_frame_uri %} has-frame{% endif %}">
           {% if row.avatar_uri %}
           <img src="{{ row.avatar_uri }}" alt="">
           {% else %}
           <span class="avatar-fb">{{ row.initial }}</span>
+          {% endif %}
+          {% if row.avatar_frame_uri %}
+          <div class="avatar-frame-overlay"><img src="{{ row.avatar_frame_uri }}" alt=""></div>
           {% endif %}
         </div>
         <div class="msg-main">

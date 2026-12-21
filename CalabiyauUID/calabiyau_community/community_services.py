@@ -15,6 +15,7 @@ from ..utils.helper.assets import (
     local_avatar_image,
     read_image_data_uri,
     local_chat_emote_image,
+    local_avatar_frame_image,
 )
 from ..utils.helper.ai_bridge import emit_ai_text
 from ..utils.api.dakanu.assets import (
@@ -40,6 +41,7 @@ from ..utils.render.html.renderer.world_chat_card import (
     collect_chat_asset_ids,
     render_world_chat_card,
     select_recent_messages,
+    collect_chat_border_ids,
 )
 
 _CACHE_TTL_SECONDS = 60.0
@@ -89,6 +91,14 @@ async def _load_avatar_images(
         )
     )
     return {avatar_id: uri for avatar_id, uri in zip(ordered, uris, strict=True)}
+
+
+async def _load_avatar_frame_images(border_ids: set[int]) -> dict[int, str]:
+    ordered = sorted(bid for bid in border_ids if bid > 0)
+    if not ordered:
+        return {}
+    uris = await asyncio.gather(*(read_image_data_uri(local_avatar_frame_image(bid)) for bid in ordered))
+    return {bid: uri for bid, uri in zip(ordered, uris, strict=True) if uri}
 
 
 async def _load_role_images(
@@ -200,10 +210,12 @@ async def build_world_chat_card(
         recent_msgs = select_recent_messages(aggregate.messages, limit=limit)
         summary = _format_world_chat_ai_summary(aggregate, recent_msgs)
         avatar_ids, role_ids, emote_ids = collect_chat_asset_ids(recent_msgs)
+        border_ids = collect_chat_border_ids(recent_msgs)
 
         semaphore = asyncio.Semaphore(_DOWNLOAD_CONCURRENCY)
-        avatar_images, role_images, emote_images, role_names = await asyncio.gather(
+        avatar_images, avatar_frame_images, role_images, emote_images, role_names = await asyncio.gather(
             _load_avatar_images(avatar_ids, semaphore),
+            _load_avatar_frame_images(border_ids),
             _load_role_images(role_ids, semaphore),
             _load_emote_images(emote_ids, semaphore),
             _load_role_names(role_ids),
@@ -213,6 +225,7 @@ async def build_world_chat_card(
             role_images=role_images,
             emote_images=emote_images,
             role_names=role_names,
+            avatar_frame_images=avatar_frame_images,
         )
         image = await render_world_chat_card(aggregate, assets, limit=limit)
         return _CardCache(image=image, summary=summary)
