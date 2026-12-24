@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>{{ data.name }}</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  width: 100%;
+  min-height: 1px;
+  background: #222730;
+  color: #f1f5f9;
+  font-family: "CalabiyauUID-Sans", "MiSans", "Microsoft YaHei", sans-serif;
+  font-size: 14px;
+}
+.canvas {
+  width: 100%;
+  position: relative;
+  background-color: #222730;
+  {% if data.bg_uri %}
+  background-image: url("{{ data.bg_uri }}");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  {% endif %}
+}
+.canvas-veil {
+  width: 100%;
+  background: linear-gradient(180deg, rgba(14, 18, 25, 0.62) 0%, rgba(16, 20, 28, 0.74) 100%);
+  padding: 34px 40px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.footer {
+  text-align: center;
+  padding-top: 4px;
+  font-size: 11.5px;
+  color: rgba(241, 245, 249, 0.85);
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.72);
+}
+.card-sheet {
+  width: 100%;
+  padding: 8px 6px;
+  display: flex;
+  align-items: flex-start;
+  gap: 44px;
+}
+.game-card-stage {
+  width: 348px;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.game-card {
+  position: relative;
+  width: 348px;
+  height: 516px;
+  flex: none;
+  background-size: 348px 516px;
+  background-repeat: no-repeat;
+  background-position: center;
+}
+.game-card-lv {
+  position: absolute;
+  left: 15px;
+  top: 13px;
+  width: 66px;
+  height: 66px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+}
+.game-card-lv-num { font-size: 22px; font-weight: 700; color: #ffffff; line-height: 1; }
+.game-card-lv-cap { font-size: 10px; font-weight: 700; color: rgba(255, 255, 255, 0.86); letter-spacing: 0.5px; line-height: 1; }
+.game-card-head {
+  position: absolute;
+  left: 90px;
+  top: 18px;
+  width: 238px;
+  height: 56px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+}
+.game-card-title {
+  font-size: 24px;
+  font-weight: 700;
+  color: #ffffff;
+  text-shadow: 0 2px 6px rgba(15, 23, 42, 0.55);
+  line-height: 1.15;
+}
+.game-card-stars { display: flex; align-items: center; gap: 5px; }
+.star-dot {
+  width: 10px;
+  height: 10px;
+  background: #ffd95e;
+  border: 1px solid rgba(15, 23, 42, 0.45);
+  transform: rotate(45deg);
+}
+.game-card-icon-wrap {
+  position: absolute;
+  left: 36px;
+  top: 96px;
+  width: 276px;
+  height: 256px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.game-card-icon { width: 238px; height: 238px; flex: none; }
+.game-card-icon img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.game-card-desc-box {
+  position: absolute;
+  left: 24px;
+  top: 374px;
+  width: 300px;
+  height: 118px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+  padding: 6px 8px;
+}
+.game-card-desc {
+  font-size: 15.5px;
+  font-weight: 700;
+  color: #ffffff;
+  line-height: 1.48;
+  text-shadow: 0 1px 4px rgba(15, 23, 42, 0.65);
+}
+.game-card-desc-sub {
+  font-size: 12px;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.88);
+  text-shadow: 0 1px 3px rgba(15, 23, 42, 0.65);
+}
+.hex-card {
+  position: relative;
+  width: 318px;
+  height: 472px;
+  flex: none;
+  background-size: 318px 472px;
+  background-repeat: no-repeat;
+  background-position: center;
+}
+.hex-card-emblem {
+  position: absolute;
+  left: 115px;
+  top: 32px;
+  width: 88px;
+  height: 88px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.hex-card-emblem img { display: block; width: 80px; height: 80px; object-fit: contain; }
+.hex-card-banner {
+  position: absolute;
+  left: 10px;
+  top: 154px;
+  width: 298px;
+  height: 46px;
+  background-size: 298px 46px;
+  background-repeat: no-repeat;
+  background-position: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.hex-card-title { font-size: 22px; font-weight: 700; color: #f8fafc; letter-spacing: 0.8px; }
+.hex-card-body {
+  position: absolute;
+  left: 22px;
+  top: 218px;
+  width: 274px;
+  height: 196px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 8px 6px;
+}
+.hex-card-desc {
+  font-size: 16px;
+  font-weight: 700;
+  color: #ffffff;
+  line-height: 1.56;
+  text-align: center;
+  text-shadow: 0 2px 6px rgba(15, 23, 42, 0.55);
+}
+.hex-card-tag {
+  font-size: 11px;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.90);
+  padding: 2px 10px;
+  background: rgba(15, 23, 42, 0.42);
+}
+.hex-mini {
+  position: relative;
+  width: 222px;
+  height: 330px;
+  flex: none;
+  background-size: 222px 330px;
+  background-repeat: no-repeat;
+  background-position: center;
+}
+.hex-mini-emblem {
+  position: absolute;
+  left: 79px;
+  top: 21px;
+  width: 64px;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.hex-mini-emblem img { display: block; width: 56px; height: 56px; object-fit: contain; }
+.hex-mini-banner {
+  position: absolute;
+  left: 8px;
+  top: 108px;
+  width: 206px;
+  height: 32px;
+  background-size: 206px 32px;
+  background-repeat: no-repeat;
+  background-position: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.hex-mini-title { font-size: 15.5px; font-weight: 700; color: #f8fafc; letter-spacing: 0.6px; }
+.hex-mini-body {
+  position: absolute;
+  left: 20px;
+  top: 150px;
+  width: 182px;
+  height: 142px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 4px;
+}
+.hex-mini-desc {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #ffffff;
+  line-height: 1.5;
+  text-align: center;
+  text-shadow: 0 1px 4px rgba(15, 23, 42, 0.60);
+}
+.event-banner-sheet {
+  width: 100%;
+  padding: 8px 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.event-stage {
+  position: relative;
+  width: 100%;
+  min-height: 132px;
+  background: linear-gradient(90deg, rgba(16, 19, 25, 0.08) 0%, rgba(18, 22, 29, 0.86) 22%, rgba(18, 22, 29, 0.86) 78%, rgba(16, 19, 25, 0.08) 100%);
+  border-top: 1px solid rgba(255, 255, 255, 0.18);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.18);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 28px;
+  padding: 24px 36px;
+}
+.event-hex-wrap {
+  position: relative;
+  width: 108px;
+  height: 112px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.event-hex-glow { position: absolute; left: 0; top: 0; width: 108px; height: 112px; }
+.event-hex-glow img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.event-hex-core { position: absolute; left: 23px; top: 23px; width: 62px; height: 66px; }
+.event-hex-core img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.event-hex-bell { position: relative; width: 28px; height: 32px; }
+.event-hex-bell img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.event-text { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.event-label { font-size: 12px; font-weight: 700; color: #f87171; letter-spacing: 1.4px; }
+.event-name { font-size: 28px; font-weight: 700; color: #ffffff; line-height: 1.2; }
+.event-desc { font-size: 16.5px; color: #e2e8f0; line-height: 1.5; }
+.detail-side {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  padding-top: 4px;
+}
+.meta-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+.meta-tags { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+.tag {
+  font-size: 12.5px;
+  font-weight: 700;
+  padding: 4px 11px;
+  color: #e2e8f0;
+  background: rgba(255, 255, 255, 0.08);
+}
+.tag.team-human { color: #7cc0ff; background: rgba(124, 192, 255, 0.14); }
+.tag.team-zombie { color: #ff8c91; background: rgba(255, 140, 145, 0.14); }
+.tag.team-all { color: #f0c63d; background: rgba(240, 198, 61, 0.14); }
+.tag.q-blue { color: #7cc0ff; background: rgba(124, 192, 255, 0.14); }
+.tag.q-purple { color: #e2a4ff; background: rgba(226, 164, 255, 0.14); }
+.tag.q-orange { color: #f0c63d; background: rgba(240, 198, 61, 0.16); }
+.tag.mode-chase { color: #4ade80; background: rgba(74, 222, 128, 0.14); }
+.tag.state-on { color: #4ade80; background: rgba(74, 222, 128, 0.14); }
+.tag.state-off { color: #cbd5e1; background: rgba(148, 163, 184, 0.16); }
+.meta-id { font-size: 13px; font-weight: 700; color: #94a3b8; white-space: nowrap; }
+.section { display: flex; flex-direction: column; gap: 10px; }
+.section-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #f8fafc;
+  letter-spacing: 0.4px;
+}
+.section-bar { width: 3px; height: 14px; background: #be2e3b; flex: none; }
+.section-bar.is-blue { background: #7cc0ff; }
+.section-bar.is-purple { background: #d896ff; }
+.section-bar.is-orange { background: #f0c63d; }
+.lv-list { display: flex; flex-direction: column; }
+.lv-row {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  padding: 9px 4px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+.lv-row-last { border-bottom: none; }
+.lv-label { width: 48px; flex: none; font-size: 13.5px; font-weight: 700; color: #f0c63d; }
+.lv-text { flex: 1; min-width: 0; font-size: 15.5px; color: #f1f5f9; line-height: 1.55; }
+.val-hl { color: #f0c63d; font-weight: 700; }
+.stats-strip {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 6px 4px 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+.stats-strip.no-border { border-bottom: none; padding-bottom: 0; }
+.stat-item { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.stat-k { font-size: 12px; color: #94a3b8; }
+.stat-v { font-size: 16px; font-weight: 700; color: #f8fafc; }
+.weight-line { display: flex; align-items: center; gap: 12px; padding: 2px 4px 0; }
+.weight-line-label { font-size: 12.5px; color: #94a3b8; width: 72px; flex: none; }
+.weight-values { flex: 1; display: flex; align-items: center; gap: 28px; }
+.weight-kv { display: flex; align-items: baseline; gap: 6px; }
+.weight-stage { font-size: 12px; color: #94a3b8; }
+.weight-num { font-size: 16px; font-weight: 700; color: #f8fafc; }
+.excl-cards-row { display: flex; flex-wrap: wrap; gap: 16px; padding-top: 2px; }
+.deck-line { display: flex; flex-wrap: wrap; gap: 10px; padding: 2px 4px; }
+.deck-chip {
+  padding: 5px 12px;
+  background: rgba(124, 192, 255, 0.12);
+  color: #dbeafe;
+  font-size: 13px;
+  font-weight: 700;
+}
+.deck-chip b { color: #f0c63d; }
+</style>
+</head>
+<body>
+<div class="canvas">
+  <div class="canvas-veil">
+    {% if data.is_global %}
+    <div class="event-banner-sheet">
+      <div class="meta-bar">
+        <div class="meta-tags">
+          <div class="tag team-all">全局</div>
+          <div class="tag">随机事件 / 全局规则</div>
+        </div>
+        <div class="meta-id">ID {{ data.card_id }}</div>
+      </div>
+      <div class="event-stage">
+        <div class="event-hex-wrap">
+          {% if data.event_hex_glow %}<div class="event-hex-glow"><img src="{{ data.event_hex_glow }}" alt=""></div>{% endif %}
+          {% if data.event_hex_core %}<div class="event-hex-core"><img src="{{ data.event_hex_core }}" alt=""></div>{% endif %}
+          {% if data.event_bell %}<div class="event-hex-bell"><img src="{{ data.event_bell }}" alt=""></div>{% endif %}
+        </div>
+        <div class="event-text">
+          <div class="event-label">本局随机规则</div>
+          <div class="event-name">{{ data.name }}</div>
+          <div class="event-desc">{{ data.preview_desc }}</div>
+        </div>
+      </div>
+    </div>
+    {% else %}
+    <div class="card-sheet">
+      <div class="game-card-stage">
+        {% if data.is_hextech %}
+        <div class="hex-card" {% if data.hex_frame_uri %}style='background-image: url("{{ data.hex_frame_uri }}");'{% endif %}>
+          {% if data.strinova_emblem %}<div class="hex-card-emblem"><img src="{{ data.strinova_emblem }}" alt=""></div>{% endif %}
+          <div class="hex-card-banner" {% if data.hex_banner_uri %}style='background-image: url("{{ data.hex_banner_uri }}");'{% endif %}>
+            <div class="hex-card-title">{{ data.name }}</div>
+          </div>
+          <div class="hex-card-body">
+            <div class="hex-card-desc">{{ data.preview_desc }}</div>
+            <div class="hex-card-tag">{{ data.team_label }} · {{ '当前启用' if data.enabled else '权重 0 / 未启用' }}</div>
+          </div>
+        </div>
+        {% else %}
+        <div class="game-card" {% if data.frame_uri %}style='background-image: url("{{ data.frame_uri }}");'{% endif %}>
+          <div class="game-card-lv">
+            <div class="game-card-lv-num">{{ data.max_level }}</div>
+            <div class="game-card-lv-cap">MAX</div>
+          </div>
+          <div class="game-card-head">
+            <div class="game-card-title">{{ data.name }}</div>
+            <div class="game-card-stars">
+              {% for _ in data.star_slots %}<div class="star-dot"></div>{% endfor %}
+            </div>
+          </div>
+          <div class="game-card-icon-wrap">
+            {% if data.icon_uri %}<div class="game-card-icon"><img src="{{ data.icon_uri }}" alt=""></div>{% endif %}
+          </div>
+          <div class="game-card-desc-box">
+            <div class="game-card-desc">{{ data.preview_desc }}</div>
+            {% if data.max_level > 1 and data.max_desc != data.preview_desc %}
+            <div class="game-card-desc-sub">满级 Lv.{{ data.max_level }}：{{ data.max_desc }}</div>
+            {% endif %}
+          </div>
+        </div>
+        {% endif %}
+      </div>
+
+      <div class="detail-side">
+        <div class="meta-bar">
+          <div class="meta-tags">
+            <div class="tag team-{{ data.team_slug }}">{{ data.team_label }}</div>
+            {% if not data.is_hextech %}
+            <div class="tag q-{{ data.quality_slug }}">{{ data.quality_label }}</div>
+            {% endif %}
+            <div class="tag">{{ data.category_label }}</div>
+            {% if data.is_zombie_chase %}
+            <div class="tag mode-chase">晶源追猎可用</div>
+            {% endif %}
+            {% if data.is_hextech %}
+            <div class="tag {{ 'state-on' if data.enabled else 'state-off' }}">{{ '当前启用' if data.enabled else '当前权重为 0' }}</div>
+            {% endif %}
+          </div>
+          <div class="meta-id">ID {{ data.card_id }}</div>
+        </div>
+
+        <div class="section">
+          <div class="section-head">
+            <div class="section-bar is-{{ data.accent_slug }}"></div>
+            <div>{{ '词条效果' if data.is_hextech else '各等级效果' }}</div>
+          </div>
+          <div class="lv-list">
+            {% for lv in data.levels %}
+            <div class="lv-row {{ 'lv-row-last' if loop.last else '' }}">
+              <div class="lv-label">{{ lv.label }}</div>
+              <div class="lv-text">
+                {% for seg in lv.segments %}{% if seg.highlight %}<span class="val-hl">{{ seg.text }}</span>{% else %}{{ seg.text }}{% endif %}{% endfor %}
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+
+        {% if data.is_hextech %}
+        <div class="section">
+          <div class="section-head">
+            <div class="section-bar is-{{ data.accent_slug }}"></div>
+            <div>词条参数</div>
+          </div>
+          <div class="stats-strip no-border">
+            <div class="stat-item">
+              <div class="stat-k">出现权重</div>
+              <div class="stat-v">{{ data.hex_weight_text }}</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-k">可抽取次数</div>
+              <div class="stat-v">{{ data.hex_number_text }}</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-k">所属阵营</div>
+              <div class="stat-v">{{ data.team_label }}</div>
+            </div>
+          </div>
+        </div>
+        {% endif %}
+
+        {% if data.show_meta %}
+        <div class="section">
+          <div class="section-head">
+            <div class="section-bar is-{{ data.accent_slug }}"></div>
+            <div>出现规则与限制</div>
+          </div>
+          <div class="stats-strip">
+            <div class="stat-item">
+              <div class="stat-k">最大等级</div>
+              <div class="stat-v">Lv.{{ data.max_level }}</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-k">单人持有上限</div>
+              <div class="stat-v">{{ data.personal_limit }}</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-k">全局数量上限</div>
+              <div class="stat-v">{{ data.global_limit }}</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-k">卡池分组</div>
+              <div class="stat-v">{{ data.group_text }}</div>
+            </div>
+          </div>
+          {% if data.weights %}
+          <div class="weight-line">
+            <div class="weight-line-label">阶段权重</div>
+            <div class="weight-values">
+              {% for w in data.weights %}
+              <div class="weight-kv">
+                <div class="weight-stage">{{ w.stage }}</div>
+                <div class="weight-num">{{ w.value }}</div>
+              </div>
+              {% endfor %}
+            </div>
+          </div>
+          {% endif %}
+        </div>
+        {% endif %}
+
+        {% if data.exclusions %}
+        <div class="section">
+          <div class="section-head">
+            <div class="section-bar"></div>
+            <div>互斥词条 / 卡牌</div>
+          </div>
+          <div class="excl-cards-row">
+            {% for ex in data.exclusions %}
+            <div class="hex-mini" {% if ex.frame_uri %}style='background-image: url("{{ ex.frame_uri }}");'{% endif %}>
+              {% if ex.emblem_uri %}<div class="hex-mini-emblem"><img src="{{ ex.emblem_uri }}" alt=""></div>{% endif %}
+              <div class="hex-mini-banner" {% if data.hex_banner_uri %}style='background-image: url("{{ data.hex_banner_uri }}");'{% endif %}>
+                <div class="hex-mini-title">{{ ex.name }}</div>
+              </div>
+              <div class="hex-mini-body">
+                <div class="hex-mini-desc">{{ ex.desc }}</div>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+        {% endif %}
+
+        {% if data.decks %}
+        <div class="section">
+          <div class="section-head">
+            <div class="section-bar is-blue"></div>
+            <div>官方推荐卡组</div>
+          </div>
+          <div class="deck-line">
+            {% for d in data.decks %}
+            <div class="deck-chip">{{ d.name }}{% if d.is_core %} <b>· 核心</b>{% endif %}</div>
+            {% endfor %}
+          </div>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+    {% endif %}
+
+    <div class="footer">{{ data.footer_text }}</div>
+  </div>
+</div>
+</body>
+</html>

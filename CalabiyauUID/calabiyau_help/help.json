@@ -266,6 +266,15 @@
                 "need_admin": false
             },
             {
+                "name": "卡牌查询",
+                "desc": "查询晶源感染模式卡牌、海克斯词条与全局规则",
+                "eg": "卡牌查询 零次元弹匣",
+                "highlight": 0,
+                "need_ck": false,
+                "need_sk": false,
+                "need_admin": false
+            },
+            {
                 "name": "活动",
                 "desc": "查看当前进行中的活动时间轴",
                 "eg": "活动",

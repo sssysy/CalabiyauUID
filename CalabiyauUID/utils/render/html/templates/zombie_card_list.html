@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>卡牌查询 - {{ data.query }}</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  width: 100%;
+  min-height: 1px;
+  background: #222730;
+  color: #f1f5f9;
+  font-family: "CalabiyauUID-Sans", "MiSans", "Microsoft YaHei", sans-serif;
+  font-size: 14px;
+}
+.canvas {
+  width: 100%;
+  position: relative;
+  background-color: #222730;
+  {% if data.bg_uri %}
+  background-image: url("{{ data.bg_uri }}");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  {% endif %}
+}
+.canvas-veil {
+  width: 100%;
+  background: linear-gradient(180deg, rgba(14, 18, 25, 0.62) 0%, rgba(16, 20, 28, 0.74) 100%);
+  padding: 28px 34px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.list-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13px;
+  color: #cbd5e1;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+}
+.list-meta b { color: #f0c63d; }
+.list-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.strip-card {
+  position: relative;
+  width: 560px;
+  height: 108px;
+  flex: none;
+  background-color: rgba(28, 34, 44, 0.88);
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  background-position: center;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 16px;
+}
+.strip-card.is-hex-human {
+  background: linear-gradient(90deg, rgba(35, 86, 158, 0.90) 0%, rgba(28, 48, 84, 0.90) 100%);
+  border-left: 4px solid #60a5fa;
+}
+.strip-card.is-hex-zombie {
+  background: linear-gradient(90deg, rgba(150, 42, 48, 0.90) 0%, rgba(72, 26, 32, 0.90) 100%);
+  border-left: 4px solid #f87171;
+}
+.strip-card.is-global {
+  background: linear-gradient(90deg, rgba(96, 30, 36, 0.88) 0%, rgba(26, 30, 38, 0.92) 100%);
+  border-left: 4px solid #f87171;
+}
+.strip-icon {
+  width: 80px;
+  height: 80px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(15, 23, 42, 0.28);
+}
+.strip-icon img { display: block; width: 70px; height: 70px; object-fit: contain; }
+.strip-icon.is-rule { background: transparent; }
+.strip-icon.is-hex img { width: 52px; height: 52px; }
+.strip-icon.is-event {
+  position: relative;
+  width: 72px;
+  height: 76px;
+}
+.strip-event-core { position: absolute; left: 10px; top: 10px; width: 52px; height: 56px; }
+.strip-event-core img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.strip-event-bell { position: relative; width: 22px; height: 26px; }
+.strip-event-bell img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.strip-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; }
+.strip-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.strip-name {
+  font-size: 19px;
+  font-weight: 700;
+  color: #16202e;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.40);
+}
+.strip-card.is-rule .strip-name { color: #f8fafc; text-shadow: none; }
+.strip-tags { display: flex; align-items: center; gap: 5px; flex: none; }
+.strip-tag {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 7px;
+  color: #ffffff;
+  background: rgba(15, 23, 42, 0.58);
+}
+.strip-desc { font-size: 13px; font-weight: 700; color: #1e293b; line-height: 1.38; }
+.strip-card.is-rule .strip-desc { color: #e2e8f0; }
+.list-hint { font-size: 12.5px; color: #cbd5e1; padding-top: 2px; }
+.footer {
+  text-align: center;
+  padding-top: 4px;
+  font-size: 11.5px;
+  color: rgba(241, 245, 249, 0.85);
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.72);
+}
+</style>
+</head>
+<body>
+<div class="canvas">
+  <div class="canvas-veil">
+    <div class="list-meta">
+      <div>关键词 <b>{{ data.query }}</b></div>
+      <div>命中 <b>{{ data.total }}</b> 条，当前展示前 {{ data.items_view | length }} 条</div>
+    </div>
+    <div class="list-grid">
+      {% for item in data.items_view %}
+      <div class="strip-card {{ item.style_class }}" {% if item.strip_uri %}style='background-image: url("{{ item.strip_uri }}");'{% endif %}>
+        {% if item.is_global %}
+        <div class="strip-icon is-rule is-event">
+          {% if data.event_hex_core %}<div class="strip-event-core"><img src="{{ data.event_hex_core }}" alt=""></div>{% endif %}
+          {% if data.event_bell %}<div class="strip-event-bell"><img src="{{ data.event_bell }}" alt=""></div>{% endif %}
+        </div>
+        {% elif item.is_hextech %}
+        <div class="strip-icon is-hex">
+          {% if data.strinova_emblem %}<img src="{{ data.strinova_emblem }}" alt="">{% endif %}
+        </div>
+        {% else %}
+        <div class="strip-icon">
+          {% if item.icon_uri %}<img src="{{ item.icon_uri }}" alt="">{% endif %}
+        </div>
+        {% endif %}
+        <div class="strip-body">
+          <div class="strip-top">
+            <div class="strip-name">{{ item.name }}</div>
+            <div class="strip-tags">
+              <div class="strip-tag">{{ item.team_label }}</div>
+              <div class="strip-tag">{{ item.badge_label }}</div>
+              {% if item.max_level > 1 %}
+              <div class="strip-tag">Lv.{{ item.max_level }}</div>
+              {% endif %}
+            </div>
+          </div>
+          <div class="strip-desc">{{ item.short_desc }}</div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    <div class="list-hint">发送「kq卡牌查询 卡牌名」查看单张卡牌完整等级数值与详情</div>
+    <div class="footer">{{ data.footer_text }}</div>
+  </div>
+</div>
+</body>
+</html>
