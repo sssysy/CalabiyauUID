@@ -1,0 +1,435 @@
+{% extends "_base_game_ui.html" %}
+{% block title %}{{ data.map_name }} · 地图阵容{% endblock %}
+{% block topbar_brand %}{{ data.map_name }}{% endblock %}
+{% block topbar_tab %}排位爆破{% endblock %}
+{% block topbar_right %}
+<div class="topbar-right">
+  {% if data.day_text %}
+  <div class="topbar-chip">
+    <span>更新日期</span>
+    <strong>{{ data.day_text }}</strong>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
+{% block extra_css %}
+.panel {
+  border: 0;
+  background: rgba(42, 48, 57, 0.84);
+}
+.panel-head {
+  border-bottom: 0;
+}
+.hero-panel {
+  position: relative;
+  width: 100%;
+  background-color: #1f242c;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.hero-art {
+  position: absolute;
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+.hero-veil {
+  position: relative;
+  width: 100%;
+  padding: 24px 28px 22px;
+  background: linear-gradient(90deg, rgba(20, 24, 30, 0.88) 0%, rgba(24, 28, 35, 0.56) 46%, rgba(20, 24, 30, 0.88) 100%);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+.hero-title {
+  font-size: 34px;
+  font-weight: 700;
+  color: #ffffff;
+  letter-spacing: 0.8px;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.8);
+}
+.hero-stats {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  flex: none;
+}
+.hero-stat-box {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.hero-stat-logo {
+  width: 38px;
+  height: 38px;
+  flex: none;
+}
+.hero-stat-logo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.hero-stat-body {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.hero-stat-label {
+  font-size: 12px;
+  color: #dbe3ee;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.8);
+}
+.hero-stat-value {
+  font-size: 26px;
+  font-weight: 700;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.8);
+}
+.hero-stat-box.is-atk .hero-stat-value { color: #ff8a90; }
+.hero-stat-box.is-def .hero-stat-value { color: #7cc0ff; }
+.hero-bar-wrap {
+  position: relative;
+  width: 100%;
+  height: 8px;
+  display: flex;
+  background: #14181e;
+}
+.hero-bar-atk {
+  height: 100%;
+  background: #e0525b;
+}
+.hero-bar-def {
+  height: 100%;
+  background: #4d93e8;
+}
+.hero-bar-mid {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 2px;
+  height: 100%;
+  margin-left: -1px;
+  background: rgba(255, 255, 255, 0.90);
+}
+.sides-grid {
+  display: flex;
+  align-items: stretch;
+  gap: 14px;
+  width: 100%;
+}
+.side-panel {
+  flex: 1;
+  min-width: 0;
+}
+.side-logo {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+.side-logo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.table {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  padding: 8px 10px 10px;
+}
+.tr {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  padding: 7px 10px;
+  gap: 10px;
+  font-size: 13px;
+  color: #f1f5f9;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  border-left: 3px solid transparent;
+}
+.tr.head {
+  border-top: 0;
+  background: rgba(20, 24, 30, 0.68);
+  color: #b4c0d0;
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 7px 10px;
+}
+.tr.is-alt {
+  background: rgba(24, 28, 35, 0.34);
+}
+.tr.is-top1 {
+  background: linear-gradient(90deg, rgba(240, 198, 61, 0.16) 0%, rgba(44, 48, 56, 0.32) 70%, rgba(24, 28, 35, 0.16) 100%);
+  border-left: 3px solid #f0c63d;
+}
+.tr.is-top2 {
+  background: linear-gradient(90deg, rgba(203, 213, 225, 0.12) 0%, rgba(44, 48, 56, 0.28) 70%, rgba(24, 28, 35, 0.16) 100%);
+  border-left: 3px solid #cbd5e1;
+}
+.tr.is-top3 {
+  background: linear-gradient(90deg, rgba(212, 148, 114, 0.14) 0%, rgba(44, 48, 56, 0.28) 70%, rgba(24, 28, 35, 0.16) 100%);
+  border-left: 3px solid #d49472;
+}
+.td { min-width: 0; }
+.col-pos {
+  width: 44px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.rank-num {
+  font-size: 13px;
+  font-weight: 700;
+  color: #cbd5e1;
+}
+.rank-badge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 34px;
+  height: 22px;
+  padding: 0 6px;
+  transform: skewX(-10deg);
+  font-size: 12px;
+  font-weight: 700;
+  color: #171a20;
+}
+.tr.is-top1 .rank-badge { background: #f0c63d; }
+.tr.is-top2 .rank-badge { background: #cbd5e1; }
+.tr.is-top3 .rank-badge { background: #d49472; }
+.col-role {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.role-avatar {
+  width: 40px;
+  height: 40px;
+  flex: none;
+  overflow: hidden;
+  background: #1f242c;
+}
+.role-avatar img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+}
+.role-info {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.role-name {
+  font-size: 14px;
+  font-weight: 700;
+  color: #ffffff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.role-tag {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11.5px;
+  color: #cbd5e1;
+  white-space: nowrap;
+}
+.role-tag-ico {
+  width: 15px;
+  height: 15px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.role-tag-pos {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-left: 2px;
+}
+.role-tag-ico img,
+.role-tag-pos img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.faction-name { font-weight: 700; }
+.col-pick {
+  width: 120px;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.tr.head .col-pick {
+  align-items: flex-end;
+}
+.pick-val {
+  text-align: right;
+  font-size: 13px;
+  font-weight: 700;
+  color: #f8fafc;
+}
+.pick-bar-bg {
+  width: 100%;
+  height: 5px;
+  background: rgba(15, 23, 42, 0.65);
+  overflow: hidden;
+}
+.pick-bar-fill {
+  height: 100%;
+}
+.pick-bar-fill.is-atk { background: #e0525b; }
+.pick-bar-fill.is-def { background: #4d93e8; }
+.col-win {
+  width: 72px;
+  flex: none;
+  text-align: right;
+  font-size: 13px;
+  font-weight: 700;
+  color: #f1f5f9;
+  white-space: nowrap;
+}
+.col-win.is-high { color: #4ade80; }
+.col-win.is-low { color: #f87171; }
+.tr.head .col-win {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #b4c0d0;
+}
+.col-games {
+  width: 68px;
+  flex: none;
+  text-align: right;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #cbd5e1;
+  white-space: nowrap;
+}
+.tr.head .col-games {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #b4c0d0;
+}
+{% endblock %}
+{% block content %}
+<div class="hero-panel">
+  {% if data.map_uri %}
+  <div class="hero-art" style="background-image:url('{{ data.map_uri }}')"></div>
+  {% endif %}
+  <div class="hero-veil">
+    <span class="hero-title">{{ data.map_name }}</span>
+    <div class="hero-stats">
+      <div class="hero-stat-box is-atk">
+        {% if data.atk_logo_uri %}
+        <div class="hero-stat-logo"><img src="{{ data.atk_logo_uri }}" alt=""></div>
+        {% endif %}
+        <div class="hero-stat-body">
+          <div class="hero-stat-label">攻方胜率</div>
+          <div class="hero-stat-value">{{ data.atk_rate_text }}</div>
+        </div>
+      </div>
+      <div class="hero-stat-box is-def">
+        {% if data.def_logo_uri %}
+        <div class="hero-stat-logo"><img src="{{ data.def_logo_uri }}" alt=""></div>
+        {% endif %}
+        <div class="hero-stat-body">
+          <div class="hero-stat-label">守方胜率</div>
+          <div class="hero-stat-value">{{ data.def_rate_text }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="hero-bar-wrap">
+    <div class="hero-bar-atk" style="width: {{ data.atk_bar_pct }}%;"></div>
+    <div class="hero-bar-def" style="width: {{ data.def_bar_pct }}%;"></div>
+    <div class="hero-bar-mid"></div>
+  </div>
+</div>
+
+<div class="sides-grid">
+  {% for side in data.sides %}
+  <div class="panel side-panel">
+    <div class="panel-head">
+      <div class="panel-head-left">
+        {% if side.logo_uri %}
+        <div class="side-logo"><img src="{{ side.logo_uri }}" alt=""></div>
+        {% endif %}
+        <span class="panel-title">{{ side.title }}</span>
+      </div>
+    </div>
+    <div class="table">
+      <div class="tr head">
+        <div class="td col-pos">#</div>
+        <div class="td col-role">超弦体</div>
+        <div class="td col-pick">登场率</div>
+        <div class="td col-win">胜率</div>
+        <div class="td col-games">场次</div>
+      </div>
+      {% for row in side.roles %}
+      <div class="tr{% if row.rank_class %} {{ row.rank_class }}{% elif loop.index is even %} is-alt{% endif %}">
+        <div class="td col-pos">
+          {% if row.rank_class %}
+          <span class="rank-badge">#{{ row.position }}</span>
+          {% else %}
+          <span class="rank-num">#{{ row.position }}</span>
+          {% endif %}
+        </div>
+        <div class="td col-role">
+          <div class="role-avatar">
+            {% if row.portrait %}
+            <img src="{{ row.portrait }}" alt="">
+            {% endif %}
+          </div>
+          <div class="role-info">
+            <div class="role-name">{{ row.name }}</div>
+            {% if row.has_meta_tag %}
+            <div class="role-tag">
+              {% if row.faction_logo %}
+              <span class="role-tag-ico"><img src="{{ row.faction_logo }}" alt=""></span>
+              {% endif %}
+              {% if row.faction_name %}
+              <span class="faction-name" style="color: {{ row.faction_text_color }}">{{ row.faction_name }}</span>
+              {% endif %}
+              {% if row.position_logo %}
+              <span class="role-tag-pos"><img src="{{ row.position_logo }}" alt=""></span>
+              {% endif %}
+            </div>
+            {% endif %}
+          </div>
+        </div>
+        <div class="td col-pick">
+          <div class="pick-val">{{ row.pick_rate_text }}</div>
+          <div class="pick-bar-bg">
+            <div class="pick-bar-fill {{ side.side_class }}" style="width: {{ row.pick_bar_pct }}%;"></div>
+          </div>
+        </div>
+        <div class="td col-win {{ row.win_class }}">{{ row.win_rate_text }}</div>
+        <div class="td col-games">{{ row.games_text }}</div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

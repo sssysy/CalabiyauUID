@@ -250,6 +250,15 @@
                 "need_ck": false,
                 "need_sk": false,
                 "need_admin": false
+            },
+            {
+                "name": "地图排行",
+                "desc": "查看排位爆破地图攻守胜率总览或指定地图阵容",
+                "eg": "地图排行 (风曳镇)",
+                "highlight": 0,
+                "need_ck": false,
+                "need_sk": false,
+                "need_admin": false
             }
         ]
     },

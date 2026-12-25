@@ -10,6 +10,7 @@ from gsuid_core.models import Event
 from .ranking_services import (
     RolesSortBy,
     resolve_role_query,
+    build_map_ranking_card,
     resolve_ranking_season,
     build_board_ranking_card,
     build_roles_ranking_card,
@@ -249,5 +250,16 @@ async def calabiyau_roles_ranking(bot: Bot, ev: Event) -> None:
         build_roles_ranking_card(sort_by=sort_by, ranked_only=ranked_only),
         log_prefix="[卡拉彼丘·角色排行]",
         board_name="角色排行",
+        log_api_error=True,
+    )
+
+
+@sv_ranking.on_command("地图排行", block=True)
+async def calabiyau_map_ranking(bot: Bot, ev: Event) -> None:
+    await _send_ranking_card(
+        bot,
+        build_map_ranking_card(ev.text),
+        log_prefix="[卡拉彼丘·地图排行]",
+        board_name="地图排行",
         log_api_error=True,
     )

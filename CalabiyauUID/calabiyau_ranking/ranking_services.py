@@ -8,13 +8,15 @@ from dataclasses import dataclass
 from gsuid_core.logger import logger
 
 from ..utils.downloader import resolve_image
-from ..utils.helper.maps import resolve_role_name, resolve_role_alias, get_role_display_names
+from ..utils.helper.maps import resolve_map, resolve_role_name, resolve_role_alias, get_role_display_names
 from ..utils.utils.cache import AsyncTtlCache
 from ..utils.helper.assets import (
+    local_map_image,
     local_role_image,
     local_tier_image,
     local_avatar_image,
     read_image_data_uri,
+    local_map_slug_image,
     local_role_full_image,
     local_avatar_frame_image,
     read_ui_texture_data_uri,
@@ -38,6 +40,7 @@ from ..utils.api.dakanu.requests import (
     fetch_current_season,
 )
 from ..utils.api.dakanu.models.ranking import (
+    DakanuMapStat,
     DakanuRankingFloor,
     DakanuRankingsBoard,
     DakanuRolesRankingBoard,
@@ -48,6 +51,12 @@ from ..utils.render.html.renderer.summary_card import (
     tier_display,
     challenge_tier_index,
     challenge_tier_display,
+)
+from ..utils.render.html.renderer.map_ranking_card import (
+    MapRankingAssets,
+    calc_map_side_rates,
+    render_map_detail_card,
+    render_map_ranking_card,
 )
 from ..utils.render.html.renderer.roles_ranking_card import (
     RolesRankingAssets,
@@ -75,6 +84,14 @@ _board_card_cache: AsyncTtlCache[tuple[int, int | None, int], _RankingCardCache]
     ttl_seconds=_CACHE_TTL_SECONDS,
 )
 _roles_card_cache: AsyncTtlCache[tuple[RolesSortBy, bool], _RankingCardCache] = AsyncTtlCache(
+    maxsize=16,
+    ttl_seconds=_CACHE_TTL_SECONDS,
+)
+_map_overview_cache: AsyncTtlCache[str, _RankingCardCache] = AsyncTtlCache(
+    maxsize=4,
+    ttl_seconds=_CACHE_TTL_SECONDS,
+)
+_map_detail_cache: AsyncTtlCache[int, _RankingCardCache] = AsyncTtlCache(
     maxsize=16,
     ttl_seconds=_CACHE_TTL_SECONDS,
 )
@@ -473,5 +490,152 @@ async def build_roles_ranking_card(
         return _RankingCardCache(image=image, summary=summary)
 
     cached = await _roles_card_cache.get_or_load(cache_key, _load, use_cache=use_cache)
+    emit_ai_text(cached.summary)
+    return cached.image
+
+
+def _wide_map_image_path(map_id: int) -> Path | None:
+    info = resolve_map(map_id)
+    if info is not None and info.slug:
+        wide = local_map_slug_image(info.slug)
+        if wide is not None:
+            return wide
+    return local_map_image(map_id)
+
+
+async def _load_map_images(map_ids: set[int]) -> dict[int, str]:
+    ordered = sorted(map_ids)
+    if not ordered:
+        return {}
+    uris = await asyncio.gather(
+        *(read_resized_image_data_uri(_wide_map_image_path(map_id), (1400, 325)) for map_id in ordered)
+    )
+    return {map_id: uri for map_id, uri in zip(ordered, uris, strict=True) if uri}
+
+
+def _find_map_stat(map_stats: list[DakanuMapStat], query: str) -> DakanuMapStat | None:
+    cleaned = query.strip()
+    if cleaned.isascii() and cleaned.isdigit():
+        target_id = int(cleaned)
+        return next((item for item in map_stats if item.mapId == target_id), None)
+    for item in map_stats:
+        info = resolve_map(item.mapId)
+        if info is not None and info.name == cleaned:
+            return item
+    return None
+
+
+def _format_map_overview_ai_summary(board: DakanuRolesRankingBoard) -> str:
+    ordered = sorted(board.mapStats, key=lambda item: item.games, reverse=True)
+    lines: list[str] = [f"【地图胜率排行（排位爆破，统计日 {board.day}）】"]
+    for idx, stat in enumerate(ordered, start=1):
+        info = resolve_map(stat.mapId)
+        map_name = info.name if info is not None else f"地图 {stat.mapId}"
+        atk_rate, def_rate = calc_map_side_rates(stat)
+        lines.append(
+            f"{idx}. {map_name}：攻方胜率 {atk_rate * 100:.2f}% | 守方胜率 {def_rate * 100:.2f}% | 场次 {stat.games:,}"
+        )
+    return "\n".join(lines)
+
+
+def _format_map_detail_ai_summary(
+    stat: DakanuMapStat,
+    day: str,
+    role_names: dict[int, str],
+) -> str:
+    info = resolve_map(stat.mapId)
+    map_name = info.name if info is not None else f"地图 {stat.mapId}"
+    atk_rate, def_rate = calc_map_side_rates(stat)
+    lines: list[str] = [
+        f"【{map_name}（排位爆破，统计日 {day}，场次 {stat.games:,}，攻 {atk_rate * 100:.2f}% / 守 {def_rate * 100:.2f}%）】"
+    ]
+    sides_by_key = {side.side: side for side in stat.sides}
+    for key, label in (("attack", "进攻方"), ("defense", "防守方")):
+        side = sides_by_key.get(key)
+        if side is None:
+            continue
+        top_roles = sorted(side.roles, key=lambda item: (item.pickRate, item.games), reverse=True)[:5]
+        parts = [
+            f"{role_names[r.roleId] if r.roleId in role_names else r.roleId}({r.pickRate * 100:.1f}%/{r.winRate * 100:.1f}%)"
+            for r in top_roles
+        ]
+        lines.append(f"{label} Top 5：{'、'.join(parts)}")
+    return "\n".join(lines)
+
+
+async def _load_map_side_logos() -> tuple[str, str]:
+    # 2=剪刀手（进攻），1=欧泊（防守）
+    atk_logo, def_logo = await asyncio.gather(
+        read_ui_texture_data_uri("camp_2.png"),
+        read_ui_texture_data_uri("camp_1.png"),
+    )
+    return atk_logo, def_logo
+
+
+async def build_map_ranking_card(raw_query: str = "", *, use_cache: bool = True) -> bytes:
+    """拉取排位爆破地图统计并渲染总览卡或单图阵容详情卡。"""
+    query = raw_query.strip()
+    if not query:
+
+        async def _load_overview() -> _RankingCardCache:
+            board = await fetch_roles_ranking(ranked_only=True)
+            role_ids = {role.roleId for stat in board.mapStats for side in stat.sides for role in side.roles}
+            map_ids = {stat.mapId for stat in board.mapStats}
+            map_images, role_images, (atk_logo, def_logo) = await asyncio.gather(
+                _load_map_images(map_ids),
+                _load_role_images(role_ids, asyncio.Semaphore(_DOWNLOAD_CONCURRENCY)),
+                _load_map_side_logos(),
+            )
+            assets = MapRankingAssets(
+                map_images=map_images,
+                role_images=role_images,
+                atk_logo_uri=atk_logo,
+                def_logo_uri=def_logo,
+            )
+            image = await render_map_ranking_card(board, assets)
+            return _RankingCardCache(image=image, summary=_format_map_overview_ai_summary(board))
+
+        cached = await _map_overview_cache.get_or_load("default", _load_overview, use_cache=use_cache)
+        emit_ai_text(cached.summary)
+        return cached.image
+
+    board, remote_roles = await asyncio.gather(
+        fetch_roles_ranking(ranked_only=True),
+        fetch_meta_roles(),
+    )
+    target = _find_map_stat(board.mapStats, query)
+    if target is None:
+        available = [
+            info.name
+            for stat in sorted(board.mapStats, key=lambda item: item.games, reverse=True)
+            if (info := resolve_map(stat.mapId)) is not None
+        ]
+        hint = f"\n可选地图：{'、'.join(available)}" if available else ""
+        raise DakanuError(f"未找到地图「{query}」。{hint}")
+
+    role_names = {**remote_roles, **get_role_display_names()}
+
+    async def _load_detail() -> _RankingCardCache:
+        role_ids = {role.roleId for side in target.sides for role in side.roles}
+        map_images, role_images, (camp_logos, position_logos) = await asyncio.gather(
+            _load_map_images({target.mapId}),
+            _load_role_images(role_ids, asyncio.Semaphore(_DOWNLOAD_CONCURRENCY)),
+            _load_camp_and_position_logos(),
+        )
+        assets = MapRankingAssets(
+            map_images=map_images,
+            role_images=role_images,
+            camp_logos=camp_logos,
+            position_logos=position_logos,
+            atk_logo_uri=camp_logos[2] if 2 in camp_logos else "",
+            def_logo_uri=camp_logos[1] if 1 in camp_logos else "",
+        )
+        image = await render_map_detail_card(target, board.day, role_names, assets)
+        return _RankingCardCache(
+            image=image,
+            summary=_format_map_detail_ai_summary(target, board.day, role_names),
+        )
+
+    cached = await _map_detail_cache.get_or_load(target.mapId, _load_detail, use_cache=use_cache)
     emit_ai_text(cached.summary)
     return cached.image
