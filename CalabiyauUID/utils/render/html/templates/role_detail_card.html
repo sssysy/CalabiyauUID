@@ -1,0 +1,1096 @@
+{% extends "_base_game_ui.html" %}
+{% block title %}{{ data.role_name }} · 超弦体详情{% endblock %}
+{% block topbar_brand %}{{ data.role_name }}{% endblock %}
+{% block topbar_tab %}超弦体详情{% endblock %}
+{% block topbar_right %}
+<div class="topbar-right">
+  <div class="topbar-chip">
+    <strong class="is-gold">排位爆破</strong>
+  </div>
+  {% if data.day_text %}
+  <div class="topbar-chip">
+    <strong>{{ data.day_text }}</strong>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
+{% block extra_css %}
+.topbar { border-bottom: 0; }
+.topbar-right { gap: 18px; }
+.topbar-chip {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  height: auto;
+  font-size: 13.5px;
+}
+.panel {
+  border: 0;
+  background: rgba(42, 48, 57, 0.84);
+}
+.panel-head { border-bottom: 0; }
+.hero {
+  position: relative;
+  width: 100%;
+  height: 268px;
+  overflow: hidden;
+  display: flex;
+  align-items: stretch;
+  background: linear-gradient(95deg, {{ data.faction_glow }} 0%, rgba(28, 33, 41, 0.86) 38%, rgba(30, 35, 44, 0.86) 100%);
+}
+.hero-art-wrap {
+  width: 304px;
+  height: 268px;
+  flex: none;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 18px 0 0 0;
+  margin-left: 16px;
+  overflow: hidden;
+}
+.hero-art-wrap img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+}
+.hero-main {
+  flex: 1;
+  min-width: 0;
+  padding: 20px 30px 20px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 28px;
+}
+.hero-identity {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 10px;
+}
+.hero-meta {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.hero-tag {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14.5px;
+  font-weight: 700;
+  color: #e2e8f0;
+  white-space: nowrap;
+}
+.hero-tag-ico {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.hero-tag-pos {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.hero-tag-ico img,
+.hero-tag-pos img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.hero-name {
+  font-size: 42px;
+  font-weight: 700;
+  color: #ffffff;
+  line-height: 1.08;
+  letter-spacing: 0.6px;
+}
+.hero-desc {
+  margin-top: 2px;
+  font-size: 14.5px;
+  line-height: 1.55;
+  color: #cbd5e1;
+  max-width: 500px;
+}
+.hero-kpis {
+  width: 210px;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 18px;
+}
+.kpi-cell {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 3px;
+  text-align: right;
+}
+.kpi-label {
+  font-size: 13px;
+  color: #b5c0cf;
+  white-space: nowrap;
+}
+.kpi-val {
+  font-size: 36px;
+  font-weight: 700;
+  color: #f8fafc;
+  line-height: 1.08;
+}
+.kpi-val.is-gold { color: #f0c63d; }
+.kpi-val.is-blue { color: #7cc0ff; }
+.kpi-sub {
+  font-size: 12px;
+  color: #cbd5e1;
+  white-space: nowrap;
+}
+.mid-grid {
+  display: flex;
+  align-items: stretch;
+  gap: 14px;
+  width: 100%;
+}
+.trend-panel {
+  flex: 1.52;
+  min-width: 0;
+}
+.weak-panel {
+  flex: 1;
+  min-width: 0;
+}
+.trend-body {
+  padding: 12px 14px 14px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+.chart-card {
+  flex: 1;
+  background: rgba(20, 24, 30, 0.64);
+  padding: 12px 14px 10px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+}
+.chart-legend {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 20px;
+  padding: 0 4px;
+}
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12.5px;
+  color: #cbd5e1;
+  white-space: nowrap;
+}
+.legend-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex: none;
+}
+.legend-dot.is-gold { background: #f0c63d; }
+.legend-dot.is-blue { background: #7cc0ff; }
+.legend-val {
+  font-size: 15px;
+  font-weight: 700;
+}
+.legend-val.is-gold { color: #f0c63d; }
+.legend-val.is-blue { color: #7cc0ff; }
+.chart-svg-wrap { width: 100%; }
+.chart-svg-wrap svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.weak-list {
+  padding: 12px 14px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 1;
+  justify-content: center;
+}
+.weak-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 14px;
+  background: rgba(20, 24, 30, 0.64);
+}
+.weak-avatar {
+  width: 56px;
+  height: 56px;
+  flex: none;
+  overflow: hidden;
+  background: #1f242c;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  color: #cbd5e1;
+}
+.weak-avatar img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+}
+.weak-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.weak-name {
+  font-size: 16px;
+  font-weight: 700;
+  color: #ffffff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.role-tag {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  color: #cbd5e1;
+  white-space: nowrap;
+}
+.role-tag-ico {
+  width: 15px;
+  height: 15px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.role-tag-pos {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-left: 2px;
+}
+.role-tag-ico img,
+.role-tag-pos img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.weak-stats {
+  width: 144px;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 5px;
+}
+.weak-rate-line {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  white-space: nowrap;
+}
+.weak-rate-lbl {
+  font-size: 11.5px;
+  color: #94a3b8;
+}
+.weak-rate-val {
+  font-size: 17px;
+  font-weight: 700;
+  color: #fca5a5;
+}
+.weak-bar-bg {
+  width: 100%;
+  height: 5px;
+  background: rgba(15, 23, 42, 0.72);
+  overflow: hidden;
+}
+.weak-bar-fill {
+  height: 100%;
+  background: #e0525b;
+}
+.weak-games {
+  font-size: 11.5px;
+  color: #cbd5e1;
+}
+.map-art-img {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 640px;
+  overflow: hidden;
+}
+.map-art-img img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+.map-table {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+.map-head {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  padding: 9px 18px;
+  gap: 12px;
+  background: rgba(20, 24, 30, 0.62);
+  color: #b4c0d0;
+  font-size: 12.5px;
+  font-weight: 700;
+}
+.map-row {
+  position: relative;
+  width: 100%;
+  height: 70px;
+  overflow: hidden;
+  display: flex;
+  background: rgba(24, 28, 35, 0.14);
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+.map-row.is-alt { background: rgba(24, 28, 35, 0.30); }
+.map-content {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  padding: 0 18px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.mcol-name {
+  flex: 1;
+  min-width: 0;
+  font-size: 17.5px;
+  font-weight: 700;
+  color: #ffffff;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.86);
+}
+.map-head .mcol-name {
+  font-size: 12.5px;
+  color: #b4c0d0;
+  text-shadow: none;
+}
+.mcol-side {
+  width: 184px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+}
+.head-side-ico {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.head-side-ico img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.side-rate {
+  font-size: 16px;
+  font-weight: 700;
+}
+.side-rate.is-atk { color: #ff8a90; }
+.side-rate.is-def { color: #7cc0ff; }
+.side-empty {
+  font-size: 14px;
+  color: #64748b;
+}
+.mcol-total {
+  width: 128px;
+  flex: none;
+  text-align: right;
+  font-size: 15px;
+  font-weight: 700;
+  color: #f1f5f9;
+}
+.map-head .mcol-total {
+  font-size: 12.5px;
+  color: #b4c0d0;
+}
+.table {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  padding: 10px 14px 12px;
+  gap: 2px;
+}
+.tr {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  padding: 8px 14px;
+  gap: 12px;
+  font-size: 13px;
+  color: #f1f5f9;
+  border-left: 3px solid transparent;
+}
+.tr.head {
+  background: rgba(20, 24, 30, 0.72);
+  color: #b4c0d0;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 8px 14px;
+  margin-bottom: 2px;
+}
+.tr.is-alt { background: rgba(24, 28, 35, 0.36); }
+.tr.is-top1 {
+  background: linear-gradient(90deg, rgba(240, 198, 61, 0.20) 0%, rgba(44, 48, 56, 0.40) 58%, rgba(24, 28, 35, 0.18) 100%);
+  border-left: 3px solid #f0c63d;
+}
+.tr.is-top2 {
+  background: linear-gradient(90deg, rgba(203, 213, 225, 0.16) 0%, rgba(44, 48, 56, 0.36) 58%, rgba(24, 28, 35, 0.18) 100%);
+  border-left: 3px solid #cbd5e1;
+}
+.tr.is-top3 {
+  background: linear-gradient(90deg, rgba(212, 148, 114, 0.18) 0%, rgba(44, 48, 56, 0.36) 58%, rgba(24, 28, 35, 0.18) 100%);
+  border-left: 3px solid #d49472;
+}
+.col-pos {
+  width: 48px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.rank-num { font-size: 13.5px; font-weight: 700; color: #cbd5e1; }
+.rank-badge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 34px;
+  height: 22px;
+  padding: 0 6px;
+  transform: skewX(-10deg);
+  font-size: 12px;
+  font-weight: 700;
+  color: #171a20;
+}
+.tr.is-top1 .rank-badge { background: #f0c63d; }
+.tr.is-top2 .rank-badge { background: #cbd5e1; }
+.tr.is-top3 .rank-badge { background: #d49472; }
+.col-player {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.p-avatar {
+  width: 40px;
+  height: 40px;
+  flex: none;
+  overflow: hidden;
+  background: #1f242c;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  color: #cbd5e1;
+}
+.p-avatar img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.p-info {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.p-name {
+  font-size: 14px;
+  font-weight: 700;
+  color: #ffffff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.p-uid {
+  font-size: 11.5px;
+  color: #94a3b8;
+}
+.col-tier {
+  width: 168px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+.tier-ico {
+  width: 28px;
+  height: 28px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.tier-ico img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.tier-txt {
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.col-score {
+  width: 84px;
+  flex: none;
+  text-align: right;
+  font-size: 15px;
+  font-weight: 700;
+  color: #f0c63d;
+}
+.col-num {
+  width: 92px;
+  flex: none;
+  text-align: right;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #e2e8f0;
+  white-space: nowrap;
+}
+.col-num.is-high { color: #4ade80; }
+.tr.head .col-score,
+.tr.head .col-num {
+  font-size: 12px;
+  color: #b4c0d0;
+}
+.rm-list {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+.rm-head {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  padding: 9px 18px;
+  gap: 12px;
+  background: rgba(20, 24, 30, 0.62);
+  color: #b4c0d0;
+  font-size: 12px;
+  font-weight: 700;
+}
+.rm-row-wrap {
+  position: relative;
+  width: 100%;
+  height: 66px;
+  overflow: hidden;
+  display: flex;
+  background: rgba(24, 28, 35, 0.14);
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+.rm-row-wrap.is-alt { background: rgba(24, 28, 35, 0.30); }
+.rm-row-content {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: 100%;
+  padding: 0 18px;
+  gap: 12px;
+  font-size: 13px;
+  color: #f1f5f9;
+}
+.rm-res {
+  width: 68px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.res-badge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 54px;
+  height: 24px;
+  transform: skewX(-10deg);
+  font-size: 12px;
+  font-weight: 700;
+}
+.res-badge.is-win { background: rgba(74, 222, 128, 0.28); color: #86efac; }
+.res-badge.is-loss { background: rgba(248, 113, 113, 0.28); color: #fca5a5; }
+.res-badge.is-draw { background: rgba(148, 163, 184, 0.30); color: #f1f5f9; }
+.rm-map {
+  width: 152px;
+  flex: none;
+  font-size: 15.5px;
+  font-weight: 700;
+  color: #ffffff;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.88);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.rm-head .rm-map {
+  font-size: 12px;
+  color: #b4c0d0;
+  text-shadow: none;
+}
+.rm-player {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.rm-avatar {
+  width: 38px;
+  height: 38px;
+  flex: none;
+  overflow: hidden;
+  background: #1f242c;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 700;
+  color: #cbd5e1;
+}
+.rm-avatar img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.rm-tier-line {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11.5px;
+  color: #cbd5e1;
+}
+.rm-tier-ico {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+.rm-tier-ico img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.rm-score {
+  width: 82px;
+  flex: none;
+  text-align: center;
+  font-size: 14.5px;
+  font-weight: 700;
+  color: #f8fafc;
+}
+.rm-kda {
+  width: 112px;
+  flex: none;
+  text-align: right;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #f8fafc;
+}
+.rm-dmg {
+  width: 84px;
+  flex: none;
+  text-align: right;
+  font-size: 13.5px;
+  color: #e2e8f0;
+}
+.rm-time {
+  width: 84px;
+  flex: none;
+  text-align: right;
+  font-size: 12px;
+  color: #94a3b8;
+}
+{% endblock %}
+{% block content %}
+<div class="panel">
+  <div class="hero">
+    <div class="hero-art-wrap">
+      {% if data.fullbody_uri %}
+      <img src="{{ data.fullbody_uri }}" alt="">
+      {% elif data.portrait_uri %}
+      <img src="{{ data.portrait_uri }}" alt="">
+      {% endif %}
+    </div>
+    <div class="hero-main">
+      <div class="hero-identity">
+        <div class="hero-meta">
+          {% if data.faction_name %}
+          <div class="hero-tag">
+            {% if data.faction_logo %}
+            <span class="hero-tag-ico"><img src="{{ data.faction_logo }}" alt=""></span>
+            {% endif %}
+            <span style="color: {{ data.faction_color }}">{{ data.faction_name }}</span>
+          </div>
+          {% endif %}
+          {% if data.position_name %}
+          <div class="hero-tag">
+            {% if data.position_logo %}
+            <span class="hero-tag-pos"><img src="{{ data.position_logo }}" alt=""></span>
+            {% endif %}
+            <span>{{ data.position_name }}</span>
+          </div>
+          {% endif %}
+        </div>
+        <div class="hero-name">{{ data.role_name }}</div>
+        {% if data.role_desc %}
+        <div class="hero-desc">{{ data.role_desc }}</div>
+        {% endif %}
+      </div>
+      <div class="hero-kpis">
+        <div class="kpi-cell">
+          <div class="kpi-label">胜率</div>
+          <div class="kpi-val is-gold">{{ data.win_rate_text }}</div>
+          {% if data.win_pos_rank_text %}
+          <div class="kpi-sub">{{ data.win_pos_rank_text }}</div>
+          {% endif %}
+        </div>
+        <div class="kpi-cell">
+          <div class="kpi-label">登场率</div>
+          <div class="kpi-val is-blue">{{ data.app_rate_text }}</div>
+          {% if data.app_pos_rank_text %}
+          <div class="kpi-sub">{{ data.app_pos_rank_text }}</div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="mid-grid">
+  <div class="panel trend-panel">
+    <div class="panel-head">
+      <div class="panel-head-left">
+        <span class="panel-accent"></span>
+        <span class="panel-title">趋势</span>
+      </div>
+    </div>
+    <div class="trend-body">
+      {% if data.chart %}
+      <div class="chart-card">
+        <div class="chart-legend">
+          <div class="legend-item">
+            <span class="legend-dot is-gold"></span>
+            <span>胜率</span>
+            <span class="legend-val is-gold">{{ data.chart.wr_latest }}</span>
+          </div>
+          <div class="legend-item">
+            <span class="legend-dot is-blue"></span>
+            <span>登场率</span>
+            <span class="legend-val is-blue">{{ data.chart.app_latest }}</span>
+          </div>
+        </div>
+        <div class="chart-svg-wrap">
+          <svg viewBox="0 0 {{ data.chart.width }} {{ data.chart.height }}" width="{{ data.chart.width }}" height="{{ data.chart.height }}">
+            {% for g in data.chart.grid_lines %}
+            <line x1="{{ data.chart.pad_left }}" y1="{{ g.y }}" x2="{{ data.chart.plot_right }}" y2="{{ g.y }}" stroke="rgba(255,255,255,0.09)" stroke-width="1" />
+            <text x="{{ data.chart.left_label_x }}" y="{{ g.label_y }}" text-anchor="end" font-size="11" fill="#f0c63d">{{ g.left_label }}</text>
+            <text x="{{ data.chart.right_label_x }}" y="{{ g.label_y }}" text-anchor="start" font-size="11" fill="#7cc0ff">{{ g.right_label }}</text>
+            {% endfor %}
+            <line x1="{{ data.chart.pad_left }}" y1="{{ data.chart.axis_y }}" x2="{{ data.chart.plot_right }}" y2="{{ data.chart.axis_y }}" stroke="rgba(255,255,255,0.22)" stroke-width="1" />
+            {% for t in data.chart.x_ticks %}
+            <text x="{{ t.x }}" y="{{ data.chart.x_label_y }}" text-anchor="{{ t.anchor }}" font-size="11" fill="#94a3b8">{{ t.label }}</text>
+            {% endfor %}
+            <polygon points="{{ data.chart.app_area }}" fill="rgba(124, 192, 255, 0.10)" />
+            <polygon points="{{ data.chart.wr_area }}" fill="rgba(240, 198, 61, 0.11)" />
+            <polyline points="{{ data.chart.app_line }}" fill="none" stroke="#7cc0ff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+            <polyline points="{{ data.chart.wr_line }}" fill="none" stroke="#f0c63d" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+            {% for d in data.chart.app_dots %}
+            <circle cx="{{ d.cx }}" cy="{{ d.cy }}" r="3.2" fill="#181c23" stroke="#7cc0ff" stroke-width="1.8" />
+            {% endfor %}
+            {% if data.chart.app_last %}
+            <circle cx="{{ data.chart.app_last.cx }}" cy="{{ data.chart.app_last.cy }}" r="4.6" fill="#7cc0ff" stroke="#ffffff" stroke-width="1.6" />
+            {% endif %}
+            {% for d in data.chart.wr_dots %}
+            <circle cx="{{ d.cx }}" cy="{{ d.cy }}" r="3.2" fill="#181c23" stroke="#f0c63d" stroke-width="1.8" />
+            {% endfor %}
+            {% if data.chart.wr_last %}
+            <circle cx="{{ data.chart.wr_last.cx }}" cy="{{ data.chart.wr_last.cy }}" r="4.6" fill="#f0c63d" stroke="#ffffff" stroke-width="1.6" />
+            {% endif %}
+          </svg>
+        </div>
+      </div>
+      {% else %}
+      <div class="empty-box">暂无趋势数据</div>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="panel weak-panel">
+    <div class="panel-head">
+      <div class="panel-head-left">
+        <span class="panel-accent"></span>
+        <span class="panel-title">最难对位</span>
+      </div>
+      <span class="panel-note">排位爆破</span>
+    </div>
+    {% if data.weak_against %}
+    <div class="weak-list">
+      {% for w in data.weak_against %}
+      <div class="weak-row">
+        <div class="weak-avatar">
+          {% if w.portrait %}
+          <img src="{{ w.portrait }}" alt="">
+          {% else %}
+          <span>{{ w.initial }}</span>
+          {% endif %}
+        </div>
+        <div class="weak-info">
+          <div class="weak-name">{{ w.name }}</div>
+          <div class="role-tag">
+            {% if w.faction_logo %}
+            <span class="role-tag-ico"><img src="{{ w.faction_logo }}" alt=""></span>
+            {% endif %}
+            {% if w.faction_name %}
+            <span style="color: {{ w.faction_color }}; font-weight: 700;">{{ w.faction_name }}</span>
+            {% endif %}
+            {% if w.position_logo %}
+            <span class="role-tag-pos"><img src="{{ w.position_logo }}" alt=""></span>
+            {% endif %}
+          </div>
+        </div>
+        <div class="weak-stats">
+          <div class="weak-rate-line">
+            <span class="weak-rate-lbl">对位胜率</span>
+            <span class="weak-rate-val">{{ w.win_rate_text }}</span>
+          </div>
+          <div class="weak-bar-bg">
+            <div class="weak-bar-fill" style="width: {{ w.bar_pct }}%;"></div>
+          </div>
+          <div class="weak-games">{{ w.games_text }} 场</div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-box">暂无对位数据</div>
+    {% endif %}
+  </div>
+</div>
+
+<div class="panel">
+  <div class="panel-head">
+    <div class="panel-head-left">
+      <span class="panel-accent"></span>
+      <span class="panel-title">地图表现</span>
+    </div>
+    <span class="panel-note">排位爆破</span>
+  </div>
+  {% if data.map_rows %}
+  <div class="map-table">
+    <div class="map-head">
+      <div class="mcol-name">地图</div>
+      <div class="mcol-side">
+        {% if data.atk_logo_uri %}
+        <span class="head-side-ico"><img src="{{ data.atk_logo_uri }}" alt=""></span>
+        {% endif %}
+        <span>攻方胜率</span>
+      </div>
+      <div class="mcol-side">
+        {% if data.def_logo_uri %}
+        <span class="head-side-ico"><img src="{{ data.def_logo_uri }}" alt=""></span>
+        {% endif %}
+        <span>守方胜率</span>
+      </div>
+      <div class="mcol-total">总场次</div>
+    </div>
+    {% for m in data.map_rows %}
+    <div class="map-row{% if loop.index is even %} is-alt{% endif %}">
+      {% if m.map_uri %}
+      <div class="map-art-img"><img src="{{ m.map_uri }}" alt=""></div>
+      {% endif %}
+      <div class="map-content">
+        <div class="mcol-name">{{ m.map_name }}</div>
+        <div class="mcol-side">
+          {% if m.atk_has %}
+            <span class="side-rate is-atk">{{ m.atk_rate_text }}</span>
+          {% else %}
+            <span class="side-empty">—</span>
+          {% endif %}
+        </div>
+        <div class="mcol-side">
+          {% if m.def_has %}
+            <span class="side-rate is-def">{{ m.def_rate_text }}</span>
+          {% else %}
+            <span class="side-empty">—</span>
+          {% endif %}
+        </div>
+        <div class="mcol-total">{{ m.total_games_text }}</div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty-box">暂无地图表现数据</div>
+  {% endif %}
+</div>
+
+<div class="panel">
+  <div class="panel-head">
+    <div class="panel-head-left">
+      <span class="panel-accent"></span>
+      <span class="panel-title">顶尖{{ data.role_name }}玩家</span>
+    </div>
+  </div>
+  {% if data.top_players %}
+  <div class="table">
+    <div class="tr head">
+      <div class="col-pos">#</div>
+      <div class="col-player">玩家</div>
+      <div class="col-tier">段位</div>
+      <div class="col-score">评价分</div>
+      <div class="col-num">胜率</div>
+      <div class="col-num">KDA</div>
+      <div class="col-num">回合均伤</div>
+      <div class="col-num">场次</div>
+    </div>
+    {% for p in data.top_players %}
+    <div class="tr{% if p.rank_class %} {{ p.rank_class }}{% elif loop.index is even %} is-alt{% endif %}">
+      <div class="col-pos">
+        {% if p.rank_class %}
+        <span class="rank-badge">#{{ p.position }}</span>
+        {% else %}
+        <span class="rank-num">#{{ p.position }}</span>
+        {% endif %}
+      </div>
+      <div class="col-player">
+        <div class="p-avatar">
+          {% if p.avatar_uri %}
+          <img src="{{ p.avatar_uri }}" alt="">
+          {% else %}
+          <span>{{ p.initial }}</span>
+          {% endif %}
+        </div>
+        <div class="p-info">
+          <div class="p-name">{{ p.nickname }}</div>
+          <div class="p-uid">UID {{ p.player_id }}</div>
+        </div>
+      </div>
+      <div class="col-tier">
+        {% if p.tier_uri %}
+        <span class="tier-ico"><img src="{{ p.tier_uri }}" alt=""></span>
+        {% endif %}
+        <span class="tier-txt" style="color: {{ p.tier_color }}">{{ p.tier_text }}</span>
+      </div>
+      <div class="col-score">{{ p.score_text }}</div>
+      <div class="col-num{% if p.high_wr %} is-high{% endif %}">{{ p.win_rate_text }}</div>
+      <div class="col-num">{{ p.kda_text }}</div>
+      <div class="col-num">{{ p.dpr_text }}</div>
+      <div class="col-num">{{ p.games_text }}</div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty-box">暂无顶尖玩家数据</div>
+  {% endif %}
+</div>
+
+<div class="panel">
+  <div class="panel-head">
+    <div class="panel-head-left">
+      <span class="panel-accent"></span>
+      <span class="panel-title">近期排位爆破</span>
+    </div>
+    <span class="panel-note">排位爆破</span>
+  </div>
+  {% if data.recent_matches %}
+  <div class="rm-list">
+    <div class="rm-head">
+      <div class="rm-res">结果</div>
+      <div class="rm-map">地图</div>
+      <div class="rm-player">玩家</div>
+      <div class="rm-score">比分</div>
+      <div class="rm-kda">K / D / A</div>
+      <div class="rm-dmg">伤害</div>
+      <div class="rm-time">时间</div>
+    </div>
+    {% for rm in data.recent_matches %}
+    <div class="rm-row-wrap{% if loop.index is even %} is-alt{% endif %}">
+      {% if rm.map_uri %}
+      <div class="map-art-img"><img src="{{ rm.map_uri }}" alt=""></div>
+      {% endif %}
+      <div class="rm-row-content">
+        <div class="rm-res">
+          <span class="res-badge {{ rm.result_class }}">{{ rm.result_text }}</span>
+        </div>
+        <div class="rm-map">{{ rm.map_name }}</div>
+        <div class="rm-player">
+          <div class="rm-avatar">
+            {% if rm.avatar_uri %}
+            <img src="{{ rm.avatar_uri }}" alt="">
+            {% else %}
+            <span>{{ rm.initial }}</span>
+            {% endif %}
+          </div>
+          <div class="p-info">
+            <div class="p-name">{{ rm.nickname }}</div>
+            {% if rm.tier_label %}
+            <div class="rm-tier-line">
+              {% if rm.tier_uri %}
+              <span class="rm-tier-ico"><img src="{{ rm.tier_uri }}" alt=""></span>
+              {% endif %}
+              <span style="color: {{ rm.tier_color }}">{{ rm.tier_label }}</span>
+            </div>
+            {% endif %}
+          </div>
+        </div>
+        <div class="rm-score">{{ rm.score_text }}</div>
+        <div class="rm-kda">{{ rm.kda_text }}</div>
+        <div class="rm-dmg">{{ rm.dmg_text }}</div>
+        <div class="rm-time">{{ rm.time_text }}</div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty-box">暂无近期对局数据</div>
+  {% endif %}
+</div>
+{% endblock %}

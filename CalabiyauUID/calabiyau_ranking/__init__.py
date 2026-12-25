@@ -11,11 +11,13 @@ from .ranking_services import (
     RolesSortBy,
     resolve_role_query,
     build_map_ranking_card,
+    build_role_detail_card,
     resolve_ranking_season,
     build_board_ranking_card,
     build_roles_ranking_card,
     resolve_role_board_query,
     build_role_board_usage_message,
+    build_role_detail_usage_message,
 )
 from ..utils.api.dakanu.client import DakanuError
 
@@ -261,5 +263,30 @@ async def calabiyau_map_ranking(bot: Bot, ev: Event) -> None:
         build_map_ranking_card(ev.text),
         log_prefix="[卡拉彼丘·地图排行]",
         board_name="地图排行",
+        log_api_error=True,
+    )
+
+
+@sv_ranking.on_command(("角色数据", "超弦体详情"), block=True)
+async def calabiyau_role_detail(bot: Bot, ev: Event) -> None:
+    query = ev.text.strip()
+    if not query:
+        await bot.send(await build_role_detail_usage_message())
+        return
+    try:
+        resolved = await resolve_role_query(query)
+    except DakanuError as exc:
+        logger.warning(f"[卡拉彼丘·超弦体详情] 解析角色参数失败：{exc}")
+        await bot.send(str(exc))
+        return
+    if resolved is None:
+        await bot.send(await build_role_detail_usage_message())
+        return
+    role_id, role_name = resolved
+    await _send_ranking_card(
+        bot,
+        build_role_detail_card(role_id, role_name),
+        log_prefix="[卡拉彼丘·超弦体详情]",
+        board_name="角色数据",
         log_api_error=True,
     )

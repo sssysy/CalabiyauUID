@@ -230,3 +230,111 @@ class DakanuRolesRankingBoard(DakanuModel):
         copied["entries"] = parse_tolerant_list(DakanuRolesRankingEntry, data["entries"])
         copied["mapStats"] = parse_tolerant_list(DakanuMapStat, data.get("mapStats"))
         return copied
+
+
+class DakanuRoleHistoryPoint(DakanuModel):
+    day: str
+    games: int
+    winRate: float
+    appearanceRate: float
+
+
+class DakanuRoleHistory(DakanuModel):
+    ok: bool = True
+    day: str = ""
+    points: list[DakanuRoleHistoryPoint] = Field(default_factory=list)
+
+    @model_validator(mode="before")
+    @classmethod
+    def _normalize(cls, data: Any) -> Any:
+        if not isinstance(data, dict) or data.get("ok") is not True:
+            raise ValueError("invalid role history payload")
+        copied = dict(data)
+        copied["points"] = parse_tolerant_list(DakanuRoleHistoryPoint, data.get("points"))
+        return copied
+
+
+class DakanuRoleTopPlayer(DakanuModel):
+    position: int
+    playerId: str
+    nickname: str
+    avatarId: int = 0
+    segment: OptInt = None
+    divisionScore: OptInt = None
+    games: int = 0
+    wins: int = 0
+    losses: int = 0
+    draws: int = 0
+    winRate: float = 0.0
+    kda: float = 0.0
+    damagePerRound: float = 0.0
+    statGames: int = 0
+    lastPlayedAt: OptInt = None
+    score: float = 0.0
+
+
+class DakanuRoleTopPlayers(DakanuModel):
+    ok: bool = True
+    roleId: int = 0
+    algorithm: str = ""
+    loading: bool = False
+    updatedAt: OptInt = None
+    minGames: OptInt = None
+    minSegment: OptInt = None
+    ratedPlayers: int = 0
+    entries: list[DakanuRoleTopPlayer] = Field(default_factory=list)
+
+    @model_validator(mode="before")
+    @classmethod
+    def _normalize(cls, data: Any) -> Any:
+        if not isinstance(data, dict) or data.get("ok") is not True:
+            raise ValueError("invalid role top players payload")
+        copied = dict(data)
+        copied["entries"] = parse_tolerant_list(DakanuRoleTopPlayer, data.get("entries"))
+        return copied
+
+
+class DakanuRoleRecentMatchPlayer(DakanuModel):
+    playerId: str = ""
+    nickname: str = ""
+    avatarId: int = 0
+    result: str = ""
+    myScore: int = 0
+    opponentScore: int = 0
+    kills: int = 0
+    deaths: int = 0
+    assists: int = 0
+    damage: int = 0
+    rankSegment: OptInt = None
+    rankSource: str | None = None
+
+
+class DakanuRoleRecentMatch(DakanuModel):
+    roomId: str = ""
+    mapId: int = 0
+    playedAt: int = 0
+    players: list[DakanuRoleRecentMatchPlayer] = Field(default_factory=list)
+
+    @model_validator(mode="before")
+    @classmethod
+    def _normalize(cls, data: Any) -> Any:
+        if not isinstance(data, dict):
+            raise ValueError("invalid role recent match payload")
+        copied = dict(data)
+        copied["players"] = parse_tolerant_list(DakanuRoleRecentMatchPlayer, data.get("players"))
+        return copied
+
+
+class DakanuRoleRecentMatches(DakanuModel):
+    ok: bool = True
+    matches: list[DakanuRoleRecentMatch] = Field(default_factory=list)
+    nextCursor: str | None = None
+
+    @model_validator(mode="before")
+    @classmethod
+    def _normalize(cls, data: Any) -> Any:
+        if not isinstance(data, dict) or data.get("ok") is not True:
+            raise ValueError("invalid role recent matches payload")
+        copied = dict(data)
+        copied["matches"] = parse_tolerant_list(DakanuRoleRecentMatch, data.get("matches"))
+        return copied

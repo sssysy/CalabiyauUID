@@ -1,16 +1,21 @@
 """排行榜数据拉取、角色解析、素材加载与卡片构建服务。"""
 
+import io
 import asyncio
 from typing import Literal
 from pathlib import Path
 from dataclasses import dataclass
 
+from PIL import Image, UnidentifiedImageError
+
+from gsuid_core.pool import to_thread
 from gsuid_core.logger import logger
 
 from ..utils.downloader import resolve_image
 from ..utils.helper.maps import resolve_map, resolve_role_name, resolve_role_alias, get_role_display_names
 from ..utils.utils.cache import AsyncTtlCache
 from ..utils.helper.assets import (
+    image_data_uri,
     local_map_image,
     local_role_image,
     local_tier_image,
@@ -35,15 +40,19 @@ from ..utils.api.dakanu.client import DakanuError
 from ..utils.api.dakanu.requests import (
     fetch_rankings,
     fetch_meta_roles,
+    fetch_role_history,
     fetch_ranking_floor,
     fetch_roles_ranking,
     fetch_current_season,
+    fetch_role_top_players,
+    fetch_role_recent_matches,
 )
 from ..utils.api.dakanu.models.ranking import (
     DakanuMapStat,
     DakanuRankingFloor,
     DakanuRankingsBoard,
     DakanuRolesRankingBoard,
+    DakanuRolesRankingEntry,
 )
 from ..utils.render.html.renderer.ranking_card import RankingCardAssets, render_ranking_card
 from ..utils.render.html.renderer.summary_card import (
@@ -58,6 +67,10 @@ from ..utils.render.html.renderer.map_ranking_card import (
     render_map_detail_card,
     render_map_ranking_card,
 )
+from ..utils.render.html.renderer.role_detail_card import (
+    RoleDetailAssets,
+    render_role_detail_card,
+)
 from ..utils.render.html.renderer.roles_ranking_card import (
     RolesRankingAssets,
     render_roles_ranking_card,
@@ -68,6 +81,7 @@ _DOWNLOAD_CONCURRENCY = 8
 _CAMP_LOGO_CODES = (1, 2, 4)
 _POSITION_LOGO_CODES = (1, 2, 3, 4, 6)
 _ROLE_USAGE_PREFIX = "请提供角色名或角色 ID（可附带赛季名），例如：kq超弦体排行 星绘、kq超弦体排行 s26ep5 星绘"
+_ROLE_DETAIL_USAGE_PREFIX = "请提供角色名、别名或角色 ID，例如：kq角色数据 星绘、kq超弦体详情 芙拉薇娅"
 
 RolesSortBy = Literal["winRate", "appearanceRate"]
 TierMode = Literal["ranked", "challenge", "none"]
@@ -93,6 +107,10 @@ _map_overview_cache: AsyncTtlCache[str, _RankingCardCache] = AsyncTtlCache(
 )
 _map_detail_cache: AsyncTtlCache[int, _RankingCardCache] = AsyncTtlCache(
     maxsize=16,
+    ttl_seconds=_CACHE_TTL_SECONDS,
+)
+_role_detail_cache: AsyncTtlCache[int, _RankingCardCache] = AsyncTtlCache(
+    maxsize=32,
     ttl_seconds=_CACHE_TTL_SECONDS,
 )
 
@@ -637,5 +655,178 @@ async def build_map_ranking_card(raw_query: str = "", *, use_cache: bool = True)
         )
 
     cached = await _map_detail_cache.get_or_load(target.mapId, _load_detail, use_cache=use_cache)
+    emit_ai_text(cached.summary)
+    return cached.image
+
+
+def _build_faded_map_banner_sync(path: Path | None, out_w: int = 640, out_h: int = 128) -> str:
+    if path is None or not path.is_file():
+        return ""
+    try:
+        with Image.open(path) as raw:
+            img = raw.convert("RGBA")
+            src_w, src_h = img.size
+            scale = max(out_w / src_w, out_h / src_h)
+            new_w, new_h = int(round(src_w * scale)), int(round(src_h * scale))
+            resized = img.resize((new_w, new_h), Image.Resampling.LANCZOS)
+            left = (new_w - out_w) // 2
+            top = int((new_h - out_h) * 0.45)
+            cropped = resized.crop((left, top, left + out_w, top + out_h))
+    except (OSError, UnidentifiedImageError):
+        return ""
+    # 烘焙左→右透明渐变，避免行右半边落回实心黑底
+    alpha_row: list[int] = []
+    scrim_row: list[int] = []
+    for x in range(out_w):
+        t = x / max(1, out_w - 1)
+        if t < 0.24:
+            a = 155
+        elif t < 0.92:
+            a = int(round(155 * (1.0 - (t - 0.24) / (0.92 - 0.24)) ** 1.35))
+        else:
+            a = 0
+        alpha_row.append(a)
+        scrim_row.append(int(round(110 * max(0.0, 1.0 - x / (out_w * 0.55)))))
+    mask = Image.new("L", (out_w, out_h))
+    mask.putdata(alpha_row * out_h)
+    scrim = Image.new("RGBA", (out_w, out_h), (16, 20, 26, 255))
+    scrim_mask = Image.new("L", (out_w, out_h))
+    scrim_mask.putdata(scrim_row * out_h)
+    scrim.putalpha(scrim_mask)
+    composited = Image.alpha_composite(cropped, scrim)
+    composited.putalpha(mask)
+    buf = io.BytesIO()
+    composited.save(buf, format="PNG", optimize=True)
+    return image_data_uri(buf.getvalue(), ".png")
+
+
+async def _load_faded_map_banners(map_ids: set[int]) -> dict[int, str]:
+    ordered = sorted(map_ids)
+    if not ordered:
+        return {}
+    uris = await asyncio.gather(
+        *(to_thread(_build_faded_map_banner_sync)(_wide_map_image_path(map_id)) for map_id in ordered)
+    )
+    return {map_id: uri for map_id, uri in zip(ordered, uris, strict=True) if uri}
+
+
+async def build_role_detail_usage_message() -> str:
+    """构建角色数据详情命令的用法提示与可选角色列表。"""
+    try:
+        roles = await _load_role_names()
+    except DakanuError as exc:
+        logger.warning(f"[卡拉彼丘·超弦体详情] 获取角色列表失败：{exc}")
+        roles = get_role_display_names()
+    if not roles:
+        return _ROLE_DETAIL_USAGE_PREFIX
+    available_roles = "、".join(roles[role_id] for role_id in sorted(roles))
+    return f"{_ROLE_DETAIL_USAGE_PREFIX}\n可选角色：{available_roles}"
+
+
+def _format_role_detail_ai_summary(
+    board: DakanuRolesRankingBoard,
+    entry: DakanuRolesRankingEntry,
+    role_name: str,
+    role_names: dict[int, str],
+) -> str:
+    weak_parts = [
+        f"{role_names[w.roleId] if w.roleId in role_names else w.roleId}({w.winRate * 100:.2f}%)"
+        for w in entry.weakAgainst[:3]
+    ]
+    weak_text = f" | 最难对位：{'、'.join(weak_parts)}" if weak_parts else ""
+    return (
+        f"【{role_name}（排位爆破，统计日 {board.day}）】"
+        f"胜率 {entry.winRate * 100:.2f}% | 登场率 {entry.appearanceRate * 100:.2f}% | "
+        f"场次 {entry.games:,}{weak_text}"
+    )
+
+
+async def build_role_detail_card(
+    role_id: int,
+    role_name: str,
+    *,
+    use_cache: bool = True,
+) -> bytes:
+    """拉取单角色趋势、对位、地图、顶尖榜与近期对局并渲染详情卡。"""
+
+    async def _load() -> _RankingCardCache:
+        board, remote_roles, history, top_players, recent_matches = await asyncio.gather(
+            fetch_roles_ranking(ranked_only=True),
+            fetch_meta_roles(),
+            fetch_role_history(role_id),
+            fetch_role_top_players(role_id),
+            fetch_role_recent_matches(role_id),
+        )
+        entry = next((item for item in board.entries if item.roleId == role_id), None)
+        if entry is None:
+            raise DakanuError(f"暂未收录「{role_name}」的排位爆破统计数据。")
+        role_names = {**remote_roles, **get_role_display_names()}
+
+        weak_ids = {weak.roleId for weak in entry.weakAgainst[:3]}
+        avatar_ids: set[int] = set()
+        tier_indices: set[int] = set()
+        if top_players is not None:
+            for player in top_players.entries[:5]:
+                if player.avatarId > 0:
+                    avatar_ids.add(player.avatarId)
+                if player.segment is not None:
+                    idx = tier_display(player.segment)[2]
+                    if idx > 0:
+                        tier_indices.add(idx)
+        map_ids = {stat.mapId for stat in board.mapStats}
+        if recent_matches is not None:
+            for match in recent_matches.matches[:5]:
+                if match.mapId > 0:
+                    map_ids.add(match.mapId)
+                if match.players:
+                    first = match.players[0]
+                    if first.avatarId > 0:
+                        avatar_ids.add(first.avatarId)
+                    if first.rankSegment is not None:
+                        idx = tier_display(first.rankSegment)[2]
+                        if idx > 0:
+                            tier_indices.add(idx)
+
+        sem = asyncio.Semaphore(_DOWNLOAD_CONCURRENCY)
+        (
+            fullbody_uri,
+            role_images,
+            avatar_images,
+            map_banners,
+            tier_images,
+            (camp_logos, position_logos),
+        ) = await asyncio.gather(
+            read_resized_image_data_uri(local_role_full_image(role_id), (680, 680)),
+            _load_role_images(weak_ids | {role_id}, sem),
+            _load_avatar_images(avatar_ids, sem),
+            _load_faded_map_banners(map_ids),
+            _load_tier_images(tier_indices, "ranked", sem),
+            _load_camp_and_position_logos(),
+        )
+        assets = RoleDetailAssets(
+            fullbody_uri=fullbody_uri,
+            portrait_uri=role_images[role_id] if role_id in role_images else "",
+            role_images=role_images,
+            avatar_images=avatar_images,
+            map_banners=map_banners,
+            tier_images=tier_images,
+            camp_logos=camp_logos,
+            position_logos=position_logos,
+            atk_logo_uri=camp_logos[2] if 2 in camp_logos else "",
+            def_logo_uri=camp_logos[1] if 1 in camp_logos else "",
+        )
+        image = await render_role_detail_card(
+            board,
+            entry,
+            role_names,
+            history,
+            top_players,
+            recent_matches,
+            assets,
+        )
+        summary = _format_role_detail_ai_summary(board, entry, role_name, role_names)
+        return _RankingCardCache(image=image, summary=summary)
+
+    cached = await _role_detail_cache.get_or_load(role_id, _load, use_cache=use_cache)
     emit_ai_text(cached.summary)
     return cached.image

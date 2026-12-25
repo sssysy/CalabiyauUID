@@ -14,6 +14,7 @@ from gsuid_core.logger import logger
 from ..utils.paths import RESOURCE_DIR, CUSTOM_ROLE_ALIAS_PATH
 
 MAPS_JSON_PATH: Path = RESOURCE_DIR / "maps.json"
+ROLE_DESCS_JSON_PATH: Path = RESOURCE_DIR / "role_descs.json"
 _LOG_TAG = "[卡拉彼丘·地图角色配置]"
 
 
@@ -75,6 +76,10 @@ class _RoleAliasFile(RootModel[dict[int, _RoleAliasOverride]]):
     pass
 
 
+class _RoleDescsFile(RootModel[dict[int, str]]):
+    pass
+
+
 @dataclass(frozen=True)
 class RoleAliasAddResult:
     added: tuple[str, ...] = ()
@@ -116,11 +121,13 @@ ROLE_NAMES: dict[int, list[str]] = {}
 ROLE_FACTIONS: dict[int, tuple[str, str, str]] = {}
 ROLE_POSITIONS: dict[int, str] = {}
 _ROLE_META_CODES: dict[int, tuple[int, int]] = {}
+_ROLE_DESCS: dict[int, str] = {}
 
 _loaded_path: Path | None = None
 _loaded_mtime_ns: int | None = None
 _loaded_alias_path: Path | None = None
 _loaded_alias_mtime_ns: int | None = None
+_loaded_descs_mtime_ns: int | None = None
 
 
 def _get_file_mtime_ns(path: Path) -> int | None:
@@ -306,6 +313,31 @@ def resolve_map(map_id: int) -> MapInfo | None:
         return MapInfo(slug="", name=explicit_name, mode="")
 
     return base_map
+
+
+def _reload_role_descs() -> None:
+    global _loaded_descs_mtime_ns
+    current_mtime = _get_file_mtime_ns(ROLE_DESCS_JSON_PATH)
+    if current_mtime is None:
+        _ROLE_DESCS.clear()
+        _loaded_descs_mtime_ns = None
+        return
+    if _loaded_descs_mtime_ns == current_mtime:
+        return
+    try:
+        parsed = _RoleDescsFile.model_validate_json(ROLE_DESCS_JSON_PATH.read_text(encoding="utf-8"))
+    except (OSError, ValidationError) as exc:
+        logger.warning(f"{_LOG_TAG} 读取 {ROLE_DESCS_JSON_PATH.name} 失败：{exc}")
+        return
+    _ROLE_DESCS.clear()
+    _ROLE_DESCS.update({role_id: text.strip() for role_id, text in parsed.root.items() if text.strip()})
+    _loaded_descs_mtime_ns = current_mtime
+
+
+def resolve_role_desc(role_id: int) -> str:
+    """按角色 ID 读取官方一句话简介；未收录时返回空串。"""
+    _reload_role_descs()
+    return _ROLE_DESCS[role_id] if role_id in _ROLE_DESCS else ""
 
 
 def resolve_role_name(role_id: int) -> str | None:

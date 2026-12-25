@@ -259,6 +259,15 @@
                 "need_ck": false,
                 "need_sk": false,
                 "need_admin": false
+            },
+            {
+                "name": "角色数据",
+                "desc": "查看指定超弦体的胜率趋势、最难对位、地图表现与顶尖玩家（同：超弦体详情）",
+                "eg": "角色数据 星绘",
+                "highlight": 0,
+                "need_ck": false,
+                "need_sk": false,
+                "need_admin": false
             }
         ]
     },

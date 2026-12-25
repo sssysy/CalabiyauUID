@@ -35,10 +35,13 @@ from .models.player import (
     DakanuPresenceResponse,
 )
 from .models.ranking import (
+    DakanuRoleHistory,
     DakanuRankingFloor,
     DakanuCurrentSeason,
     DakanuRankingsBoard,
     DakanuRankingSeasons,
+    DakanuRoleTopPlayers,
+    DakanuRoleRecentMatches,
     DakanuRolesRankingBoard,
 )
 from .models.baseline import DakanuBaseline
@@ -577,6 +580,91 @@ async def fetch_roles_ranking(*, ranked_only: bool = True, min_games: int = 3) -
         label="超弦体排行",
     )
     return parse_model(DakanuRolesRankingBoard, payload, log_tag="[卡拉彼丘·超弦体排行]", label="超弦体排行")
+
+
+async def _fetch_optional_role_preview(
+    url: str,
+    *,
+    label: str,
+    params: dict[str, str] | None = None,
+    headers: dict[str, str] | None = None,
+) -> dict[str, Any] | None:
+    try:
+        response = await request_raw("GET", url, params=params, headers=headers, timeout=15.0)
+    except httpx.HTTPError as exc:
+        logger.warning(f"[卡拉彼丘·超弦体详情] 读取{label}失败：{exc}")
+        return None
+    if response.status_code in {204, 404}:
+        return None
+    if response.status_code != 200:
+        logger.warning(f"[卡拉彼丘·超弦体详情] 读取{label}返回 HTTP {response.status_code}")
+        return None
+    try:
+        payload: Any = response.json()
+    except ValueError:
+        logger.warning(f"[卡拉彼丘·超弦体详情] {label}返回非 JSON 响应")
+        return None
+    if not isinstance(payload, dict) or payload.get("ok") is not True:
+        logger.warning(f"[卡拉彼丘·超弦体详情] {label}响应结构异常")
+        return None
+    return payload
+
+
+async def fetch_role_history(role_id: int) -> DakanuRoleHistory | None:
+    """读取单角色累计快照趋势；失败时返回 None 不阻断详情卡渲染。"""
+    payload = await _fetch_optional_role_preview(
+        f"/api/data-preview/roles/{role_id}/history",
+        label="角色趋势",
+    )
+    if payload is None:
+        return None
+    try:
+        return DakanuRoleHistory.model_validate(payload)
+    except ValidationError:
+        logger.warning(f"[卡拉彼丘·超弦体详情] 角色 {role_id} 趋势数据校验失败")
+        return None
+
+
+async def fetch_role_top_players(role_id: int, *, region: str = "cn") -> DakanuRoleTopPlayers | None:
+    """读取单角色站内顶尖玩家榜；失败时返回 None 不阻断详情卡渲染。"""
+    payload = await _fetch_optional_role_preview(
+        f"/api/data-preview/roles/{role_id}/top-players",
+        label="角色顶尖榜",
+        params={"region": region},
+        headers={"X-Karabi-Region": region},
+    )
+    if payload is None:
+        return None
+    try:
+        return DakanuRoleTopPlayers.model_validate(payload)
+    except ValidationError:
+        logger.warning(f"[卡拉彼丘·超弦体详情] 角色 {role_id} 顶尖榜数据校验失败")
+        return None
+
+
+async def fetch_role_recent_matches(
+    role_id: int,
+    *,
+    region: str = "cn",
+    cursor: str | None = None,
+) -> DakanuRoleRecentMatches | None:
+    """读取单角色近期排位爆破对局；失败时返回 None 不阻断详情卡渲染。"""
+    params: dict[str, str] = {"region": region}
+    if cursor is not None and cursor.strip():
+        params["cursor"] = cursor.strip()
+    payload = await _fetch_optional_role_preview(
+        f"/api/data-preview/roles/{role_id}/recent-matches",
+        label="角色近期对局",
+        params=params,
+        headers={"X-Karabi-Region": region},
+    )
+    if payload is None:
+        return None
+    try:
+        return DakanuRoleRecentMatches.model_validate(payload)
+    except ValidationError:
+        logger.warning(f"[卡拉彼丘·超弦体详情] 角色 {role_id} 近期对局数据校验失败")
+        return None
 
 
 async def _load_meta_roles() -> dict[int, str]:
