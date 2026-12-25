@@ -126,10 +126,67 @@ class DakanuRankingSeasons(DakanuModel):
         return {**data, "seasons": parse_tolerant_list(DakanuRankingSeasonItem, data["seasons"])}
 
 
+class DakanuRoleWeakAgainst(DakanuModel):
+    roleId: int
+    games: int
+    wins: int
+    losses: int
+    winRate: float
+    smoothedWinRate: OptFloat = None
+
+
+class DakanuMapSideRole(DakanuModel):
+    roleId: int
+    picks: int
+    games: int
+    wins: int
+    losses: int
+    draws: int
+    pickRate: float
+    winRate: float
+
+
+class DakanuMapSide(DakanuModel):
+    teamId: str
+    label: str
+    side: str
+    roles: list[DakanuMapSideRole] = Field(default_factory=list)
+
+    @model_validator(mode="before")
+    @classmethod
+    def _normalize(cls, data: Any) -> Any:
+        if not isinstance(data, dict):
+            raise ValueError("invalid map side payload")
+        copied = dict(data)
+        copied["roles"] = parse_tolerant_list(DakanuMapSideRole, data.get("roles"))
+        return copied
+
+
+class DakanuMapStat(DakanuModel):
+    mapId: int
+    games: int
+    wins: int
+    losses: int
+    draws: int
+    winRate: float
+    sides: list[DakanuMapSide] = Field(default_factory=list)
+
+    @model_validator(mode="before")
+    @classmethod
+    def _normalize(cls, data: Any) -> Any:
+        if not isinstance(data, dict):
+            raise ValueError("invalid map stat payload")
+        copied = dict(data)
+        copied["sides"] = parse_tolerant_list(DakanuMapSide, data.get("sides"))
+        return copied
+
+
 class DakanuRolesRankingEntry(DakanuModel):
     roleId: int
     games: int
     wins: int
+    losses: OptInt = None
+    draws: OptInt = None
     winRate: float
     appearanceRate: float
     players: int
@@ -138,6 +195,18 @@ class DakanuRolesRankingEntry(DakanuModel):
     winRateDelta: OptFloat = None
     previousAppearanceRate: OptFloat = None
     appearanceRateDelta: OptFloat = None
+    previousPickRate: OptFloat = None
+    pickRateDelta: OptFloat = None
+    weakAgainst: list[DakanuRoleWeakAgainst] = Field(default_factory=list)
+
+    @model_validator(mode="before")
+    @classmethod
+    def _normalize(cls, data: Any) -> Any:
+        if not isinstance(data, dict):
+            raise ValueError("invalid roles ranking entry payload")
+        copied = dict(data)
+        copied["weakAgainst"] = parse_tolerant_list(DakanuRoleWeakAgainst, data.get("weakAgainst"))
+        return copied
 
 
 class DakanuRolesRankingBoard(DakanuModel):
@@ -150,10 +219,14 @@ class DakanuRolesRankingBoard(DakanuModel):
     updatedAt: int
     coveredMatches: int
     entries: list[DakanuRolesRankingEntry] = Field(default_factory=list)
+    mapStats: list[DakanuMapStat] = Field(default_factory=list)
 
     @model_validator(mode="before")
     @classmethod
     def _normalize(cls, data: Any) -> Any:
         if not isinstance(data, dict) or data.get("ok") is not True or not isinstance(data.get("entries"), list):
             raise ValueError("invalid roles ranking board payload")
-        return {**data, "entries": parse_tolerant_list(DakanuRolesRankingEntry, data["entries"])}
+        copied = dict(data)
+        copied["entries"] = parse_tolerant_list(DakanuRolesRankingEntry, data["entries"])
+        copied["mapStats"] = parse_tolerant_list(DakanuMapStat, data.get("mapStats"))
+        return copied

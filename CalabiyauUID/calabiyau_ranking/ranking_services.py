@@ -15,8 +15,11 @@ from ..utils.helper.assets import (
     local_tier_image,
     local_avatar_image,
     read_image_data_uri,
+    local_role_full_image,
     local_avatar_frame_image,
+    read_ui_texture_data_uri,
     local_challenge_tier_image,
+    read_resized_image_data_uri,
 )
 from ..utils.helper.season import ResolvedSeason, resolve_season_query, split_season_and_target
 from ..utils.helper.ai_bridge import emit_ai_text
@@ -46,10 +49,15 @@ from ..utils.render.html.renderer.summary_card import (
     challenge_tier_index,
     challenge_tier_display,
 )
-from ..utils.render.html.renderer.roles_ranking_card import render_roles_ranking_card
+from ..utils.render.html.renderer.roles_ranking_card import (
+    RolesRankingAssets,
+    render_roles_ranking_card,
+)
 
 _CACHE_TTL_SECONDS = 30.0
 _DOWNLOAD_CONCURRENCY = 8
+_CAMP_LOGO_CODES = (1, 2, 4)
+_POSITION_LOGO_CODES = (1, 2, 3, 4, 6)
 _ROLE_USAGE_PREFIX = "请提供角色名或角色 ID（可附带赛季名），例如：kq超弦体排行 星绘、kq超弦体排行 s26ep5 星绘"
 
 RolesSortBy = Literal["winRate", "appearanceRate"]
@@ -111,6 +119,26 @@ async def _load_role_images(role_ids: set[int], semaphore: asyncio.Semaphore) ->
         )
     )
     return {role_id: uri for role_id, uri in zip(ordered, uris, strict=True)}
+
+
+async def _load_role_full_images(role_ids: set[int]) -> dict[int, str]:
+    ordered = sorted(role_ids)
+    if not ordered:
+        return {}
+    uris = await asyncio.gather(
+        *(read_resized_image_data_uri(local_role_full_image(role_id), (420, 520)) for role_id in ordered)
+    )
+    return {role_id: uri for role_id, uri in zip(ordered, uris, strict=True) if uri}
+
+
+async def _load_camp_and_position_logos() -> tuple[dict[int, str], dict[int, str]]:
+    camp_uris, pos_uris = await asyncio.gather(
+        asyncio.gather(*(read_ui_texture_data_uri(f"camp_{code}.png") for code in _CAMP_LOGO_CODES)),
+        asyncio.gather(*(read_ui_texture_data_uri(f"position_{code}.png") for code in _POSITION_LOGO_CODES)),
+    )
+    camp_logos = {code: uri for code, uri in zip(_CAMP_LOGO_CODES, camp_uris, strict=True) if uri}
+    position_logos = {code: uri for code, uri in zip(_POSITION_LOGO_CODES, pos_uris, strict=True) if uri}
+    return camp_logos, position_logos
 
 
 async def _load_tier_images(
@@ -412,15 +440,34 @@ async def build_roles_ranking_card(
         )
         role_names = {**remote_roles, **get_role_display_names()}
         summary = _format_roles_ranking_ai_summary(board, role_names, sort_by, ranked_only)
-        role_ids = {entry.roleId for entry in board.entries}
-        role_images = await _load_role_images(
-            role_ids,
-            asyncio.Semaphore(_DOWNLOAD_CONCURRENCY),
+        role_ids: set[int] = set()
+        for entry in board.entries:
+            role_ids.add(entry.roleId)
+            for weak in entry.weakAgainst[:3]:
+                role_ids.add(weak.roleId)
+        hot_role_ids = {
+            entry.roleId
+            for entry in sorted(
+                board.entries,
+                key=lambda item: (item.appearanceRate, item.games),
+                reverse=True,
+            )[:3]
+        }
+        role_images, role_full_images, (camp_logos, position_logos) = await asyncio.gather(
+            _load_role_images(role_ids, asyncio.Semaphore(_DOWNLOAD_CONCURRENCY)),
+            _load_role_full_images(hot_role_ids),
+            _load_camp_and_position_logos(),
+        )
+        assets = RolesRankingAssets(
+            role_images=role_images,
+            role_full_images=role_full_images,
+            camp_logos=camp_logos,
+            position_logos=position_logos,
         )
         image = await render_roles_ranking_card(
             board,
             role_names,
-            role_images,
+            assets,
             sort_by=sort_by,
         )
         return _RankingCardCache(image=image, summary=summary)

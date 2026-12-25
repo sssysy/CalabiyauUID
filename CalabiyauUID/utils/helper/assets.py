@@ -67,6 +67,11 @@ def local_role_image(role_id: int) -> Path | None:
     return _local_id_image("roles", role_id)
 
 
+def local_role_full_image(role_id: int) -> Path | None:
+    """角色全身立绘使用接口里的 roleId（resources/assets/roles-full/）。"""
+    return _local_id_image("roles-full", role_id)
+
+
 def local_map_image(map_id: int) -> Path | None:
     """地图使用接口里的 mapId。"""
     return _local_id_image("maps", map_id)
