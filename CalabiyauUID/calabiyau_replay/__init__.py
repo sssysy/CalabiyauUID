@@ -6,13 +6,13 @@ from gsuid_core.logger import logger
 from gsuid_core.models import Event
 
 from .replay_services import (
-    parse_room_id,
     get_cached_replay,
     ensure_replay_file,
     build_replay_file_message,
 )
 from ..utils.helper.ai_bridge import emit_ai_text
 from ..utils.api.dakanu.client import DakanuError
+from ..utils.helper.room_shortcut import resolve_room_id, format_room_id_error
 
 sv_replay = SV("卡拉彼丘回放下载")
 
@@ -35,10 +35,11 @@ sv_replay = SV("卡拉彼丘回放下载")
     background_grace=5.0,
 )
 async def calabiyau_replay_download(bot: Bot, ev: Event) -> None:
-    room_id = parse_room_id(ev.text)
-    if room_id is None:
-        await bot.send("请在命令后附带正确的对局 ID。\n例如：kq回放下载 123456789012345678")
+    resolved = resolve_room_id(ev, ev.text)
+    if resolved.status != "ok" or resolved.room_id is None:
+        await bot.send(format_room_id_error(resolved, command_name="回放下载"))
         return
+    room_id = resolved.room_id
 
     replay_path = await get_cached_replay(room_id)
     if replay_path is None:

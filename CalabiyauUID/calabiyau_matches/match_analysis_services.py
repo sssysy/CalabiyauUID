@@ -17,7 +17,7 @@ from ..utils.helper.assets import local_role_image, local_faction_image, read_im
 from ..utils.api.dakanu.assets import role_image_url
 from ..utils.api.dakanu.client import DakanuError
 from ..utils.helper.match_cache import get_match_detail, get_match_statistics
-from ..utils.api.dakanu.models.match import DakanuMatchDetail, DakanuMatchPlayer, is_valid_room_id
+from ..utils.api.dakanu.models.match import DakanuMatchDetail, DakanuMatchPlayer
 from ..utils.api.dakanu.models.match_stats import (
     DakanuStatsTeam,
     DakanuStatsPlayer,
@@ -76,14 +76,6 @@ class _ResolvedRound:
 class _TeamSummaryBundle:
     summary: MatchAnalysisTeamSummary
     player_order: tuple[str, ...]
-
-
-def parse_analysis_room_id(raw_text: str) -> str | None:
-    """提取并校验对局 ID，非法时返回 None。"""
-    cleaned = raw_text.strip()
-    if not is_valid_room_id(cleaned):
-        return None
-    return cleaned
 
 
 def _format_percent(value: float | None) -> str:

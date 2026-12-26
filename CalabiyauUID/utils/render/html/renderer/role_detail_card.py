@@ -422,6 +422,13 @@ def _build_top_players(
     return tuple(rows)
 
 
+def extract_role_recent_room_ids(recent_matches: DakanuRoleRecentMatches | None) -> tuple[str, ...]:
+    """按卡片实际渲染行提取近期排位爆破对局 ID 顺序。"""
+    if recent_matches is None:
+        return ()
+    return tuple(match.roomId.strip() for match in recent_matches.matches[:_RECENT_MATCHES_LIMIT] if match.players)
+
+
 def _build_recent_matches(
     recent_matches: DakanuRoleRecentMatches | None,
     assets: RoleDetailAssets,

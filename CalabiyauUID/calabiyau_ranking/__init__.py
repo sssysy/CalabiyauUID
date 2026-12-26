@@ -20,20 +20,22 @@ from .ranking_services import (
     build_role_detail_usage_message,
 )
 from ..utils.api.dakanu.client import DakanuError
+from ..utils.helper.room_shortcut import RenderedCard, record_recent_rooms
 
 sv_ranking = SV("卡拉彼丘排行")
 
 
 async def _send_ranking_card(
     bot: Bot,
-    card_coro: Awaitable[bytes],
+    card_coro: Awaitable[bytes | RenderedCard],
     *,
     log_prefix: str,
     board_name: str,
     log_api_error: bool = False,
+    ev: Event | None = None,
 ) -> None:
     try:
-        image = await card_coro
+        result = await card_coro
     except DakanuError as exc:
         if log_api_error:
             logger.warning(f"{log_prefix} 获取{board_name}失败：{exc}")
@@ -43,7 +45,12 @@ async def _send_ranking_card(
         logger.exception(f"{log_prefix} 渲染卡片失败")
         await bot.send(f"{board_name}卡片生成失败，请稍后再试。")
         return
-    await bot.send(image)
+    if isinstance(result, RenderedCard):
+        await bot.send(result.image)
+        if ev is not None:
+            record_recent_rooms(ev, result.room_ids)
+        return
+    await bot.send(result)
 
 
 @sv_ranking.on_command(
@@ -289,4 +296,5 @@ async def calabiyau_role_detail(bot: Bot, ev: Event) -> None:
         log_prefix="[卡拉彼丘·超弦体详情]",
         board_name="角色数据",
         log_api_error=True,
+        ev=ev,
     )

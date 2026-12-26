@@ -15,6 +15,8 @@ from ..utils.helper.refresh import (
     ensure_player_snapshot_with_fallback,
 )
 from ..utils.api.dakanu.client import DakanuError
+from ..utils.helper.player_data import PlayerSnapshot
+from ..utils.helper.room_shortcut import record_recent_rooms
 
 sv_stats = SV("卡拉彼丘战绩查询")
 
@@ -31,7 +33,7 @@ async def calabiyau_stats_summary(bot: Bot, ev: Event) -> None:
 
     try:
         fetched = await ensure_player_snapshot_with_fallback(player_id)
-        image = await render_summary_card_from_snapshot(fetched.snapshot, season=season)
+        rendered = await render_summary_card_from_snapshot(fetched.snapshot, season=season)
     except DakanuError as exc:
         await bot.send(str(exc))
         return
@@ -40,16 +42,23 @@ async def calabiyau_stats_summary(bot: Bot, ev: Event) -> None:
         await bot.send("战绩卡片生成失败，请稍后再试。")
         return
 
+    async def _render_refreshed(snapshot: PlayerSnapshot) -> bytes:
+        refreshed = await render_summary_card_from_snapshot(snapshot, season=season)
+        record_recent_rooms(ev, refreshed.room_ids)
+        return refreshed.image
+
     if fetched.pending_task is not None:
         await bot.send(BUSY_FALLBACK_NOTICE)
-        await bot.send(image)
+        await bot.send(rendered.image)
+        record_recent_rooms(ev, rendered.room_ids)
         schedule_refreshed_card_push(
             bot,
             fetched.pending_task,
-            lambda snapshot: render_summary_card_from_snapshot(snapshot, season=season),
+            _render_refreshed,
             feature_name="战绩总览",
             player_id=player_id,
         )
         return
 
-    await bot.send(image)
+    await bot.send(rendered.image)
+    record_recent_rooms(ev, rendered.room_ids)

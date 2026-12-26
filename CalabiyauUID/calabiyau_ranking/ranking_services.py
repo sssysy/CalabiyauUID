@@ -47,6 +47,7 @@ from ..utils.api.dakanu.requests import (
     fetch_role_top_players,
     fetch_role_recent_matches,
 )
+from ..utils.helper.room_shortcut import RenderedCard
 from ..utils.api.dakanu.models.ranking import (
     DakanuMapStat,
     DakanuRankingFloor,
@@ -70,6 +71,7 @@ from ..utils.render.html.renderer.map_ranking_card import (
 from ..utils.render.html.renderer.role_detail_card import (
     RoleDetailAssets,
     render_role_detail_card,
+    extract_role_recent_room_ids,
 )
 from ..utils.render.html.renderer.roles_ranking_card import (
     RolesRankingAssets,
@@ -91,6 +93,7 @@ TierMode = Literal["ranked", "challenge", "none"]
 class _RankingCardCache:
     image: bytes
     summary: str
+    room_ids: tuple[str, ...] = ()
 
 
 _board_card_cache: AsyncTtlCache[tuple[int, int | None, int], _RankingCardCache] = AsyncTtlCache(
@@ -746,7 +749,7 @@ async def build_role_detail_card(
     role_name: str,
     *,
     use_cache: bool = True,
-) -> bytes:
+) -> RenderedCard:
     """拉取单角色趋势、对位、地图、顶尖榜与近期对局并渲染详情卡。"""
 
     async def _load() -> _RankingCardCache:
@@ -825,8 +828,9 @@ async def build_role_detail_card(
             assets,
         )
         summary = _format_role_detail_ai_summary(board, entry, role_name, role_names)
-        return _RankingCardCache(image=image, summary=summary)
+        room_ids = extract_role_recent_room_ids(recent_matches)
+        return _RankingCardCache(image=image, summary=summary, room_ids=room_ids)
 
     cached = await _role_detail_cache.get_or_load(role_id, _load, use_cache=use_cache)
     emit_ai_text(cached.summary)
-    return cached.image
+    return RenderedCard(image=cached.image, room_ids=cached.room_ids)

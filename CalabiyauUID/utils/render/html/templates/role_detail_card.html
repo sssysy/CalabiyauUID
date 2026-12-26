@@ -1094,3 +1094,8 @@
   {% endif %}
 </div>
 {% endblock %}
+{% block footer_hint %}
+{% if data.recent_matches %}
+<div class="shortcut-hint">可用序号/尾号快捷查询对局信息</div>
+{% endif %}
+{% endblock %}

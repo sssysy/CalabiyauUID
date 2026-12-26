@@ -38,6 +38,7 @@ from ..utils.api.dakanu.client import DakanuError
 from ..utils.helper.player_data import PlayerSnapshot
 from ..utils.api.dakanu.requests import fetch_baseline, fetch_player_season, fetch_ranking_floor
 from ..utils.database.model_bind import get_main_uid
+from ..utils.helper.room_shortcut import RenderedCard
 from ..utils.helper.player_resolve import resolve_player_input
 from ..utils.helper.recent_matches import MatchView, load_recent_match_views
 from ..utils.api.dakanu.models.player import DakanuProfile, DakanuPlayerSeason
@@ -134,7 +135,7 @@ async def render_snapshot_card(
     snapshot: PlayerSnapshot,
     *,
     season_data: DakanuPlayerSeason | None = None,
-) -> bytes:
+) -> RenderedCard:
     is_season_view = season_data is not None
     profile = build_season_profile(snapshot.profile, season_data) if season_data is not None else snapshot.profile
     leisure = season_data.leisure if season_data is not None else snapshot.leisure
@@ -301,14 +302,16 @@ async def render_snapshot_card(
         baseline=baseline,
         singularity_floor_score=singularity_floor_score,
     )
-    return await render_summary_card(profile, assets)
+    image = await render_summary_card(profile, assets)
+    room_ids = () if is_season_view else tuple(view.match.roomId for view in recent_match_views)
+    return RenderedCard(image=image, room_ids=room_ids)
 
 
 async def render_summary_card_from_snapshot(
     snapshot: PlayerSnapshot,
     *,
     season: ResolvedSeason | None = None,
-) -> bytes:
+) -> RenderedCard:
     """基于给定快照渲染当前赛季或指定历史赛季战绩总览卡片。"""
     if season is None or season.current or season.season_id <= 0:
         return await render_snapshot_card(snapshot)
@@ -321,4 +324,5 @@ async def render_summary_card_from_snapshot(
 async def build_summary_card(player_id: str, *, season: ResolvedSeason | None = None) -> bytes:
     """读取本地快照渲染；无快照或超过 5 小时时静默拉取最新快照。"""
     snapshot = await ensure_player_snapshot(player_id)
-    return await render_summary_card_from_snapshot(snapshot, season=season)
+    rendered = await render_summary_card_from_snapshot(snapshot, season=season)
+    return rendered.image

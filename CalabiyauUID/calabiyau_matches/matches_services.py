@@ -20,6 +20,7 @@ from ..utils.api.dakanu.assets import role_image_url, avatar_image_url, map_wide
 from ..utils.api.dakanu.client import DakanuError
 from ..utils.helper.player_data import PlayerSnapshot
 from ..utils.database.model_bind import get_main_uid
+from ..utils.helper.room_shortcut import RenderedCard
 from ..utils.helper.recent_matches import MatchView, load_recent_match_views
 from ..utils.render.html.renderer.matches_card import MatchCardAssets, render_matches_card
 
@@ -155,7 +156,7 @@ def format_recent_matches_ai_summary(snapshot: PlayerSnapshot, views: list[Match
     return "\n".join(lines)
 
 
-async def build_recent_matches_card_from_snapshot(snapshot: PlayerSnapshot) -> bytes:
+async def build_recent_matches_card_from_snapshot(snapshot: PlayerSnapshot) -> RenderedCard:
     """基于给定快照渲染最近历史战绩卡片。"""
     player_id = snapshot.profile.player.id
     matches = snapshot.profile.matches
@@ -164,9 +165,11 @@ async def build_recent_matches_card_from_snapshot(snapshot: PlayerSnapshot) -> b
     views = await load_recent_match_views(player_id, matches, _RECENT_LIMIT)
     emit_ai_text(format_recent_matches_ai_summary(snapshot, views))
     assets = await _build_assets(snapshot, views)
-    return await render_matches_card(snapshot.profile, views, assets)
+    image = await render_matches_card(snapshot.profile, views, assets)
+    return RenderedCard(image=image, room_ids=tuple(view.match.roomId for view in views))
 
 
 async def build_recent_matches_card(player_id: str) -> bytes:
     snapshot = await ensure_player_snapshot(player_id)
-    return await build_recent_matches_card_from_snapshot(snapshot)
+    rendered = await build_recent_matches_card_from_snapshot(snapshot)
+    return rendered.image

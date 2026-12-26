@@ -190,6 +190,13 @@ body {
   font-size: 13px;
   color: #cbd5e1;
 }
+.shortcut-hint {
+  text-align: center;
+  padding: 10px 10px 0;
+  font-size: 11.5px;
+  color: rgba(203, 213, 225, 0.85);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.65);
+}
 .footer {
   text-align: center;
   padding: 12px 10px 2px;
@@ -228,6 +235,7 @@ body {
       {% block content %}{% endblock %}
     </div>
 
+    {% block footer_hint %}{% endblock %}
     <div class="footer">{{ data.footer_text }}</div>
   </div>
 </div>

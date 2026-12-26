@@ -11,17 +11,8 @@ from ..utils.downloader import download_replay, find_cached_replay
 from ..utils.utils.cache import KeyedLockPool
 from ..utils.api.dakanu.client import DakanuError
 from ..utils.api.dakanu.requests import fetch_replay_download_ticket
-from ..utils.api.dakanu.models.match import is_valid_room_id
 
 _room_locks: KeyedLockPool[str] = KeyedLockPool()
-
-
-def parse_room_id(raw_text: str) -> str | None:
-    """提取并校验对局 ID，非法时返回 None。"""
-    cleaned = raw_text.strip()
-    if not is_valid_room_id(cleaned):
-        return None
-    return cleaned
 
 
 def _format_download_error(room_id: str, status_code: int | None) -> str:
